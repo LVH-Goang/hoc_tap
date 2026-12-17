@@ -1,0 +1,110 @@
+[
+  { "ma": "T4-01", "lop": 4, "mon": "Toán", "chuDe": "Số và phép tính", "ten": "Số đến lớp triệu", "mucTieu": ["Đọc, viết, so sánh số đến lớp triệu", "Làm tròn số, nhận ra số chẵn và số lẻ"], "baiTruoc": ["T3-01"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Chia số thành từng lớp", "chu": "Mỗi lớp có ba chữ số, tính từ phải sang trái.\nSố 12 067 094 đọc là: mười hai triệu không trăm sáu mươi bảy nghìn không trăm chín mươi tư.", "hinh": { "loai": "bang", "cot": ["Lớp triệu", "Lớp nghìn", "Lớp đơn vị"], "hang": [["12", "067", "094"]] } },
+      { "tieuDe": "Giá trị của chữ số", "chu": "Trong số 3 528 416, chữ số 5 ở hàng trăm nghìn.\nGiá trị của nó là 500 000.\nNếu chữ số 5 ở hàng chục thì giá trị chỉ là 50." },
+      { "tieuDe": "So sánh hai số", "chu": "Số nhiều chữ số hơn thì lớn hơn: 1 000 000 > 999 999.\nCùng số chữ số thì so từ hàng cao nhất.\n4 270 000 > 4 207 000 vì ở hàng chục nghìn, 7 lớn hơn 0." },
+      { "tieuDe": "Làm tròn", "chu": "Làm tròn 3 268 500 đến hàng chục nghìn.\nChữ số ngay bên phải hàng chục nghìn là 8.\nTừ 5 trở lên thì tăng 1, nên được 3 270 000.\nNếu bé hơn 5 thì giữ nguyên." },
+      { "tieuDe": "Chẵn hay lẻ? Đừng nhầm nhé", "chu": "Con chỉ nhìn chữ số tận cùng.\nTận cùng là 0, 2, 4, 6, 8: số chẵn. Là 1, 3, 5, 7, 9: số lẻ.\n82 419 là số lẻ vì tận cùng là 9, dù chữ số đầu là 8." }
+    ] },
+  { "ma": "T4-02", "lop": 4, "mon": "Toán", "chuDe": "Số và phép tính", "ten": "Cộng, trừ số nhiều chữ số", "mucTieu": ["Đặt tính và cộng, trừ số có nhiều chữ số", "Tìm số hạng, số bị trừ chưa biết"], "baiTruoc": ["T4-01"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Đặt tính thẳng hàng", "chu": "Viết hàng đơn vị thẳng hàng đơn vị, hàng chục thẳng hàng chục.\nRồi tính từ phải sang trái.", "hinh": { "loai": "dat-tinh", "a": "48 265", "b": "27 518", "phep": "+" } },
+      { "tieuDe": "Cộng có nhớ", "chu": "5 cộng 8 bằng 13, viết 3 nhớ 1.\n6 cộng 1 bằng 7, thêm 1 bằng 8. Rồi 2 cộng 5 bằng 7.\n8 cộng 7 bằng 15, viết 5 nhớ 1. 4 cộng 2 bằng 6, thêm 1 bằng 7.\nVậy 48 265 + 27 518 = 75 783.", "hinh": { "loai": "dat-tinh", "a": "48 265", "b": "27 518", "phep": "+" } },
+      { "tieuDe": "Trừ có nhớ", "chu": "2 không trừ được 5. Lấy 12 trừ 5 bằng 7, nhớ 1.\n3 thêm 1 bằng 4. 8 trừ 4 bằng 4.\nLấy 14 trừ 7 bằng 7, nhớ 1. Cứ thế tính tiếp.\nVậy 63 482 − 21 735 = 41 747.", "hinh": { "loai": "dat-tinh", "a": "63 482", "b": "21 735", "phep": "−" } },
+      { "tieuDe": "Tìm số chưa biết", "chu": "Tìm số hạng: lấy tổng trừ số hạng kia.\n? + 30 000 = 75 000 thì ? = 75 000 − 30 000 = 45 000.\nTìm số bị trừ: lấy hiệu cộng số trừ.\n? − 20 000 = 50 000 thì ? = 50 000 + 20 000 = 70 000." },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Khi không đủ trừ, đừng lấy số dưới trừ số trên.\n52 − 38: lấy 12 − 8 = 4, nhớ 1, rồi 5 − 4 = 1. Được 14.\nCon thử lại bằng phép cộng: 14 + 38 = 52." }
+    ] },
+  { "ma": "T4-03", "lop": 4, "mon": "Toán", "chuDe": "Số và phép tính", "ten": "Nhân, chia", "mucTieu": ["Nhân, chia với số có một và hai chữ số", "Tìm được thương và số dư"], "baiTruoc": ["T4-02"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Nhân với số có hai chữ số", "chu": "Tách 23 thành 3 và 20.\n124 × 3 = 372\n124 × 20 = 2 480\nCộng lại: 372 + 2 480 = 2 852.", "hinh": { "loai": "dat-tinh", "a": "124", "b": "23", "phep": "×" } },
+      { "tieuDe": "Nhân, chia với số tròn chục", "chu": "Nhân với 10 thì viết thêm một chữ số 0: 36 × 10 = 360.\n36 × 20: lấy 36 × 2 = 72, rồi viết thêm một chữ số 0 được 720.\n4 500 : 10 = 450; 720 : 20 = 72 : 2 = 36." },
+      { "tieuDe": "Chia cho số có hai chữ số", "chu": "Tính 672 : 21.\n67 chia 21 được 3, vì 21 × 3 = 63, còn 4.\nHạ 2 xuống được 42. 42 chia 21 được 2, còn 0.\nVậy 672 : 21 = 32." },
+      { "tieuDe": "Phép chia có dư", "chu": "100 : 12 được 8, vì 12 × 8 = 96.\nCòn dư 100 − 96 = 4. Ta viết: 100 : 12 = 8 dư 4.\nSố dư luôn bé hơn số chia." },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Khi nhân với chữ số hàng chục, tích riêng thứ hai lùi sang trái một hàng.\n124 × 23: 248 ở đây là 248 chục, tức là 2 480.\nQuên lùi thì được 372 + 248 = 620, sai mất rồi." }
+    ] },
+  { "ma": "T4-04", "lop": 4, "mon": "Toán", "chuDe": "Số và phép tính", "ten": "Tính chất phép tính, biểu thức chữ", "mucTieu": ["Dùng tính chất phép tính để tính nhanh", "Tính giá trị của biểu thức có chứa chữ"], "baiTruoc": ["T4-03"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Đổi chỗ, kết quả không đổi", "chu": "Có 4 hàng, mỗi hàng 6 ô. Cũng là 6 cột, mỗi cột 4 ô.\n6 × 4 = 4 × 6 = 24\nPhép cộng cũng vậy: 15 + 27 = 27 + 15.", "hinh": { "loai": "chu-nhat", "dai": 6, "rong": 4, "donVi": "cm", "luoi": true } },
+      { "tieuDe": "Nhóm lại để được số tròn", "chu": "25 × 17 × 4: nhóm 25 × 4 = 100 trước.\n100 × 17 = 1 700\n68 + 45 + 32: nhóm 68 + 32 = 100 trước.\n100 + 45 = 145" },
+      { "tieuDe": "Nhân một số với một tổng", "chu": "7 × (10 + 2) = 7 × 10 + 7 × 2 = 70 + 14 = 84\nĐi ngược lại cũng được:\n36 × 25 + 36 × 75 = 36 × (25 + 75) = 36 × 100 = 3 600" },
+      { "tieuDe": "Chữ thay cho số", "chu": "Tính 3 × a + 12 với a = 5.\nThay a bằng 5: 3 × 5 + 12.\nNhân trước: 15 + 12 = 27." },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Nhân, chia trước. Cộng, trừ sau.\nVới b = 2 thì 10 + b × 4 = 10 + 8 = 18, không phải 48.\n3 × a với a = 5 là 3 × 5 = 15, không phải 35." }
+    ] },
+  { "ma": "T4-05", "lop": 4, "mon": "Toán", "chuDe": "Giải toán", "ten": "Trung bình cộng", "mucTieu": ["Tìm trung bình cộng của hai hay nhiều số", "Tìm tổng khi biết trung bình cộng"], "baiTruoc": ["T4-03"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Chia lại cho đều", "chu": "An có 4 cái kẹo, Bình có 6 cái, Chi có 8 cái.\nGộp lại được 18 cái, chia đều cho 3 bạn: 18 : 3 = 6 (cái).\n6 là trung bình cộng của 4, 6 và 8.", "hinh": { "loai": "bieu-do-cot", "ten": "Số kẹo", "donVi": "cái", "muc": [{ "ten": "An", "so": 4 }, { "ten": "Bình", "so": 6 }, { "ten": "Chi", "so": 8 }] } },
+      { "tieuDe": "Cách tính", "chu": "Bước 1: cộng tất cả các số.\nBước 2: chia tổng cho số các số hạng.\nCủa 12, 20, 25 và 31: (12 + 20 + 25 + 31) : 4 = 88 : 4 = 22." },
+      { "tieuDe": "Tìm tổng, tìm số còn thiếu", "chu": "Trung bình cộng của hai số là 20, một số là 17.\nTổng hai số: 20 × 2 = 40.\nSố kia: 40 − 17 = 23." },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Có mấy số thì chia cho bấy nhiêu, không phải lúc nào cũng chia cho 2.\nTrung bình cộng không thể lớn hơn số lớn nhất hay bé hơn số bé nhất.\nNếu thấy như vậy, con tính lại nhé." }
+    ] },
+  { "ma": "T4-06", "lop": 4, "mon": "Toán", "chuDe": "Giải toán", "ten": "Tổng và hiệu", "mucTieu": ["Tìm hai số khi biết tổng và hiệu", "Vẽ sơ đồ để giải bài toán"], "baiTruoc": ["T4-02"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Vẽ sơ đồ trước", "chu": "Tổng hai số là 50, hiệu hai số là 10.\nSố lớn bằng số bé thêm 10.", "hinh": { "loai": "so-do", "dong": [{ "ten": "Số bé", "phan": 1 }, { "ten": "Số lớn", "phan": 1, "them": "10" }], "ghi": "Tổng: 50" } },
+      { "tieuDe": "Tìm số bé", "chu": "Bớt phần hơn đi: 50 − 10 = 40.\nLúc này hai số bằng nhau, nên 40 là hai lần số bé.\nSố bé: 40 : 2 = 20." },
+      { "tieuDe": "Tìm số lớn", "chu": "Số lớn: 20 + 10 = 30.\nCon cũng có thể tính: (50 + 10) : 2 = 30.\nThử lại: 30 + 20 = 50 và 30 − 20 = 10. Đúng rồi!" },
+      { "tieuDe": "Bài toán có lời văn", "chu": "Hai thùng có 36 lít dầu. Thùng to nhiều hơn thùng nhỏ 4 lít.\nThùng nhỏ: (36 − 4) : 2 = 16 (lít)\nThùng to: 16 + 4 = 20 (lít)", "hinh": { "loai": "so-do", "dong": [{ "ten": "Nhỏ", "phan": 1 }, { "ten": "To", "phan": 1, "them": "4" }], "ghi": "Tổng: 36 lít" } },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Trừ hoặc cộng phần hơn xong, con nhớ chia cho 2.\nĐề cho chu vi hình chữ nhật thì lấy nửa chu vi.\nNửa chu vi mới là tổng của chiều dài và chiều rộng." }
+    ] },
+  { "ma": "T4-14", "lop": 4, "mon": "Toán", "chuDe": "Giải toán", "ten": "Toán có lời văn", "mucTieu": ["Giải bài toán có hai đến ba bước tính", "Viết phép tính kèm đúng đơn vị"], "baiTruoc": ["T4-03", "T4-05"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Đọc kĩ đề", "chu": "Kho có 500 kg gạo. Bán 140 kg, còn lại đóng đều vào 9 bao. Mỗi bao có bao nhiêu gạo?\nCon tìm: đề cho gì, đề hỏi gì?\nMuốn biết mỗi bao, phải biết số gạo còn lại trước." },
+      { "tieuDe": "Làm từng bước", "chu": "Số gạo còn lại: 500 − 140 = 360 (kg)\nMỗi bao có: 360 : 9 = 40 (kg)" },
+      { "tieuDe": "Mua nhiều món", "chu": "Tính tiền từng món, rồi cộng lại.\nTất cả: 24 000 + 10 000 = 34 000 (đồng)", "hinh": { "loai": "bang", "cot": ["Món", "Giá một món", "Thành tiền"], "hang": [["3 quyển vở", "8 000 đồng", "24 000 đồng"], ["2 chiếc bút", "5 000 đồng", "10 000 đồng"]] } },
+      { "tieuDe": "Tìm một phần trước", "chu": "4 thùng như nhau đựng 48 lít dầu. 7 thùng như thế đựng bao nhiêu lít?\nMột thùng: 48 : 4 = 12 (lít)\n7 thùng: 12 × 7 = 84 (lít)" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Đừng dừng ở giữa đường. 360 kg mới là số gạo còn lại, chưa phải mỗi bao.\nĐọc lại câu hỏi rồi mới trả lời, nhớ ghi đơn vị.\nThử lại: 40 × 9 + 140 = 500. Đúng rồi!" }
+    ] },
+  { "ma": "T4-07", "lop": 4, "mon": "Toán", "chuDe": "Phân số", "ten": "Phân số", "mucTieu": ["Đọc, viết, rút gọn phân số", "Quy đồng và so sánh hai phân số"], "baiTruoc": ["T4-03"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Phân số là gì?", "chu": "Cái bánh chia thành 4 phần bằng nhau, tô màu 3 phần.\nPhần tô màu là {3/4} cái bánh.\n4 là mẫu số, 3 là tử số.\nPhép chia 3 : 4 cũng viết được là {3/4}.", "hinh": { "loai": "phan-so", "tu": 3, "mau": 4, "kieu": "tron" } },
+      { "tieuDe": "Rút gọn", "chu": "Chia cả tử số và mẫu số cho cùng một số thì phân số không đổi.\nChia 6 và 8 cho 2: {6/8} = {3/4}.\nHai thanh tô màu dài bằng nhau.", "hinh": { "loai": "hai-phan-so", "a": [6, 8], "b": [3, 4] } },
+      { "tieuDe": "Quy đồng để so sánh", "chu": "So sánh {1/2} và {3/8}. Vì 8 chia hết cho 2, ta lấy mẫu số chung là 8.\nNhân cả tử và mẫu với 4: {1/2} = {4/8}.\n{4/8} > {3/8} nên {1/2} > {3/8}.", "hinh": { "loai": "hai-phan-so", "a": [1, 2], "b": [3, 8] } },
+      { "tieuDe": "So sánh với 1", "chu": "Tử số bé hơn mẫu số: phân số bé hơn 1, như {3/4}.\nTử số bằng mẫu số: phân số bằng 1, như {4/4}.\nTử số lớn hơn mẫu số: phân số lớn hơn 1, như {5/4}." },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Mẫu số lớn hơn chưa chắc phân số lớn hơn.\n{1/8} < {1/4}, vì chia càng nhiều phần thì mỗi phần càng nhỏ.", "hinh": { "loai": "hai-phan-so", "a": [1, 8], "b": [1, 4] } }
+    ] },
+  { "ma": "T4-08", "lop": 4, "mon": "Toán", "chuDe": "Phân số", "ten": "Cộng, trừ phân số", "mucTieu": ["Cộng, trừ hai phân số cùng mẫu số", "Quy đồng rồi cộng, trừ hai phân số khác mẫu số"], "baiTruoc": ["T4-07"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Cùng mẫu số", "chu": "Tô 2 phần rồi tô thêm 3 phần, được 5 phần trong 7 phần.\n{2/7} + {3/7} = {5/7}\nTrừ cũng vậy: {5/7} − {3/7} = {2/7}.\nChỉ tính tử số, giữ nguyên mẫu số.", "hinh": { "loai": "phan-so", "tu": 5, "mau": 7, "kieu": "thanh" } },
+      { "tieuDe": "Khác mẫu số thì quy đồng", "chu": "{1/2} + {1/4}: các phần chưa bằng nhau nên chưa cộng được.\nVì 4 chia hết cho 2, ta đổi {1/2} = {2/4}.\n{2/4} + {1/4} = {3/4}", "hinh": { "loai": "hai-phan-so", "a": [1, 2], "b": [1, 4] } },
+      { "tieuDe": "Trừ rồi rút gọn", "chu": "{5/6} − {1/3} = {5/6} − {2/6} = {3/6}\nChia cả tử và mẫu cho 3: {3/6} = {1/2}." },
+      { "tieuDe": "Cộng, trừ với số tự nhiên", "chu": "Viết số tự nhiên thành phân số cùng mẫu.\n1 − {2/5} = {5/5} − {2/5} = {3/5}\n2 + {1/3} = {6/3} + {1/3} = {7/3}" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Đừng cộng tử với tử, mẫu với mẫu.\n{1/2} + {1/4} không phải là {2/6}.\n{2/6} còn bé hơn cả {1/2}, nên chắc chắn sai.", "hinh": { "loai": "hai-phan-so", "a": [1, 2], "b": [2, 6] } }
+    ] },
+  { "ma": "T4-09", "lop": 4, "mon": "Toán", "chuDe": "Phân số", "ten": "Nhân, chia phân số", "mucTieu": ["Nhân, chia hai phân số", "Tìm phân số của một số"], "baiTruoc": ["T4-07"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Nhân hai phân số", "chu": "Tử nhân tử, mẫu nhân mẫu.\n{2/3} × {4/5} = {8/15}\nCó số tự nhiên thì nhân với tử số: {2/7} × 3 = {6/7}." },
+      { "tieuDe": "Phân số của một số", "chu": "Tìm {3/4} của 20 cái kẹo.\nChia 20 cái thành 4 phần: 20 : 4 = 5.\nLấy 3 phần: 5 × 3 = 15 (cái).", "hinh": { "loai": "phan-so", "tu": 3, "mau": 4, "kieu": "thanh" } },
+      { "tieuDe": "Chia hai phân số", "chu": "Giữ nguyên phân số thứ nhất, đảo ngược phân số thứ hai rồi nhân.\n{3/4} : {2/5} = {3/4} × {5/2} = {15/8}" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Chỉ đảo ngược phân số thứ hai thôi.\n{1/2} : {3/4} = {1/2} × {4/3} = {4/6} = {2/3}\nTính xong, con xem còn rút gọn được không." }
+    ] },
+  { "ma": "T4-10", "lop": 4, "mon": "Toán", "chuDe": "Hình học", "ten": "Góc và đường thẳng", "mucTieu": ["Nhận ra góc nhọn, góc vuông, góc tù, góc bẹt", "Nhận ra hai đường thẳng vuông góc, song song"], "baiTruoc": ["T3-09"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Góc nhọn", "chu": "Góc vuông có số đo 90°. Con dùng ê ke để so.\nGóc bé hơn góc vuông là góc nhọn.\nGóc trong hình là 50°, nên là góc nhọn.", "hinh": { "loai": "goc", "do": 50 } },
+      { "tieuDe": "Góc tù và góc bẹt", "chu": "Góc tù lớn hơn 90° và bé hơn 180°. Hình này là góc tù 130°.\nGóc bẹt có số đo 180°, hai cạnh nằm trên một đường thẳng.\nGóc bẹt gấp đôi góc vuông.", "hinh": { "loai": "goc", "do": 130 } },
+      { "tieuDe": "Hai đường thẳng vuông góc", "chu": "Hai đường thẳng cắt nhau tạo thành góc vuông thì vuông góc với nhau.\nHai cạnh liền nhau của hình chữ nhật cũng vuông góc.", "hinh": { "loai": "hai-duong", "kieu": "vuong-goc" } },
+      { "tieuDe": "Hai đường thẳng song song", "chu": "Hai đường thẳng song song không bao giờ cắt nhau.\nHai cạnh đối diện của hình chữ nhật song song với nhau.", "hinh": { "loai": "hai-duong", "kieu": "song-song" } },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Cạnh vẽ dài không làm góc lớn hơn. Góc lớn hay bé là do độ mở.\nCắt nhau chưa chắc đã vuông góc, như hình này.\nCon dùng ê ke để kiểm tra.", "hinh": { "loai": "hai-duong", "kieu": "cat-nhau" } }
+    ] },
+  { "ma": "T4-11", "lop": 4, "mon": "Toán", "chuDe": "Hình học", "ten": "Hình bình hành, hình thoi", "mucTieu": ["Nhận ra hình bình hành, hình thoi", "Nhớ đặc điểm các cạnh của từng hình"], "baiTruoc": ["T4-10"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Hình bình hành", "chu": "Hình bình hành có hai cặp cạnh đối diện song song.\nCác cạnh đối diện bằng nhau.", "hinh": { "loai": "cac-hinh", "hinh": ["binh-hanh"] } },
+      { "tieuDe": "Hình thoi", "chu": "Hình thoi có hai cặp cạnh đối diện song song.\nCả bốn cạnh đều bằng nhau.", "hinh": { "loai": "cac-hinh", "hinh": ["thoi"] } },
+      { "tieuDe": "Tính tổng độ dài các cạnh", "chu": "Hình thoi cạnh 7 cm: 7 × 4 = 28 (cm).\nHình bình hành có hai cạnh liền nhau 8 cm và 5 cm:\n(8 + 5) × 2 = 26 (cm)." },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Hình bình hành không bắt buộc có bốn cạnh bằng nhau.\nHình thoi không bắt buộc có góc vuông.\nTrong hình bình hành ABCD, AB đối diện CD nên AB = CD.", "hinh": { "loai": "cac-hinh", "hinh": ["binh-hanh", "thoi"] } }
+    ] },
+  { "ma": "T4-12", "lop": 4, "mon": "Toán", "chuDe": "Đo lường và biểu đồ", "ten": "Đơn vị đo", "mucTieu": ["Đổi yến, tạ, tấn và mm², dm², m²", "Đổi giây, phút, thế kỉ"], "baiTruoc": ["T4-03"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Yến, tạ, tấn", "chu": "Vật nặng thì dùng yến, tạ, tấn.\nMỗi đơn vị gấp 10 lần đơn vị ngay trước nó.\n3 tạ = 3 × 100 kg = 300 kg", "hinh": { "loai": "bang", "cot": ["Đơn vị", "Đổi ra kg"], "hang": [["1 yến", "10 kg"], ["1 tạ", "100 kg"], ["1 tấn", "1 000 kg"]] } },
+      { "tieuDe": "mm², dm², m²", "chu": "Hai đơn vị diện tích liền nhau gấp, kém nhau 100 lần.\n5 m² = 500 dm²\n1 m² = 10 000 cm²", "hinh": { "loai": "bang", "cot": ["Đơn vị", "Đổi ra"], "hang": [["1 cm²", "100 mm²"], ["1 dm²", "100 cm²"], ["1 m²", "100 dm²"]] } },
+      { "tieuDe": "Giây và thế kỉ", "chu": "1 giờ = 60 phút, 1 phút = 60 giây, 1 thế kỉ = 100 năm.\nNăm 1945: bỏ hai chữ số cuối còn 19, thêm 1 được 20.\nVậy năm 1945 thuộc thế kỉ XX.\nRiêng năm tận cùng là 00 thì không thêm 1: năm 1900 thuộc thế kỉ XIX." },
+      { "tieuDe": "Đổi rồi mới tính", "chu": "2 tấn 350 kg = 2 000 kg + 350 kg = 2 350 kg\n5 m² 8 dm² = 500 dm² + 8 dm² = 508 dm²" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "3 phút = 180 giây, không phải 300 giây, vì 1 phút có 60 giây.\n1 m² = 100 dm², không phải 10 dm².\nKhác đơn vị thì đừng cộng hay so sánh ngay." }
+    ] },
+  { "ma": "T4-13", "lop": 4, "mon": "Toán", "chuDe": "Đo lường và biểu đồ", "ten": "Biểu đồ cột", "mucTieu": ["Đọc số liệu trên biểu đồ cột", "So sánh, tính tổng và trung bình từ biểu đồ"], "baiTruoc": ["T4-05"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Đọc một cột", "chu": "Biểu đồ cho biết số bạn chọn từng môn.\nTìm tên môn ở hàng dưới, rồi nhìn lên đỉnh cột.\nCột Bơi chỉ 12 bạn.", "hinh": { "loai": "bieu-do-cot", "ten": "Số bạn chọn từng môn", "donVi": "bạn", "muc": [{ "ten": "Bơi", "so": 12 }, { "ten": "Cờ", "so": 8 }, { "ten": "Vẽ", "so": 15 }, { "ten": "Hát", "so": 5 }] } },
+      { "tieuDe": "So sánh các cột", "chu": "Cột cao nhất là Vẽ: 15 bạn. Cột thấp nhất là Hát: 5 bạn.\nBơi hơn Cờ: 12 − 8 = 4 (bạn).", "hinh": { "loai": "bieu-do-cot", "ten": "Số bạn chọn từng môn", "donVi": "bạn", "muc": [{ "ten": "Bơi", "so": 12 }, { "ten": "Cờ", "so": 8 }, { "ten": "Vẽ", "so": 15 }, { "ten": "Hát", "so": 5 }] } },
+      { "tieuDe": "Tổng và trung bình", "chu": "Có tất cả: 12 + 8 + 15 + 5 = 40 (bạn).\nTrung bình mỗi môn: 40 : 4 = 10 (bạn).", "hinh": { "loai": "bieu-do-cot", "ten": "Số bạn chọn từng môn", "donVi": "bạn", "muc": [{ "ten": "Bơi", "so": 12 }, { "ten": "Cờ", "so": 8 }, { "ten": "Vẽ", "so": 15 }, { "ten": "Hát", "so": 5 }] } },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Nhìn đúng tên cột rồi mới đọc số, nhớ ghi đơn vị.\nHỏi “lớn hơn 8 bạn” thì không tính cột bằng 8.\nỞ biểu đồ này có 2 cột lớn hơn 8: Bơi và Vẽ.", "hinh": { "loai": "bieu-do-cot", "ten": "Số bạn chọn từng môn", "donVi": "bạn", "muc": [{ "ten": "Bơi", "so": 12 }, { "ten": "Cờ", "so": 8 }, { "ten": "Vẽ", "so": 15 }, { "ten": "Hát", "so": 5 }] } }
+    ] }
+]

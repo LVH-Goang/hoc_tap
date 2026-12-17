@@ -1,0 +1,110 @@
+[
+  { "ma": "T5-01", "lop": 5, "mon": "Toán", "chuDe": "Phân số và số thập phân", "ten": "Ôn phân số, hỗn số", "mucTieu": ["Đổi hỗn số ra phân số và ngược lại", "Cộng, trừ hai phân số khác mẫu số"], "baiTruoc": ["T4-08"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Hỗn số", "chu": "Có 2 cái bánh nguyên và {3/4} cái bánh nữa.\nTa viết là 2{3/4}, đọc là: hai và ba phần tư.\n2 là phần nguyên, {3/4} là phần phân số, vẽ ở hình này.", "hinh": { "loai": "phan-so", "tu": 3, "mau": 4, "kieu": "tron" } },
+      { "tieuDe": "Đổi hỗn số và phân số", "chu": "2{3/4}: lấy 2 × 4 + 3 = 11, giữ nguyên mẫu số, được {11/4}.\nĐổi ngược lại: 11 : 4 = 2 dư 3, được 2{3/4}." },
+      { "tieuDe": "Cộng khác mẫu số", "chu": "Tính {1/2} + {2/5}. Lấy tích hai mẫu làm mẫu chung: 2 × 5 = 10.\n{1/2} = {5/10} và {2/5} = {4/10}\n{5/10} + {4/10} = {9/10}", "hinh": { "loai": "hai-phan-so", "a": [5, 10], "b": [4, 10] } },
+      { "tieuDe": "Trừ khác mẫu số", "chu": "Tính {3/4} − {2/3}. Mẫu chung: 4 × 3 = 12.\n{3/4} = {9/12} và {2/3} = {8/12}\n{9/12} − {8/12} = {1/12}" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Nhân mẫu số với số nào thì nhân cả tử số với số đó.\n{2/5} = {4/10}, không phải {2/10}.\nSo sánh hỗn số thì xem phần nguyên trước: 3{1/8} > 2{7/8}." }
+    ] },
+  { "ma": "T5-02", "lop": 5, "mon": "Toán", "chuDe": "Phân số và số thập phân", "ten": "Số thập phân", "mucTieu": ["Đọc, viết số thập phân", "So sánh và làm tròn số thập phân"], "baiTruoc": ["T5-01"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Số có dấu phẩy", "chu": "Tô {3/10} thanh, viết là 0,3.\nĐọc là: không phẩy ba.", "hinh": { "loai": "phan-so", "tu": 3, "mau": 10, "kieu": "thanh" } },
+      { "tieuDe": "Các hàng của số thập phân", "chu": "Số 4,275 có phần nguyên là 4.\nSau dấu phẩy là 2 phần mười, 7 phần trăm, 5 phần nghìn.", "hinh": { "loai": "bang", "cot": ["Đơn vị", "Phần mười", "Phần trăm", "Phần nghìn"], "hang": [["4", "2", "7", "5"]] } },
+      { "tieuDe": "So sánh hai số", "chu": "So sánh phần nguyên trước.\nNếu bằng nhau, so sánh hàng phần mười, rồi hàng phần trăm.\n5,3 > 5,18 vì 3 phần mười lớn hơn 1 phần mười." },
+      { "tieuDe": "Làm tròn", "chu": "Nhìn chữ số ngay sau hàng cần làm tròn.\nBé hơn 5: giữ nguyên. Từ 5 trở lên: tăng thêm 1.\n7,46 làm tròn đến hàng phần mười là 7,5." }
+    ] },
+  { "ma": "T5-03", "lop": 5, "mon": "Toán", "chuDe": "Phân số và số thập phân", "ten": "Cộng, trừ số thập phân", "mucTieu": ["Đặt tính thẳng dấu phẩy", "Cộng, trừ hai số thập phân"], "baiTruoc": ["T5-02"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Thẳng dấu phẩy", "chu": "Đặt tính sao cho các dấu phẩy thẳng cột.\nKhi đó hàng đơn vị thẳng hàng đơn vị, phần mười thẳng phần mười.", "hinh": { "loai": "dat-tinh", "a": "12,5", "b": "3,74", "phep": "+" } },
+      { "tieuDe": "Cộng từ phải sang trái", "chu": "Coi 12,5 là 12,50 cho dễ tính.\n0 cộng 4 bằng 4. 5 cộng 7 bằng 12, viết 2 nhớ 1.\nCộng tiếp phần nguyên: 12 + 3 + 1 = 16.\nVậy 12,5 + 3,74 = 16,24.", "hinh": { "loai": "dat-tinh", "a": "12,50", "b": "3,74", "phep": "+" } },
+      { "tieuDe": "Lấy số tự nhiên trừ số thập phân", "chu": "Tính 8 − 2,35. Viết 8 thành 8,00.\n8,00 − 2,35 = 5,65\nThử lại: 5,65 + 2,35 = 8.", "hinh": { "loai": "dat-tinh", "a": "8,00", "b": "2,35", "phep": "−" } },
+      { "tieuDe": "Tính cho khéo", "chu": "3,6 + 5,28 + 6,4: nhóm 3,6 + 6,4 = 10 trước.\n10 + 5,28 = 15,28" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Đừng đặt hai số thẳng nhau ở bên phải như số tự nhiên.\n4,5 + 2,13 không phải là 2,58.\nĐặt thẳng dấu phẩy: 4,50 + 2,13 = 6,63." }
+    ] },
+  { "ma": "T5-04", "lop": 5, "mon": "Toán", "chuDe": "Phân số và số thập phân", "ten": "Nhân, chia số thập phân", "mucTieu": ["Nhân, chia nhẩm với 10, 100, 1000", "Nhân, chia hai số thập phân"], "baiTruoc": ["T5-03"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Nhân, chia với 10, 100, 1 000", "chu": "Nhân thì dời dấu phẩy sang phải: 3,45 × 10 = 34,5 và 3,45 × 100 = 345.\nChia thì dời dấu phẩy sang trái: 27,6 : 10 = 2,76.\nCó mấy chữ số 0 thì dời bấy nhiêu chữ số." },
+      { "tieuDe": "Nhân hai số thập phân", "chu": "Tính 2,4 × 1,3.\nNhân như số tự nhiên: 24 × 13 = 312.\nHai thừa số có tất cả 2 chữ số sau dấu phẩy.\nTách 2 chữ số từ phải sang: 2,4 × 1,3 = 3,12." },
+      { "tieuDe": "Chia cho số tự nhiên", "chu": "Tính 9,6 : 4.\n9 chia 4 được 2, dư 1. Viết dấu phẩy vào thương.\nHạ 6 xuống được 16. 16 chia 4 được 4.\nVậy 9,6 : 4 = 2,4." },
+      { "tieuDe": "Chia cho số thập phân", "chu": "Tính 3,68 : 0,8.\nNhân cả hai số với 10 để số chia thành số tự nhiên.\n3,68 : 0,8 = 36,8 : 8 = 4,6" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Đếm chữ số sau dấu phẩy ở cả hai thừa số.\n0,3 × 0,2 = 0,06, không phải 0,6.\nƯớc lượng để kiểm tra: 2,4 × 1,3 chỉ lớn hơn 2,4 một chút, nên không thể là 31,2." }
+    ] },
+  { "ma": "T5-05", "lop": 5, "mon": "Toán", "chuDe": "Tỉ số và phần trăm", "ten": "Tỉ số, tổng–tỉ, hiệu–tỉ", "mucTieu": ["Viết tỉ số của hai số", "Tìm hai số khi biết tổng hoặc hiệu và tỉ số"], "baiTruoc": ["T4-06", "T4-07"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Tỉ số", "chu": "Có 3 quả cam và 5 quả táo.\nTỉ số của số cam và số táo là 3 : 5, hay {3/5}.\nSố nào nhắc trước thì viết trước.", "hinh": { "loai": "so-do", "dong": [{ "ten": "Cam", "phan": 3 }, { "ten": "Táo", "phan": 5 }], "ghi": "Mỗi ô là 1 quả" } },
+      { "tieuDe": "Biết tổng và tỉ số", "chu": "Tổng hai số là 40, tỉ số của số bé và số lớn là {3/5}.\nTổng số phần: 3 + 5 = 8. Một phần: 40 : 8 = 5.\nSố bé: 5 × 3 = 15. Số lớn: 5 × 5 = 25.", "hinh": { "loai": "so-do", "dong": [{ "ten": "Số bé", "phan": 3 }, { "ten": "Số lớn", "phan": 5 }], "ghi": "Tổng: 40" } },
+      { "tieuDe": "Biết hiệu và tỉ số", "chu": "Hiệu hai số là 12, tỉ số của số bé và số lớn là {2/5}.\nHiệu số phần: 5 − 2 = 3. Một phần: 12 : 3 = 4.\nSố bé: 4 × 2 = 8. Số lớn: 4 × 5 = 20.", "hinh": { "loai": "so-do", "dong": [{ "ten": "Số bé", "phan": 2 }, { "ten": "Số lớn", "phan": 5 }], "ghi": "Hiệu: 12" } },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Biết tổng thì cộng số phần. Biết hiệu thì trừ số phần.\nTìm được một phần rồi, con còn phải nhân với số phần.\nNhớ thử lại: 20 − 8 = 12. Đúng rồi!" }
+    ] },
+  { "ma": "T5-06", "lop": 5, "mon": "Toán", "chuDe": "Tỉ số và phần trăm", "ten": "Tỉ số phần trăm", "mucTieu": ["Tìm tỉ số phần trăm của hai số", "Tìm giá trị phần trăm của một số"], "baiTruoc": ["T5-04", "T5-05"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Phần trăm là gì?", "chu": "Phần trăm là số phần khi chia tất cả thành 100 phần.\n{1/4} = {25/100} = 25%\nViết dưới dạng số thập phân: 25% = 0,25.", "hinh": { "loai": "phan-so", "tu": 1, "mau": 4, "kieu": "tron" } },
+      { "tieuDe": "Tìm tỉ số phần trăm", "chu": "Lớp có 40 bạn, 12 bạn biết bơi.\nLấy phần cần tìm chia cho tất cả: 12 : 40 = 0,3.\nNhân với 100: 0,3 × 100 = 30. Vậy là 30%." },
+      { "tieuDe": "Tìm phần trăm của một số", "chu": "Tìm 20% của 150.\nTìm 1% trước: 150 : 100 = 1,5.\n20% là: 1,5 × 20 = 30." },
+      { "tieuDe": "Giảm giá", "chu": "Chiếc áo giá 200 000 đồng, giảm giá 25%.\nSố tiền được giảm: 200 000 : 100 × 25 = 50 000 (đồng)\nGiá còn lại: 200 000 − 50 000 = 150 000 (đồng)" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "0,3 = 30%, không phải 3%, vì phải nhân với 100.\nĐọc kĩ đề hỏi số tiền được giảm hay giá sau khi giảm.\nMẹo nhẩm: 50% là chia 2, 10% là chia 10." }
+    ] },
+  { "ma": "T5-13", "lop": 5, "mon": "Toán", "chuDe": "Tỉ số và phần trăm", "ten": "Biểu đồ hình quạt", "mucTieu": ["Đọc số phần trăm trên biểu đồ hình quạt", "Tính số lượng từ số phần trăm"], "baiTruoc": ["T5-06"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Cả hình tròn là 100%", "chu": "Mỗi màu là một môn các bạn thích.\nXem chú thích để biết màu nào là môn nào.\n40% + 30% + 20% + 10% = 100%", "hinh": { "loai": "bieu-do-quat", "muc": [{ "ten": "Bơi", "so": 40 }, { "ten": "Cầu lông", "so": 30 }, { "ten": "Bóng đá", "so": 20 }, { "ten": "Cờ vua", "so": 10 }] } },
+      { "tieuDe": "So sánh các phần", "chu": "Phần càng rộng thì càng nhiều bạn chọn.\nNhiều nhất là Bơi: 40%. Ít nhất là Cờ vua: 10%.\nBơi và Cầu lông chiếm: 40 + 30 = 70, tức là 70%.", "hinh": { "loai": "bieu-do-quat", "muc": [{ "ten": "Bơi", "so": 40 }, { "ten": "Cầu lông", "so": 30 }, { "ten": "Bóng đá", "so": 20 }, { "ten": "Cờ vua", "so": 10 }] } },
+      { "tieuDe": "Tính ra số bạn", "chu": "Có tất cả 80 bạn, 40% thích bơi.\nSố bạn thích bơi: 80 : 100 × 40 = 32 (bạn)." },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Số trên hình là phần trăm, chưa phải số bạn.\n40% của 80 bạn là 32 bạn, không phải 40 bạn.\nBơi nhiều hơn Cờ vua 30%, tức là 80 : 100 × 30 = 24 (bạn).", "hinh": { "loai": "bieu-do-quat", "muc": [{ "ten": "Bơi", "so": 40 }, { "ten": "Cầu lông", "so": 30 }, { "ten": "Bóng đá", "so": 20 }, { "ten": "Cờ vua", "so": 10 }] } }
+    ] },
+  { "ma": "T5-07", "lop": 5, "mon": "Toán", "chuDe": "Tỉ số và phần trăm", "ten": "Tỉ lệ bản đồ", "mucTieu": ["Hiểu tỉ lệ bản đồ", "Tính độ dài thật và độ dài trên bản đồ"], "baiTruoc": ["T5-05"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Tỉ lệ 1 : 10 000 nghĩa là gì?", "chu": "1 cm trên bản đồ ứng với 10 000 cm ngoài thật.\n10 000 cm = 100 m.\nVậy cứ 1 cm trên bản đồ là 100 m ngoài thật." },
+      { "tieuDe": "Từ bản đồ ra ngoài thật", "chu": "Bản đồ tỉ lệ 1 : 5 000, con đường dài 6 cm.\nNgoài thật: 6 × 5 000 = 30 000 (cm)\nĐổi ra mét: 30 000 cm = 300 m." },
+      { "tieuDe": "Từ ngoài thật vào bản vẽ", "chu": "Sân dài 40 m, bản vẽ tỉ lệ 1 : 500.\nĐổi ra xăng-ti-mét: 40 m = 4 000 cm.\nTrên bản vẽ: 4 000 : 500 = 8 (cm)" },
+      { "tieuDe": "Tìm tỉ lệ", "chu": "Đoạn đường dài 20 m, trên bản vẽ dài 4 cm.\n20 m = 2 000 cm, và 2 000 : 4 = 500.\nTỉ lệ bản vẽ là 1 : 500." },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Từ bản đồ ra thật thì nhân. Từ thật vào bản đồ thì chia.\nLuôn đổi về cùng đơn vị trước khi tính.\n1 m = 100 cm, 1 km = 100 000 cm." }
+    ] },
+  { "ma": "T5-09", "lop": 5, "mon": "Toán", "chuDe": "Hình học", "ten": "Chu vi hình tròn", "mucTieu": ["Phân biệt bán kính và đường kính", "Tính chu vi hình tròn với số 3,14"], "baiTruoc": ["T5-04"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Bán kính và đường kính", "chu": "Bán kính nối tâm O với một điểm trên đường tròn.\nĐường kính đi qua tâm, nối hai điểm trên đường tròn. Hình tô đậm đường kính.\nĐường kính gấp 2 lần bán kính.", "hinh": { "loai": "ten-hinh-tron", "danhDau": "duong-kinh" } },
+      { "tieuDe": "Biết đường kính", "chu": "Chu vi = đường kính × 3,14\n10 × 3,14 = 31,4 (cm)", "hinh": { "loai": "hinh-tron", "ghi": "d", "so": "10 cm" } },
+      { "tieuDe": "Biết bán kính", "chu": "Chu vi = bán kính × 2 × 3,14\n4 × 2 × 3,14 = 25,12 (cm)", "hinh": { "loai": "hinh-tron", "ghi": "r", "so": "4 cm" } },
+      { "tieuDe": "Biết chu vi, tìm đường kính", "chu": "Đường kính = chu vi : 3,14\nChu vi 18,84 cm thì đường kính là 18,84 : 3,14 = 6 (cm)." },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Đề cho đường kính thì không nhân 2 nữa.\nChu vi nửa hình tròn gồm nửa đường tròn và cả đường kính.\nVới đường kính 10 cm: 31,4 : 2 + 10 = 25,7 (cm)." }
+    ] },
+  { "ma": "T5-08", "lop": 5, "mon": "Toán", "chuDe": "Hình học", "ten": "Diện tích", "mucTieu": ["Tính diện tích hình tam giác, hình thang", "Tính diện tích hình tròn"], "baiTruoc": ["T5-09"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Hình tam giác", "chu": "Diện tích = đáy × chiều cao : 2\n8 × 5 : 2 = 20 (cm²)\nChiều cao là đường nét đứt, vuông góc với đáy.", "hinh": { "loai": "tam-giac", "day": "8 cm", "cao": "5 cm" } },
+      { "tieuDe": "Hình thang", "chu": "Diện tích = (đáy lớn + đáy bé) × chiều cao : 2\n(10 + 6) × 4 : 2 = 32 (cm²)", "hinh": { "loai": "hinh-thang", "lon": "10 cm", "be": "6 cm", "cao": "4 cm" } },
+      { "tieuDe": "Hình tròn", "chu": "Diện tích = bán kính × bán kính × 3,14\n5 × 5 × 3,14 = 78,5 (cm²)", "hinh": { "loai": "hinh-tron", "ghi": "r", "so": "5 cm" } },
+      { "tieuDe": "Tìm chiều cao tam giác", "chu": "Tam giác có diện tích 24 cm², đáy 8 cm.\nNhân diện tích với 2, rồi chia cho đáy.\n24 × 2 : 8 = 6 (cm)" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Tam giác và hình thang: nhớ chia cho 2.\nĐề cho đường kính hình tròn thì chia 2 để có bán kính.\nBán kính × 2 × 3,14 là chu vi, không phải diện tích." }
+    ] },
+  { "ma": "T5-10", "lop": 5, "mon": "Toán", "chuDe": "Hình học", "ten": "Hình hộp chữ nhật, hình lập phương", "mucTieu": ["Tính diện tích xung quanh, toàn phần", "Tính thể tích hình hộp chữ nhật, hình lập phương"], "baiTruoc": ["T3-10", "T5-08"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Thể tích hình hộp", "chu": "Thể tích = dài × rộng × cao\n5 × 3 × 4 = 60 (cm³)\nTức là xếp vừa 60 khối nhỏ cạnh 1 cm.", "hinh": { "loai": "hop", "dai": "5 cm", "rong": "3 cm", "cao": "4 cm" } },
+      { "tieuDe": "Diện tích xung quanh", "chu": "Là diện tích bốn mặt đứng ở xung quanh.\nLấy chu vi đáy nhân chiều cao:\n(5 + 3) × 2 × 4 = 64 (cm²)", "hinh": { "loai": "hop", "dai": "5 cm", "rong": "3 cm", "cao": "4 cm" } },
+      { "tieuDe": "Diện tích toàn phần", "chu": "Lấy diện tích xung quanh cộng thêm hai đáy.\nHai đáy: 5 × 3 × 2 = 30 (cm²)\nToàn phần: 64 + 30 = 94 (cm²)", "hinh": { "loai": "hop", "dai": "5 cm", "rong": "3 cm", "cao": "4 cm" } },
+      { "tieuDe": "Hình lập phương cạnh 3 cm", "chu": "Sáu mặt là sáu hình vuông bằng nhau.\nXung quanh: 3 × 3 × 4 = 36 (cm²)\nToàn phần: 3 × 3 × 6 = 54 (cm²)\nThể tích: 3 × 3 × 3 = 27 (cm³)", "hinh": { "loai": "cac-hinh", "hinh": ["lap-phuong"] } },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Diện tích đo bằng cm², thể tích đo bằng cm³.\nHộp không có nắp thì chỉ cộng một đáy: 64 + 15 = 79 (cm²).\nBể nước thì nhớ: 1 dm³ chứa được 1 lít.", "hinh": { "loai": "hop", "dai": "5 cm", "rong": "3 cm", "cao": "4 cm" } }
+    ] },
+  { "ma": "T5-11", "lop": 5, "mon": "Toán", "chuDe": "Đo lường và giải toán", "ten": "Đơn vị đo", "mucTieu": ["Đổi km², ha, m²", "Đổi m³, dm³, cm³, lít"], "baiTruoc": ["T4-12", "T5-04"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Ki-lô-mét vuông và héc-ta", "chu": "Ruộng vườn, hồ nước thường đo bằng ha. Tỉnh, thành phố đo bằng km².\n1 ha bằng diện tích hình vuông cạnh 100 m.\nVậy 1 km² = 1 000 000 m².", "hinh": { "loai": "bang", "cot": ["Đơn vị", "Đổi ra"], "hang": [["1 km²", "100 ha"], ["1 ha", "10 000 m²"]] } },
+      { "tieuDe": "Đơn vị thể tích", "chu": "Hai đơn vị liền nhau gấp, kém nhau 1 000 lần.\n1 dm³ = 1 lít\n1 cm³ = 1 ml", "hinh": { "loai": "bang", "cot": ["Đơn vị", "Đổi ra"], "hang": [["1 m³", "1 000 dm³"], ["1 dm³", "1 000 cm³"]] } },
+      { "tieuDe": "Nhân hay chia?", "chu": "Đổi ra đơn vị bé hơn thì nhân:\n2,5 ha = 2,5 × 10 000 = 25 000 (m²)\nĐổi ra đơn vị lớn hơn thì chia:\n350 ha = 350 : 100 = 3,5 (km²)" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "3 m³ 45 dm³ = 3 000 dm³ + 45 dm³ = 3 045 dm³\nĐừng viết liền thành 345 dm³.\nHai đơn vị diện tích hay thể tích liền nhau không gấp nhau 10 lần như đơn vị độ dài." }
+    ] },
+  { "ma": "T5-12", "lop": 5, "mon": "Toán", "chuDe": "Đo lường và giải toán", "ten": "Vận tốc, quãng đường, thời gian", "mucTieu": ["Tính vận tốc, quãng đường, thời gian", "Đổi phút ra giờ trước khi tính"], "baiTruoc": ["T5-04"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Vận tốc", "chu": "Vận tốc cho biết mỗi giờ đi được bao xa.\nÔ tô đi 120 km trong 3 giờ:\n120 : 3 = 40 (km/giờ)\nVận tốc = quãng đường : thời gian" },
+      { "tieuDe": "Quãng đường và thời gian", "chu": "Quãng đường = vận tốc × thời gian\n40 km/giờ trong 2 giờ: 40 × 2 = 80 (km)\nThời gian = quãng đường : vận tốc\n200 km với 50 km/giờ: 200 : 50 = 4 (giờ)" },
+      { "tieuDe": "Hai xe gặp nhau", "chu": "Hai xe cách nhau 180 km, đi ngược chiều, vận tốc 40 km/giờ và 50 km/giờ.\nMỗi giờ hai xe gần nhau thêm 40 + 50 = 90 (km).\nGặp nhau sau: 180 : 90 = 2 (giờ)." },
+      { "tieuDe": "Xe sau đuổi xe trước", "chu": "Xe máy đi 35 km/giờ, đuổi theo xe đạp đi 15 km/giờ ở phía trước, cách 40 km.\nMỗi giờ xe máy gần thêm 35 − 15 = 20 (km).\nĐuổi kịp sau: 40 : 20 = 2 (giờ)." },
+      { "tieuDe": "Đừng nhầm giờ với phút", "chu": "1 giờ có 60 phút, nên 30 phút = 0,5 giờ.\n1 giờ 30 phút = 1,5 giờ, không phải 1,3 giờ.\nĐi 40 km/giờ trong 1 giờ 30 phút: 40 × 1,5 = 60 (km)", "hinh": { "loai": "dong-ho", "gio": 1, "phut": 30 } }
+    ] },
+  { "ma": "T5-14", "lop": 5, "mon": "Toán", "chuDe": "Đo lường và giải toán", "ten": "Toán có lời văn", "mucTieu": ["Giải bài toán có nhiều bước tính", "Đổi về cùng đơn vị và thử lại kết quả"], "baiTruoc": ["T4-14", "T5-06", "T5-10", "T5-12"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Chia bài toán thành bước nhỏ", "chu": "Cửa hàng có 300 kg gạo. Buổi sáng bán 20% số gạo, buổi chiều bán 45 kg. Còn lại bao nhiêu gạo?\nCon tự hỏi: muốn biết còn lại thì phải biết gì trước?\nPhải biết buổi sáng bán bao nhiêu." },
+      { "tieuDe": "Làm từng bước", "chu": "Buổi sáng bán: 300 : 100 × 20 = 60 (kg)\nCòn lại: 300 − 60 − 45 = 195 (kg)\nThử lại: 195 + 45 + 60 = 300. Đúng rồi!" },
+      { "tieuDe": "Đổi về cùng đơn vị", "chu": "Lát nền phòng này bằng gạch vuông cạnh 50 cm.\nNền phòng: 5 × 4 = 20 (m²) = 200 000 (cm²)\nMột viên: 50 × 50 = 2 500 (cm²)\nSố viên: 200 000 : 2 500 = 80 (viên)", "hinh": { "loai": "chu-nhat", "dai": 5, "rong": 4, "donVi": "m" } },
+      { "tieuDe": "Tính từng chặng", "chu": "Xe đi 2 giờ với vận tốc 40 km/giờ, rồi 1 giờ với vận tốc 50 km/giờ.\nChặng đầu: 40 × 2 = 80 (km). Chặng sau: 50 × 1 = 50 (km).\nCả quãng đường: 80 + 50 = 130 (km)." },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Đừng cộng hai vận tốc rồi nhân với tổng thời gian.\nĐừng trừ 20 kg khi đề cho 20%.\nTrước khi trả lời, con đọc lại câu hỏi và ghi đúng đơn vị." }
+    ] }
+]

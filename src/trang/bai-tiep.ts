@@ -1,0 +1,13 @@
+import type { BaiHoc, Lop } from "../kieu";
+import type { TienDo } from "../luu-tru/kieu-luu";
+import { trangThaiBai } from "../luyen-tap/luot";
+import { BAI_THEO_LOP } from "../noi-dung";
+
+/** Bài nên học: bài đầu tiên chưa vững mà các bài nên học trước đã được luyện. Chỉ gợi ý, không khoá. */
+export function baiNenHoc(lop: Lop, td: TienDo, tru?: string): BaiHoc {
+  const ds = BAI_THEO_LOP[lop];
+  const chuaLam = ds.filter((b) => b.ma !== tru && trangThaiBai(td, b.ma) !== "vung");
+  const san = (b: BaiHoc) => b.baiTruoc.every((m) => !ds.some((x) => x.ma === m) || (td.bai[m]?.soLuot ?? 0) > 0);
+  // Bài đã đạt một lần thì để ngày khác làm lại, ưu tiên bài chưa đạt
+  return chuaLam.find((b) => san(b) && !td.bai[b.ma]?.ngayDat.length) ?? chuaLam.find(san) ?? chuaLam[0] ?? ds.find((b) => b.ma !== tru) ?? ds[0];
+}

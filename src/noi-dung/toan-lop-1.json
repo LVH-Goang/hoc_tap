@@ -1,0 +1,66 @@
+[
+  { "ma": "T1-01", "lop": 1, "mon": "Toán", "chuDe": "Các số đến 100", "ten": "Đếm, đọc, viết số", "mucTieu": ["Đếm đúng số đồ vật", "Đọc, viết các số đến 100"], "baiTruoc": [], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Đếm từng quả", "chu": "Con chỉ vào từng quả và đếm:\nmột, hai, ba, bốn, năm.\nCó 5 quả táo.", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [5] } },
+      { "tieuDe": "Không có gì là 0", "chu": "Có 3 con cá. Gạch hết cả 3.\nCòn 0 con. Đọc là: không.", "hinh": { "loai": "dem-vat", "vat": "ca", "nhom": [3], "gach": 3 } },
+      { "tieuDe": "Đếm quá 10", "chu": "Đếm hết 10 bông hoa, rồi đếm tiếp:\nmười một, mười hai, mười ba.\nCó 13 bông hoa.", "hinh": { "loai": "dem-vat", "vat": "hoa", "nhom": [10, 3] } },
+      { "tieuDe": "Các số đứng thành hàng", "chu": "Đi sang phải là thêm 1.\nLiền sau số 24 là 25.\nLiền trước số 24 là 23.", "hinh": { "loai": "tia-so", "tu": 20, "buoc": 1, "soVach": 10, "danhDau": -1 } }
+    ] },
+  { "ma": "T1-02", "lop": 1, "mon": "Toán", "chuDe": "Các số đến 100", "ten": "Chục và đơn vị", "mucTieu": ["Biết 10 đơn vị là 1 chục", "Tách số có hai chữ số thành chục và đơn vị"], "baiTruoc": ["T1-01"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "10 ô là 1 chục", "chu": "Đếm đủ 10 ô nhỏ thì được 1 thanh.\n1 thanh là 1 chục.", "hinh": { "loai": "khoi-so", "tram": 0, "chuc": 1, "donVi": 0 } },
+      { "tieuDe": "2 chục và 3 đơn vị", "chu": "Có 2 thanh dài và 3 ô nhỏ.\nViết là 23.", "hinh": { "loai": "khoi-so", "tram": 0, "chuc": 2, "donVi": 3 } },
+      { "tieuDe": "Số 32 thì khác", "chu": "32 có 3 chục và 2 đơn vị.\nSố chục đứng trước. Số đơn vị đứng sau.", "hinh": { "loai": "khoi-so", "tram": 0, "chuc": 3, "donVi": 2 } },
+      { "tieuDe": "Tách một số", "chu": "45 có 4 chục và 5 đơn vị.\n45 = 40 + 5", "hinh": { "loai": "khoi-so", "tram": 0, "chuc": 4, "donVi": 5 } }
+    ] },
+  { "ma": "T1-03", "lop": 1, "mon": "Toán", "chuDe": "Các số đến 100", "ten": "So sánh, xếp thứ tự", "mucTieu": ["Dùng đúng dấu >, <, =", "Xếp thứ tự không quá 4 số"], "baiTruoc": ["T1-02"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Nhiều hơn, ít hơn", "chu": "Trên có 6 quả. Dưới có 4 quả.\n6 lớn hơn 4. Viết: 6 > 4", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [6, 4] } },
+      { "tieuDe": "Ba dấu cần nhớ", "chu": "Miệng dấu mở về phía số lớn.\n7 > 3 và 3 < 7\nBằng nhau thì viết: 5 = 5" },
+      { "tieuDe": "So sánh số chục trước", "chu": "42 có 4 chục. 35 có 3 chục.\n4 chục lớn hơn 3 chục.\nVậy 42 > 35", "hinh": { "loai": "khoi-so", "tram": 0, "chuc": 4, "donVi": 2 } },
+      { "tieuDe": "Số chục bằng nhau", "chu": "24 và 27 đều có 2 chục.\nCon so sánh số đơn vị: 4 bé hơn 7.\nVậy 24 < 27", "hinh": { "loai": "tia-so", "tu": 20, "buoc": 1, "soVach": 10, "danhDau": -1 } },
+      { "tieuDe": "Xếp từ bé đến lớn", "chu": "Có các số 31, 18, 25.\nTìm số bé nhất trước: 18.\nXếp được: 18, 25, 31." }
+    ] },
+  { "ma": "T1-04", "lop": 1, "mon": "Toán", "chuDe": "Phép tính", "ten": "Cộng, trừ trong phạm vi 10", "mucTieu": ["Biết cộng là gộp lại, trừ là bớt đi", "Tính đúng trong phạm vi 10"], "baiTruoc": ["T1-01"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Cộng là gộp lại", "chu": "3 quả táo và 2 quả táo.\nGộp lại có 5 quả táo.", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [3, 2] } },
+      { "tieuDe": "3 + 2 = 5", "chu": "Đọc là: ba cộng hai bằng năm.", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [3, 2] } },
+      { "tieuDe": "Trừ là bớt đi", "chu": "Có 6 con cá. Gạch đi 2 con.\nCòn lại 4 con cá.", "hinh": { "loai": "dem-vat", "vat": "ca", "nhom": [6], "gach": 2 } },
+      { "tieuDe": "6 − 2 = 4", "chu": "Đọc là: sáu trừ hai bằng bốn.", "hinh": { "loai": "dem-vat", "vat": "ca", "nhom": [6], "gach": 2 } }
+    ] },
+  { "ma": "T1-05", "lop": 1, "mon": "Toán", "chuDe": "Phép tính", "ten": "Cộng, trừ trong phạm vi 100", "mucTieu": ["Cộng, trừ số chục", "Đặt tính rồi tính, không nhớ"], "baiTruoc": ["T1-02", "T1-04"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Cộng số chục", "chu": "3 chục và 2 chục là 5 chục.\n30 + 20 = 50", "hinh": { "loai": "khoi-so", "tram": 0, "chuc": 5, "donVi": 0 } },
+      { "tieuDe": "Cộng: đơn vị trước", "chu": "3 + 4 = 7, viết 7.\n2 + 1 = 3, viết 3.\n23 + 14 = 37", "hinh": { "loai": "dat-tinh", "a": "23", "b": "14", "phep": "+" } },
+      { "tieuDe": "Trừ cũng vậy", "chu": "8 − 5 = 3, viết 3.\n4 − 2 = 2, viết 2.\n48 − 25 = 23", "hinh": { "loai": "dat-tinh", "a": "48", "b": "25", "phep": "−" } },
+      { "tieuDe": "Chú ý thẳng cột", "chu": "4 là đơn vị, nên viết thẳng dưới số 2.\n2 + 4 = 6, giữ nguyên 3 chục.\n32 + 4 = 36", "hinh": { "loai": "dat-tinh", "a": "32", "b": "4", "phep": "+" } }
+    ] },
+  { "ma": "T1-09", "lop": 1, "mon": "Toán", "chuDe": "Phép tính", "ten": "Toán có lời văn", "mucTieu": ["Biết khi nào làm phép cộng, khi nào làm phép trừ", "Giải bài toán một phép tính"], "baiTruoc": ["T1-04", "T1-05"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Thêm vào thì cộng", "chu": "Lan có 4 bông hoa. Bố cho thêm 3 bông.\nHỏi Lan có tất cả mấy bông?\n4 + 3 = 7 (bông)", "hinh": { "loai": "dem-vat", "vat": "hoa", "nhom": [4, 3] } },
+      { "tieuDe": "Bớt đi thì trừ", "chu": "Có 8 quả bóng. Cho bạn 3 quả.\nHỏi còn lại mấy quả?\n8 − 3 = 5 (quả)", "hinh": { "loai": "dem-vat", "vat": "bong", "nhom": [8], "gach": 3 } },
+      { "tieuDe": "Tìm một phần", "chu": "Có 9 quả bóng vàng và đỏ.\nCó 4 quả vàng. Hỏi có mấy quả đỏ?\n9 − 4 = 5 (quả)", "hinh": { "loai": "hop-bong", "vang": 4, "do": 5 } },
+      { "tieuDe": "Ba việc cần làm", "chu": "1. Đọc xem bài cho biết gì.\n2. Đọc xem bài hỏi gì.\n3. Chọn cộng hay trừ, rồi tính." }
+    ] },
+  { "ma": "T1-06", "lop": 1, "mon": "Toán", "chuDe": "Hình và đo", "ten": "Hình phẳng và khối", "mucTieu": ["Gọi đúng tên hình vuông, tròn, tam giác, chữ nhật", "Nhận ra khối lập phương, khối hộp chữ nhật"], "baiTruoc": [], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Tròn và tam giác", "chu": "Hình tròn không có góc.\nHình tam giác có 3 cạnh.", "hinh": { "loai": "cac-hinh", "hinh": ["tron", "tam-giac"] } },
+      { "tieuDe": "Vuông và chữ nhật", "chu": "Hình vuông có 4 cạnh dài bằng nhau.\nHình chữ nhật có 2 cạnh dài, 2 cạnh ngắn.", "hinh": { "loai": "cac-hinh", "hinh": ["vuong", "chu-nhat"] } },
+      { "tieuDe": "Khối lập phương", "chu": "Các mặt đều là hình vuông.\nGiống con xúc xắc.", "hinh": { "loai": "cac-hinh", "hinh": ["lap-phuong"] } },
+      { "tieuDe": "Khối hộp chữ nhật", "chu": "Giống viên gạch, hộp bánh.", "hinh": { "loai": "cac-hinh", "hinh": ["hop"] } }
+    ] },
+  { "ma": "T1-07", "lop": 1, "mon": "Toán", "chuDe": "Hình và đo", "ten": "Độ dài", "mucTieu": ["Đo độ dài bằng thước có vạch xăng-ti-mét", "Cộng, trừ và so sánh số đo"], "baiTruoc": ["T1-05"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Xăng-ti-mét", "chu": "Từ vạch này đến vạch liền sau là 1 xăng-ti-mét.\nViết tắt là cm.", "hinh": { "loai": "thuoc", "dai": 1, "vat": "doan-thang" } },
+      { "tieuDe": "Đặt từ vạch 0", "chu": "Một đầu bút chì ở vạch 0.\nĐầu kia ở vạch 7.\nBút chì dài 7 cm.", "hinh": { "loai": "thuoc", "dai": 7, "vat": "but-chi" } },
+      { "tieuDe": "Không bắt đầu từ 0", "chu": "Bút chì nằm từ vạch 2 đến vạch 6.\nĐếm được 4 khoảng.\nBút chì dài 4 cm.", "hinh": { "loai": "thuoc", "dai": 4, "vat": "but-chi", "tu": 2 } },
+      { "tieuDe": "Tính với cm", "chu": "Tính như với số, rồi viết thêm cm.\n5 cm + 3 cm = 8 cm" }
+    ] },
+  { "ma": "T1-08", "lop": 1, "mon": "Toán", "chuDe": "Hình và đo", "ten": "Giờ và lịch", "mucTieu": ["Xem giờ đúng trên đồng hồ", "Biết thứ tự các ngày trong tuần"], "baiTruoc": ["T1-01"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Hai cái kim", "chu": "Kim ngắn màu đỏ chỉ giờ.\nKim dài màu xanh chỉ phút.", "hinh": { "loai": "dong-ho", "gio": 3, "phut": 0 } },
+      { "tieuDe": "Giờ đúng", "chu": "Kim dài chỉ số 12.\nKim ngắn chỉ số 8.\nĐồng hồ chỉ 8 giờ.", "hinh": { "loai": "dong-ho", "gio": 8, "phut": 0 } },
+      { "tieuDe": "Bảy ngày một tuần", "chu": "Con đọc lần lượt từ thứ Hai.\nHết Chủ nhật lại đến thứ Hai.", "hinh": { "loai": "tuan", "chon": 0 } },
+      { "tieuDe": "Hôm qua, ngày mai", "chu": "Hôm nay là thứ Tư.\nHôm qua là thứ Ba.\nNgày mai là thứ Năm.", "hinh": { "loai": "tuan", "chon": 2 } }
+    ] }
+]

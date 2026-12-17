@@ -1,0 +1,85 @@
+[
+  { "ma": "T2-01", "lop": 2, "mon": "Toán", "chuDe": "Số và cộng, trừ", "ten": "Số đến 1000", "mucTieu": ["Đọc, viết số có ba chữ số", "Tách số thành trăm, chục, đơn vị"], "baiTruoc": ["T1-02"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Trăm, chục, đơn vị", "chu": "10 đơn vị là 1 chục. 10 chục là 1 trăm.\nTấm to là 1 trăm.", "hinh": { "loai": "khoi-so", "tram": 1, "chuc": 0, "donVi": 0 } },
+      { "tieuDe": "Đọc và viết số", "chu": "2 trăm, 3 chục, 5 đơn vị.\nViết là 235.\nĐọc là: hai trăm ba mươi lăm.", "hinh": { "loai": "khoi-so", "tram": 2, "chuc": 3, "donVi": 5 } },
+      { "tieuDe": "Khi hàng chục là 0", "chu": "3 trăm, 0 chục, 4 đơn vị.\nViết là 304. Con đừng quên số 0 nhé.\nĐọc là: ba trăm linh bốn.", "hinh": { "loai": "khoi-so", "tram": 3, "chuc": 0, "donVi": 4 } },
+      { "tieuDe": "Tách một số", "chu": "Số 572 có 5 trăm, 7 chục, 2 đơn vị.\n572 = 500 + 70 + 2", "hinh": { "loai": "bang", "cot": ["Trăm", "Chục", "Đơn vị"], "hang": [["5", "7", "2"]] } },
+      { "tieuDe": "Tia số", "chu": "Mỗi vạch hơn vạch trước 100.\n9 trăm thêm 1 trăm là 10 trăm, gọi là 1 000.\nĐọc là: một nghìn.", "hinh": { "loai": "tia-so", "tu": 600, "buoc": 100, "soVach": 5, "danhDau": -1 } }
+    ] },
+  { "ma": "T2-02", "lop": 2, "mon": "Toán", "chuDe": "Số và cộng, trừ", "ten": "So sánh, xếp thứ tự", "mucTieu": ["So sánh các số đến 1 000", "Xếp các số theo thứ tự"], "baiTruoc": ["T2-01", "T1-03"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Đếm số chữ số", "chu": "104 có ba chữ số. 98 có hai chữ số.\nSố có nhiều chữ số hơn thì lớn hơn.\n104 > 98" },
+      { "tieuDe": "So sánh hàng trăm trước", "chu": "423 có 4 trăm. 387 có 3 trăm.\n4 lớn hơn 3, nên 423 > 387.", "hinh": { "loai": "bang", "cot": ["Trăm", "Chục", "Đơn vị"], "hang": [["4", "2", "3"], ["3", "8", "7"]] } },
+      { "tieuDe": "Hàng trăm bằng nhau", "chu": "So sánh tiếp hàng chục, rồi hàng đơn vị.\n256 và 251: trăm bằng nhau, chục bằng nhau.\n6 lớn hơn 1, nên 256 > 251." },
+      { "tieuDe": "Xếp từ bé đến lớn", "chu": "Có các số 560, 506, 650.\nBé nhất là 506, rồi đến 560, lớn nhất là 650.\nXếp được: 506, 560, 650." }
+    ] },
+  { "ma": "T2-03", "lop": 2, "mon": "Toán", "chuDe": "Số và cộng, trừ", "ten": "Cộng, trừ có nhớ trong phạm vi 100", "mucTieu": ["Cộng, trừ qua 10", "Đặt tính rồi tính, nhớ một lượt"], "baiTruoc": ["T1-05"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Gộp cho đủ 10", "chu": "8 + 5: lấy 2 ở số 5 gộp với 8 cho đủ 10.\n8 + 2 = 10, còn 3 nữa.\n10 + 3 = 13", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [8, 5] } },
+      { "tieuDe": "Về 10 rồi trừ", "chu": "13 − 5: trừ 3 trước để về 10.\n13 − 3 = 10, còn phải trừ 2 nữa.\n10 − 2 = 8", "hinh": { "loai": "dem-vat", "vat": "bong", "nhom": [13], "gach": 5 } },
+      { "tieuDe": "Cộng có nhớ", "chu": "7 + 5 = 12, viết 2 nhớ 1.\n4 + 2 = 6, thêm 1 là 7, viết 7.\n47 + 25 = 72", "hinh": { "loai": "dat-tinh", "a": "47", "b": "25", "phep": "+" } },
+      { "tieuDe": "Trừ có nhớ", "chu": "2 không trừ được 8. Lấy 12 − 8 = 4, viết 4 nhớ 1.\n2 thêm 1 là 3, 6 − 3 = 3, viết 3.\n62 − 28 = 34", "hinh": { "loai": "dat-tinh", "a": "62", "b": "28", "phep": "−" } },
+      { "tieuDe": "Đừng trừ ngược", "chu": "Ở 62 − 28, con không được lấy 8 − 2.\nHàng đơn vị không đủ thì mượn 1 chục.\nThử lại: 34 + 28 = 62, đúng rồi." }
+    ] },
+  { "ma": "T2-04", "lop": 2, "mon": "Toán", "chuDe": "Số và cộng, trừ", "ten": "Cộng, trừ trong phạm vi 1000", "mucTieu": ["Cộng, trừ số có ba chữ số", "Nhớ không quá một lượt"], "baiTruoc": ["T2-01", "T2-03"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Cộng số trăm", "chu": "3 trăm cộng 4 trăm là 7 trăm.\n300 + 400 = 700", "hinh": { "loai": "khoi-so", "tram": 7, "chuc": 0, "donVi": 0 } },
+      { "tieuDe": "Tính từ phải sang trái", "chu": "5 + 2 = 7, viết 7.\n4 + 3 = 7, viết 7. 2 + 1 = 3, viết 3.\n245 + 132 = 377", "hinh": { "loai": "dat-tinh", "a": "245", "b": "132", "phep": "+" } },
+      { "tieuDe": "Cộng có nhớ", "chu": "8 + 4 = 12, viết 2 nhớ 1.\n2 + 3 = 5, thêm 1 là 6, viết 6. 3 + 1 = 4, viết 4.\n328 + 134 = 462", "hinh": { "loai": "dat-tinh", "a": "328", "b": "134", "phep": "+" } },
+      { "tieuDe": "Trừ có nhớ", "chu": "12 − 5 = 7, viết 7 nhớ 1.\n1 thêm 1 là 2, 8 − 2 = 6, viết 6. 4 − 2 = 2, viết 2.\n482 − 215 = 267", "hinh": { "loai": "dat-tinh", "a": "482", "b": "215", "phep": "−" } }
+    ] },
+  { "ma": "T2-05", "lop": 2, "mon": "Toán", "chuDe": "Nhân và chia", "ten": "Bảng nhân 2 và 5", "mucTieu": ["Hiểu phép nhân là cộng các số bằng nhau", "Thuộc bảng nhân 2 và 5"], "baiTruoc": ["T2-03"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Các nhóm bằng nhau", "chu": "Có 3 nhóm, mỗi nhóm 2 quả táo.\n2 + 2 + 2 = 6", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [2, 2, 2] } },
+      { "tieuDe": "Viết thành phép nhân", "chu": "2 được lấy 3 lần, viết là 2 × 3.\n2 × 3 = 6\nĐọc là: hai nhân ba bằng sáu.", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [2, 2, 2] } },
+      { "tieuDe": "Bảng nhân 2", "chu": "Mỗi lần thêm 2.", "hinh": { "loai": "bang", "cot": ["Nửa đầu", "Nửa sau"], "hang": [["2 × 1 = 2", "2 × 6 = 12"], ["2 × 2 = 4", "2 × 7 = 14"], ["2 × 3 = 6", "2 × 8 = 16"], ["2 × 4 = 8", "2 × 9 = 18"], ["2 × 5 = 10", "2 × 10 = 20"]] } },
+      { "tieuDe": "Bảng nhân 5", "chu": "Mỗi lần thêm 5.\nCác kết quả đều có số 0 hoặc số 5 đứng cuối.", "hinh": { "loai": "bang", "cot": ["Nửa đầu", "Nửa sau"], "hang": [["5 × 1 = 5", "5 × 6 = 30"], ["5 × 2 = 10", "5 × 7 = 35"], ["5 × 3 = 15", "5 × 8 = 40"], ["5 × 4 = 20", "5 × 9 = 45"], ["5 × 5 = 25", "5 × 10 = 50"]] } },
+      { "tieuDe": "Quên thì làm sao?", "chu": "Con quên 5 × 6 nhưng nhớ 5 × 5 = 25.\nThêm một lần 5 nữa: 25 + 5 = 30.\nVậy 5 × 6 = 30" }
+    ] },
+  { "ma": "T2-06", "lop": 2, "mon": "Toán", "chuDe": "Nhân và chia", "ten": "Bảng chia 2 và 5", "mucTieu": ["Hiểu phép chia là chia đều", "Dùng bảng nhân để tìm kết quả phép chia"], "baiTruoc": ["T2-05"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Chia đều", "chu": "Chia đều 10 quả táo cho 2 bạn.\nMỗi bạn được 5 quả.", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [5, 5] } },
+      { "tieuDe": "Viết thành phép chia", "chu": "10 : 2 = 5\nĐọc là: mười chia hai bằng năm.", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [5, 5] } },
+      { "tieuDe": "Nhân giúp con chia", "chu": "15 : 5 = ?\nCon nghĩ: 5 nhân mấy bằng 15?\n5 × 3 = 15, nên 15 : 5 = 3.", "hinh": { "loai": "dem-vat", "vat": "ca", "nhom": [5, 5, 5] } },
+      { "tieuDe": "Chia thành từng nhóm", "chu": "Có 8 bông hoa, cắm mỗi lọ 2 bông.\nCần mấy lọ?\n8 : 2 = 4 (lọ)", "hinh": { "loai": "dem-vat", "vat": "hoa", "nhom": [2, 2, 2, 2] } }
+    ] },
+  { "ma": "T2-07", "lop": 2, "mon": "Toán", "chuDe": "Hình và đo lường", "ten": "Hình học", "mucTieu": ["Biết điểm, đoạn thẳng, đường gấp khúc", "Nhận ra hình tứ giác, khối trụ, khối cầu"], "baiTruoc": ["T1-06", "T2-03"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Điểm và đoạn thẳng", "chu": "A, B, C là các điểm.\nNối thẳng A với B được đoạn thẳng AB.", "hinh": { "loai": "gap-khuc", "doan": [4, 3], "donVi": "cm" } },
+      { "tieuDe": "Đường gấp khúc", "chu": "Đường gấp khúc ABCD có 4 điểm nhưng chỉ có 3 đoạn thẳng: AB, BC, CD.", "hinh": { "loai": "gap-khuc", "doan": [3, 4, 2], "donVi": "cm" } },
+      { "tieuDe": "Độ dài đường gấp khúc", "chu": "Cộng độ dài tất cả các đoạn.\n3 + 4 + 2 = 9 (cm)", "hinh": { "loai": "gap-khuc", "doan": [3, 4, 2], "donVi": "cm" } },
+      { "tieuDe": "Hình tứ giác", "chu": "Hình tứ giác có 4 cạnh.\nHình vuông, hình chữ nhật cũng có 4 cạnh.", "hinh": { "loai": "cac-hinh", "hinh": ["tu-giac"] } },
+      { "tieuDe": "Khối trụ và khối cầu", "chu": "Khối trụ có hai đáy tròn, giống lon nước.\nKhối cầu tròn như quả bóng.", "hinh": { "loai": "cac-hinh", "hinh": ["tru", "cau"] } }
+    ] },
+  { "ma": "T2-08", "lop": 2, "mon": "Toán", "chuDe": "Hình và đo lường", "ten": "Đơn vị đo", "mucTieu": ["Biết dm, m, km, kg, lít dùng để đo gì", "Đổi đơn vị đo độ dài"], "baiTruoc": ["T1-07", "T2-01"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Đề-xi-mét", "chu": "Đoạn thẳng này dài 10 cm.\n10 cm là 1 đề-xi-mét, viết tắt là dm.\n1 dm = 10 cm", "hinh": { "loai": "thuoc", "dai": 10, "vat": "doan-thang" } },
+      { "tieuDe": "Mét và ki-lô-mét", "chu": "Đo cái bảng, căn phòng thì dùng mét (m).\nĐo quãng đường dài thì dùng ki-lô-mét (km).", "hinh": { "loai": "bang", "cot": ["Đơn vị", "Bằng"], "hang": [["1 m", "10 dm"], ["1 m", "100 cm"], ["1 km", "1 000 m"]] } },
+      { "tieuDe": "Nặng bao nhiêu, đựng bao nhiêu", "chu": "Cân nặng đo bằng ki-lô-gam (kg).\nNước, dầu, sữa đo bằng lít.", "hinh": { "loai": "bang", "cot": ["Đồ vật", "Số đo"], "hang": [["Quả dưa hấu", "3 kg"], ["Can nước", "10 lít"]] } },
+      { "tieuDe": "Đổi rồi mới cộng", "chu": "2 dm 5 cm bằng bao nhiêu xăng-ti-mét?\n2 dm = 20 cm\n20 + 5 = 25 (cm)" }
+    ] },
+  { "ma": "T2-09", "lop": 2, "mon": "Toán", "chuDe": "Hình và đo lường", "ten": "Giờ, ngày và tiền", "mucTieu": ["Xem giờ khi kim dài chỉ số 3, số 6", "Đổi ngày, giờ, phút", "Cộng tiền Việt Nam"], "baiTruoc": ["T1-08", "T2-04"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Kim dài chỉ số 3", "chu": "Kim dài chỉ số 3 là 15 phút.\nKim ngắn vừa qua số 8.\nĐồng hồ chỉ 8 giờ 15 phút.", "hinh": { "loai": "dong-ho", "gio": 8, "phut": 15 } },
+      { "tieuDe": "Kim dài chỉ số 6", "chu": "Kim dài chỉ số 6 là 30 phút.\nKim ngắn ở giữa số 8 và số 9.\n8 giờ 30 phút còn gọi là 8 giờ rưỡi.", "hinh": { "loai": "dong-ho", "gio": 8, "phut": 30 } },
+      { "tieuDe": "Ngày, giờ, phút", "chu": "1 ngày = 24 giờ\n1 giờ = 60 phút\n1 tuần = 7 ngày" },
+      { "tieuDe": "Giờ buổi chiều", "chu": "Sau 12 giờ trưa là 13 giờ, 14 giờ…\nLấy số giờ trừ 12: 15 − 12 = 3.\n15 giờ là 3 giờ chiều.", "hinh": { "loai": "dong-ho", "gio": 3, "phut": 0 } },
+      { "tieuDe": "Cộng tiền", "chu": "Đọc số ghi trên từng tờ rồi cộng lại.\n500 + 200 + 100 = 800 (đồng)", "hinh": { "loai": "tien", "to": [500, 200, 100] } }
+    ] },
+  { "ma": "T2-10", "lop": 2, "mon": "Toán", "chuDe": "Số liệu và bài toán", "ten": "Biểu đồ tranh và khả năng", "mucTieu": ["Đọc biểu đồ tranh", "Dùng đúng các từ có thể, chắc chắn, không thể"], "baiTruoc": ["T2-05"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Đọc biểu đồ tranh", "chu": "Mỗi hình là 1 quả táo.\nTìm hàng có tên An rồi đếm: An có 4 quả.\nHàng dài nhất là của Mai: 5 quả.", "hinh": { "loai": "bieu-do-tranh", "vat": "tao", "moi": 1, "muc": [{ "ten": "An", "so": 4 }, { "ten": "Mai", "so": 5 }, { "ten": "Nam", "so": 2 }] } },
+      { "tieuDe": "Một hình là nhiều quả", "chu": "Ở đây mỗi hình là 5 quả táo.\nAn có 3 hình: 5 × 3 = 15 (quả).", "hinh": { "loai": "bieu-do-tranh", "vat": "tao", "moi": 5, "muc": [{ "ten": "An", "so": 3 }, { "ten": "Mai", "so": 2 }] } },
+      { "tieuDe": "Có thể", "chu": "Nhắm mắt lấy một quả bóng.\nHộp có cả bóng vàng và bóng đỏ.\nCon có thể lấy được bóng đỏ, nhưng chưa chắc.", "hinh": { "loai": "hop-bong", "vang": 3, "do": 2 } },
+      { "tieuDe": "Chắc chắn và không thể", "chu": "Hộp này chỉ có bóng vàng.\nCon chắc chắn lấy được bóng vàng.\nCon không thể lấy được bóng đỏ.", "hinh": { "loai": "hop-bong", "vang": 5, "do": 0 } }
+    ] },
+  { "ma": "T2-11", "lop": 2, "mon": "Toán", "chuDe": "Số liệu và bài toán", "ten": "Toán có lời văn", "mucTieu": ["Giải bài toán nhiều hơn, ít hơn", "Giải bài toán một phép nhân hoặc chia"], "baiTruoc": ["T1-09", "T2-04", "T2-06"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Nhiều hơn", "chu": "An có 25 nhãn vở. Mai có nhiều hơn An 8 nhãn vở.\nMai có nhiều hơn, con làm phép cộng.\n25 + 8 = 33 (nhãn vở)", "hinh": { "loai": "so-do", "dong": [{ "ten": "An", "phan": 1 }, { "ten": "Mai", "phan": 1, "them": "8" }], "ghi": "An có 25 nhãn vở" } },
+      { "tieuDe": "Ít hơn", "chu": "Hà có 32 que tính. Tú có ít hơn Hà 7 que.\nTú có ít hơn, con làm phép trừ.\n32 − 7 = 25 (que tính)", "hinh": { "loai": "so-do", "dong": [{ "ten": "Tú", "phan": 1 }, { "ten": "Hà", "phan": 1, "them": "7" }], "ghi": "Hà có 32 que tính" } },
+      { "tieuDe": "Các phần bằng nhau", "chu": "Mỗi túi có 5 quả cam. Hỏi 4 túi có bao nhiêu quả?\n5 được lấy 4 lần, con làm phép nhân.\n5 × 4 = 20 (quả)" },
+      { "tieuDe": "Chia đều", "chu": "Chia đều 20 quyển vở cho 5 bạn.\nMỗi bạn được mấy quyển?\n20 : 5 = 4 (quyển)" },
+      { "tieuDe": "Đọc kĩ rồi hãy tính", "chu": "Bài cho biết gì? Bài hỏi gì?\nChọn phép tính, rồi viết đúng đơn vị.\nTính xong, con xem kết quả có hợp lí không." }
+    ] }
+]

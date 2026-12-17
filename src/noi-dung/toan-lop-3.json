@@ -1,0 +1,99 @@
+[
+  { "ma": "T3-01", "lop": 3, "mon": "Toán", "chuDe": "Số đến 100 000", "ten": "Số đến 100 000", "mucTieu": ["Đọc, viết, so sánh số có năm chữ số", "Làm tròn số"], "baiTruoc": ["T2-01", "T2-02"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Năm hàng của một số", "chu": "Số 42 315 có 4 chục nghìn, 2 nghìn, 3 trăm, 1 chục, 5 đơn vị.\nĐọc là: bốn mươi hai nghìn ba trăm mười lăm.", "hinh": { "loai": "bang", "cot": ["Chục nghìn", "Nghìn", "Trăm", "Chục", "Đơn vị"], "hang": [["4", "2", "3", "1", "5"]] } },
+      { "tieuDe": "Hàng nào không có thì viết 0", "chu": "“Ba mươi nghìn không trăm linh sáu” viết là 30 006.\n30 006 = 30 000 + 6", "hinh": { "loai": "bang", "cot": ["Chục nghìn", "Nghìn", "Trăm", "Chục", "Đơn vị"], "hang": [["3", "0", "0", "0", "6"]] } },
+      { "tieuDe": "So sánh", "chu": "Số có nhiều chữ số hơn thì lớn hơn: 10 200 > 9 800.\nNếu bằng nhau, so sánh từ hàng cao nhất.\n45 300 > 45 180 vì 3 trăm lớn hơn 1 trăm." },
+      { "tieuDe": "Làm tròn", "chu": "Nhìn chữ số ngay bên phải hàng cần làm tròn.\nBé hơn 5: giữ nguyên. Từ 5 trở lên: thêm 1.\nĐến hàng trăm: 270 làm tròn thành 300, 43 270 làm tròn thành 43 300.", "hinh": { "loai": "tia-so", "tu": 200, "buoc": 10, "soVach": 11, "danhDau": -1 } }
+    ] },
+  { "ma": "T3-02", "lop": 3, "mon": "Toán", "chuDe": "Số đến 100 000", "ten": "Số La Mã", "mucTieu": ["Đọc, viết số La Mã đến XX"], "baiTruoc": ["T1-01"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Ba chữ cần nhớ", "chu": "Chỉ với ba chữ này, con viết được các số đến 20.", "hinh": { "loai": "bang", "cot": ["Chữ", "Là số"], "hang": [["I", "1"], ["V", "5"], ["X", "10"]] } },
+      { "tieuDe": "Đứng sau thì cộng", "chu": "VI là 5 + 1 = 6.\nXIII là 10 + 3 = 13." },
+      { "tieuDe": "I đứng trước thì trừ", "chu": "IV là 5 − 1 = 4.\nIX là 10 − 1 = 9.\nKhông viết bốn chữ I liền nhau." },
+      { "tieuDe": "Từ 11 đến 20", "chu": "Viết X trước, rồi viết phần còn lại.\n14 là 10 và 4, viết XIV.\n20 là hai chữ X, viết XX.", "hinh": { "loai": "bang", "cot": ["Số", "Số La Mã"], "hang": [["11", "XI"], ["14", "XIV"], ["16", "XVI"], ["19", "XIX"], ["20", "XX"]] } }
+    ] },
+  { "ma": "T3-03", "lop": 3, "mon": "Toán", "chuDe": "Số đến 100 000", "ten": "Cộng, trừ", "mucTieu": ["Cộng, trừ các số đến 5 chữ số", "Tìm số hạng, số bị trừ"], "baiTruoc": ["T3-01", "T2-04"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Đặt tính thẳng cột", "chu": "Đơn vị dưới đơn vị, chục dưới chục…\nTính từ phải sang trái như với số có ba chữ số.", "hinh": { "loai": "dat-tinh", "a": "23 518", "b": "14 237", "phep": "+" } },
+      { "tieuDe": "Cộng có nhớ", "chu": "8 + 7 = 15, viết 5 nhớ 1.\n1 + 3 = 4, thêm 1 là 5. 5 + 2 = 7. 3 + 4 = 7. 2 + 1 = 3.\n23 518 + 14 237 = 37 755", "hinh": { "loai": "dat-tinh", "a": "23 518", "b": "14 237", "phep": "+" } },
+      { "tieuDe": "Trừ có nhớ", "chu": "12 − 6 = 6, viết 6 nhớ 1. 4 thêm 1 là 5, 8 − 5 = 3.\n13 − 5 = 8, viết 8 nhớ 1. 2 thêm 1 là 3, 7 − 3 = 4. 4 − 1 = 3.\n47 382 − 12 546 = 34 836", "hinh": { "loai": "dat-tinh", "a": "47 382", "b": "12 546", "phep": "−" } },
+      { "tieuDe": "Tìm số còn thiếu", "chu": "? + 2 000 = 7 000. Lấy tổng trừ số hạng kia: 7 000 − 2 000 = 5 000.\n? − 3 000 = 4 000. Lấy hiệu cộng số trừ: 4 000 + 3 000 = 7 000." }
+    ] },
+  { "ma": "T3-04", "lop": 3, "mon": "Toán", "chuDe": "Nhân và chia", "ten": "Bảng nhân, bảng chia", "mucTieu": ["Thuộc bảng nhân, bảng chia từ 2 đến 9", "Tìm thừa số, số bị chia, số chia"], "baiTruoc": ["T2-05", "T2-06"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Mỗi lần thêm một nhóm", "chu": "6 × 3 là 6 được lấy 3 lần: 6 + 6 + 6 = 18.\nMuốn tìm 6 × 4, con thêm một lần 6 nữa: 18 + 6 = 24.", "hinh": { "loai": "chu-nhat", "dai": 6, "rong": 3, "donVi": "ô", "luoi": true } },
+      { "tieuDe": "Đổi chỗ, kết quả không đổi", "chu": "7 × 4 = 28 và 4 × 7 = 28.\nThuộc bảng nhân 4 là con đã biết một phần bảng nhân 7.", "hinh": { "loai": "chu-nhat", "dai": 7, "rong": 4, "donVi": "ô", "luoi": true } },
+      { "tieuDe": "Từ nhân sang chia", "chu": "8 × 6 = 48\nnên 48 : 8 = 6\nvà 48 : 6 = 8." },
+      { "tieuDe": "Mẹo bảng nhân 9", "chu": "Lấy 10 lần rồi bớt 1 lần.\n9 × 7: 10 × 7 = 70, bớt 7 còn 63.\nVậy 9 × 7 = 63." },
+      { "tieuDe": "Tìm số còn thiếu", "chu": "? × 5 = 35: lấy 35 : 5 = 7.\n? : 4 = 6: lấy 6 × 4 = 24.\n30 : ? = 5: lấy 30 : 5 = 6." }
+    ] },
+  { "ma": "T3-05", "lop": 3, "mon": "Toán", "chuDe": "Nhân và chia", "ten": "Nhân với số có một chữ số", "mucTieu": ["Đặt tính và nhân có nhớ", "Biết gấp một số lên nhiều lần"], "baiTruoc": ["T3-04", "T3-01"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Nhân số tròn chục", "chu": "3 chục nhân 4 là 12 chục.\n30 × 4 = 120\nCũng vậy: 300 × 4 = 1 200" },
+      { "tieuDe": "Nhân từ phải sang trái", "chu": "3 × 4 = 12, viết 2 nhớ 1.\n3 × 2 = 6, thêm 1 là 7, viết 7.\n24 × 3 = 72", "hinh": { "loai": "dat-tinh", "a": "24", "b": "3", "phep": "×" } },
+      { "tieuDe": "Số lớn cũng làm như vậy", "chu": "4 × 6 = 24, viết 4 nhớ 2. 4 × 1 = 4, thêm 2 là 6, viết 6.\n4 × 3 = 12, viết 2 nhớ 1. 4 × 2 = 8, thêm 1 là 9, viết 9.\n2 316 × 4 = 9 264", "hinh": { "loai": "dat-tinh", "a": "2 316", "b": "4", "phep": "×" } },
+      { "tieuDe": "Gấp lên nhiều lần", "chu": "Dây xanh dài 12 cm. Dây đỏ dài gấp 3 lần dây xanh.\nGấp lên mấy lần thì nhân với bấy nhiêu.\n12 × 3 = 36 (cm)", "hinh": { "loai": "so-do", "dong": [{ "ten": "Xanh", "phan": 1 }, { "ten": "Đỏ", "phan": 3 }], "ghi": "Mỗi phần là 12 cm" } }
+    ] },
+  { "ma": "T3-06", "lop": 3, "mon": "Toán", "chuDe": "Nhân và chia", "ten": "Chia cho số có một chữ số", "mucTieu": ["Chia từ trái sang phải", "Biết số dư luôn bé hơn số chia"], "baiTruoc": ["T3-05"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Chia còn dư", "chu": "Chia 13 quả táo, mỗi nhóm 4 quả.\nĐược 3 nhóm, còn thừa 1 quả.\n13 : 4 = 3 dư 1", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [4, 4, 4, 1] } },
+      { "tieuDe": "Số dư bé hơn số chia", "chu": "Nếu còn thừa 4 quả thì con chia được thêm một nhóm nữa.\nChia cho 4 thì số dư chỉ có thể là 1, 2 hoặc 3." },
+      { "tieuDe": "96 : 4, chia từ trái sang phải", "chu": "9 chia 4 được 2, dư 1.\nHạ 6 được 16. 16 chia 4 được 4.\nVậy 96 : 4 = 24" },
+      { "tieuDe": "618 : 6, nhớ viết 0 ở thương", "chu": "6 chia 6 được 1. Hạ 1: 1 chia 6 được 0, viết 0.\nHạ 8 được 18. 18 chia 6 được 3.\nVậy 618 : 6 = 103" },
+      { "tieuDe": "Thử lại", "chu": "Phép chia hết: 24 × 4 = 96, đúng.\nPhép chia có dư: nhân rồi cộng số dư.\n3 × 4 + 1 = 13, đúng." }
+    ] },
+  { "ma": "T3-07", "lop": 3, "mon": "Toán", "chuDe": "Nhân và chia", "ten": "Biểu thức", "mucTieu": ["Tính đúng thứ tự trong biểu thức", "Làm trong ngoặc trước"], "baiTruoc": ["T3-04"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Chỉ có cộng, trừ: làm từ trái sang phải", "chu": "50 − 20 + 5\n= 30 + 5\n= 35" },
+      { "tieuDe": "Chỉ có nhân, chia: cũng từ trái sang phải", "chu": "24 : 6 × 2\n= 4 × 2\n= 8" },
+      { "tieuDe": "Có cả cộng và nhân: nhân, chia làm trước", "chu": "10 + 4 × 3\n= 10 + 12\n= 22" },
+      { "tieuDe": "Có dấu ngoặc: làm trong ngoặc trước", "chu": "(10 + 4) × 3\n= 14 × 3\n= 42" },
+      { "tieuDe": "So sánh hai cách viết", "chu": "Hai biểu thức chỉ khác nhau dấu ngoặc mà kết quả khác hẳn.\nCon nhìn kĩ dấu ngoặc rồi mới tính nhé.", "hinh": { "loai": "bang", "cot": ["Biểu thức", "Kết quả"], "hang": [["10 + 4 × 3", "22"], ["(10 + 4) × 3", "42"]] } }
+    ] },
+  { "ma": "T3-08", "lop": 3, "mon": "Toán", "chuDe": "Nhân và chia", "ten": "Làm quen phân số", "mucTieu": ["Nhận ra một phần mấy qua hình", "Tìm một phần mấy của một số"], "baiTruoc": ["T3-04"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Một phần hai", "chu": "Chia hình tròn thành 2 phần bằng nhau, tô màu 1 phần.\nĐã tô {1/2} hình tròn. Đọc là: một phần hai.", "hinh": { "loai": "phan-so", "tu": 1, "mau": 2, "kieu": "tron" } },
+      { "tieuDe": "Một phần tư", "chu": "Thanh chia thành 4 phần bằng nhau, tô màu 1 phần.\nĐã tô {1/4} thanh. Đọc là: một phần tư.", "hinh": { "loai": "phan-so", "tu": 1, "mau": 4, "kieu": "thanh" } },
+      { "tieuDe": "Phần nào to hơn?", "chu": "Thanh trên tô {1/3}, thanh dưới tô {1/6}.\nChia càng nhiều phần thì mỗi phần càng nhỏ.\nVậy {1/3} thanh lớn hơn {1/6} thanh.", "hinh": { "loai": "hai-phan-so", "a": [1, 3], "b": [1, 6] } },
+      { "tieuDe": "Một phần ba của 12", "chu": "Chia 12 quả táo thành 3 phần bằng nhau.\nMỗi phần có 12 : 3 = 4 (quả).\n{1/3} của 12 quả là 4 quả.", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [4, 4, 4] } }
+    ] },
+  { "ma": "T3-09", "lop": 3, "mon": "Toán", "chuDe": "Hình học và đo lường", "ten": "Hình học", "mucTieu": ["Nhận ra góc vuông", "Biết trung điểm, tâm, bán kính, đường kính"], "baiTruoc": ["T2-07", "T3-04"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Góc vuông", "chu": "Góc vuông giống góc của quyển vở.\nĐặt ê ke vào, hai cạnh vừa khít là góc vuông.", "hinh": { "loai": "goc", "do": 90 } },
+      { "tieuDe": "Góc không vuông", "chu": "Góc này hẹp hơn góc của ê ke.\nĐây là góc không vuông.", "hinh": { "loai": "goc", "do": 50 } },
+      { "tieuDe": "Trung điểm", "chu": "M nằm giữa A và B, AM và MB dài bằng nhau.\nM là trung điểm của đoạn thẳng AB.\nAM dài: 10 : 2 = 5 (cm)", "hinh": { "loai": "trung-diem", "dai": 10, "donVi": "cm", "tai": 5 } },
+      { "tieuDe": "Tâm và bán kính", "chu": "O là tâm, ở chính giữa hình tròn.\nĐoạn nối tâm với một điểm trên đường tròn là bán kính.", "hinh": { "loai": "ten-hinh-tron", "danhDau": "ban-kinh" } },
+      { "tieuDe": "Đường kính", "chu": "Đường kính đi qua tâm, nối hai điểm trên đường tròn.\nĐường kính dài gấp 2 lần bán kính.\nBán kính 3 cm thì đường kính là 3 × 2 = 6 (cm).", "hinh": { "loai": "ten-hinh-tron", "danhDau": "duong-kinh" } }
+    ] },
+  { "ma": "T3-10", "lop": 3, "mon": "Toán", "chuDe": "Hình học và đo lường", "ten": "Chu vi và diện tích", "mucTieu": ["Tính chu vi hình chữ nhật, hình vuông", "Tính diện tích bằng cm²", "Không nhầm chu vi với diện tích"], "baiTruoc": ["T3-04"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Chu vi là đường viền", "chu": "Đi một vòng quanh hình, độ dài đi được là chu vi.\nHình này có chu vi: 6 + 4 + 6 + 4 = 20 (cm).", "hinh": { "loai": "chu-nhat", "dai": 6, "rong": 4, "donVi": "cm" } },
+      { "tieuDe": "Cách tính nhanh chu vi", "chu": "Hình chữ nhật: (chiều dài + chiều rộng) × 2.\nVí dụ (6 + 4) × 2 = 20 (cm).\nHình vuông: cạnh × 4.\nHình vuông này: 5 × 4 = 20 (cm).", "hinh": { "loai": "chu-nhat", "dai": 5, "rong": 5, "donVi": "cm" } },
+      { "tieuDe": "Diện tích là phần bên trong", "chu": "Mỗi ô vuông nhỏ là 1 cm².\nMỗi hàng có 6 ô, có 4 hàng: 6 × 4 = 24 (cm²).", "hinh": { "loai": "chu-nhat", "dai": 6, "rong": 4, "donVi": "cm", "luoi": true } },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Chu vi là đường viền, đơn vị là cm.\nDiện tích là phần bên trong, đơn vị là cm²." }
+    ] },
+  { "ma": "T3-11", "lop": 3, "mon": "Toán", "chuDe": "Hình học và đo lường", "ten": "Đơn vị đo", "mucTieu": ["Biết mm, g, ml, độ C", "Xem giờ đến từng 5 phút", "Biết số ngày trong tháng, số tháng trong năm"], "baiTruoc": ["T2-08", "T2-09"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Các đơn vị bé", "chu": "Vật nhỏ thì đo bằng đơn vị bé.\n“Mi-li” là rất nhỏ: 1 m chia thành 1 000 mm.", "hinh": { "loai": "bang", "cot": ["Đơn vị", "Bằng"], "hang": [["1 cm", "10 mm"], ["1 m", "1 000 mm"], ["1 kg", "1 000 g"], ["1 lít", "1 000 ml"]] } },
+      { "tieuDe": "Nhiệt độ", "chu": "Nhìn chỗ dừng của cột màu đỏ.\nNhiệt kế này chỉ 30 độ C, viết là 30 °C.\nTrời nóng thì số độ lớn hơn.", "hinh": { "loai": "nhiet-ke", "do": 30 } },
+      { "tieuDe": "Xem phút", "chu": "Kim dài đi qua mỗi số là 5 phút.\nKim dài chỉ số 4: 5 × 4 = 20 (phút).\nĐồng hồ chỉ 7 giờ 20 phút.", "hinh": { "loai": "dong-ho", "gio": 7, "phut": 20 } },
+      { "tieuDe": "Tháng và năm", "chu": "1 năm có 12 tháng.\nTháng 4, 6, 9, 11 có 30 ngày. Tháng 2 có 28 hoặc 29 ngày.\nCác tháng còn lại có 31 ngày." },
+      { "tieuDe": "Đổi rồi mới tính", "chu": "Túi có 600 g đường. Thêm bao nhiêu gam nữa để được 1 kg?\n1 kg = 1 000 g\n1 000 − 600 = 400 (g)" }
+    ] },
+  { "ma": "T3-12", "lop": 3, "mon": "Toán", "chuDe": "Số liệu và bài toán", "ten": "Bảng số liệu và khả năng", "mucTieu": ["Đọc và so sánh số trong bảng", "Nêu các khả năng khi tung đồng xu, lấy bóng"], "baiTruoc": ["T2-10", "T3-03"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Đọc bảng", "chu": "Muốn biết lớp 3B trồng bao nhiêu cây, con tìm hàng 3B rồi nhìn sang bên phải.\nLớp 3B trồng 32 cây.", "hinh": { "loai": "bang", "cot": ["Lớp", "Số cây"], "hang": [["3A", "25"], ["3B", "32"], ["3C", "28"]] } },
+      { "tieuDe": "Tính từ bảng", "chu": "Cả ba lớp trồng: 25 + 32 + 28 = 85 (cây).\nLớp 3B trồng nhiều hơn lớp 3A: 32 − 25 = 7 (cây).", "hinh": { "loai": "bang", "cot": ["Lớp", "Số cây"], "hang": [["3A", "25"], ["3B", "32"], ["3C", "28"]] } },
+      { "tieuDe": "Tung đồng xu", "chu": "Đồng xu có mặt N và mặt S.\nTung một lần có 2 khả năng: hiện mặt N hoặc hiện mặt S.", "hinh": { "loai": "dong-xu", "mat": "ngua" } },
+      { "tieuDe": "Lấy một quả bóng", "chu": "Hộp có bóng vàng và bóng đỏ.\nVề màu, có 2 khả năng: bóng vàng hoặc bóng đỏ.\nCon đếm số màu, không đếm số quả nhé.", "hinh": { "loai": "hop-bong", "vang": 3, "do": 2 } }
+    ] },
+  { "ma": "T3-13", "lop": 3, "mon": "Toán", "chuDe": "Số liệu và bài toán", "ten": "Toán có lời văn", "mucTieu": ["Giải bài toán hai bước tính", "Tìm số chưa biết trước khi trả lời câu hỏi"], "baiTruoc": ["T2-11", "T3-05", "T3-06"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Gấp rồi cộng", "chu": "An có 8 nhãn vở. Mai có gấp 3 lần An. Cả hai bạn có bao nhiêu?\nBước 1, số nhãn vở của Mai: 8 × 3 = 24.\nBước 2, cả hai bạn: 8 + 24 = 32 (nhãn vở).", "hinh": { "loai": "so-do", "dong": [{ "ten": "An", "phan": 1 }, { "ten": "Mai", "phan": 3 }], "ghi": "Mỗi phần là 8 nhãn vở" } },
+      { "tieuDe": "Bớt rồi chia", "chu": "Có 50 chiếc bánh, lấy ra 8 chiếc, còn lại xếp đều vào 6 hộp.\nBước 1, số bánh còn lại: 50 − 8 = 42.\nBước 2, mỗi hộp có: 42 : 6 = 7 (chiếc)." },
+      { "tieuDe": "Tìm một phần trước", "chu": "3 túi gạo như nhau nặng 15 kg. 5 túi như thế nặng bao nhiêu?\nBước 1, một túi nặng: 15 : 3 = 5 (kg).\nBước 2, năm túi nặng: 5 × 5 = 25 (kg).", "hinh": { "loai": "so-do", "dong": [{ "ten": "3 túi", "phan": 3 }, { "ten": "5 túi", "phan": 5 }], "ghi": "3 túi nặng 15 kg" } },
+      { "tieuDe": "Tiền trả lại", "chu": "Mua 3 quyển vở, mỗi quyển 6 000 đồng, đưa 20 000 đồng.\nBước 1, tiền vở: 6 000 × 3 = 18 000 (đồng).\nBước 2, trả lại: 20 000 − 18 000 = 2 000 (đồng)." },
+      { "tieuDe": "Con tự hỏi mình", "chu": "Muốn trả lời câu hỏi thì cần biết gì trước?\nTính số đó ở bước 1, rồi mới trả lời ở bước 2." }
+    ] }
+]
