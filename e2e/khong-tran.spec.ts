@@ -23,6 +23,11 @@ const tim = (page: Page) => page.evaluate(() => {
   }
   // Đang có gợi ý thì bé phải thấy gợi ý và mọi ô trả lời, không bị nút dính ở cuối che
   const chan = document.querySelector(".lam-bai .chan"), goiY = document.querySelector(".goi-y");
+  // Lúc đang làm (chưa cuộn) cũng phải thấy mọi phương án chọn
+  if (chan && !goiY && !document.querySelector(".phan-hoi:not(:empty)") && innerWidth < 900) {
+    const tren = chan.getBoundingClientRect().top;
+    for (const e of document.querySelectorAll(".o-chon")) if (e.getBoundingClientRect().bottom > tren + 8) { loi.push(`phương án bị nút Trả lời che: “${e.textContent}”`); break; }
+  }
   if (chan && goiY && innerWidth < 900) {
     const tren = chan.getBoundingClientRect().top;
     for (const e of document.querySelectorAll(".ban-phim button, .o-chon, .o-noi, .nut-kim button")) if (e.getBoundingClientRect().bottom > tren + 8) { loi.push(`bị nút Trả lời che: “${e.textContent}”`); break; }

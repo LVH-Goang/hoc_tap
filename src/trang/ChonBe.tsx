@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router";
 import type { Lop } from "../kieu";
 import { CON_VAT, ConVat, BieuTuong, Cay } from "../thanh-phan/Ve";
@@ -30,12 +30,14 @@ export function BeMoi() {
   const [conVat, datConVat] = useState(CON_VAT[dsBe.length % CON_VAT.length].ma);
   const [ten, datTen] = useState("");
   const [lop, datLop] = useState<Lop | null>(null);
+  const dangLuu = useRef(false);
   const goiY = CON_VAT.find((c) => c.ma === conVat)!.bietDanh;
   return (
     <main className="trang be-moi" data-lop="1">
       <form onSubmit={async (e) => {
         e.preventDefault();
-        if (!lop) return;
+        if (!lop || dangLuu.current) return;
+        dangLuu.current = true;
         await luuBe({ id: maMoi(), bietDanh: ten.trim() || goiY, conVat, lop, amThanh: true });
         di("/vuon");
       }}>
@@ -49,7 +51,7 @@ export function BeMoi() {
         <fieldset className="hang-lop"><legend>Con học lớp mấy?</legend>
           <div>{([1, 2, 3, 4, 5] as Lop[]).map((l) => <label key={l}><input type="radio" name="lop" checked={lop === l} onChange={() => datLop(l)} /><span aria-label={`Lớp ${l}`}>{l}</span></label>)}</div>
         </fieldset>
-        <label className="o-ten"><span>Biệt danh (không cần tên thật)</span>
+        <label className="o-ten"><span>Biệt danh (không cần tên{"\u00a0"}thật)</span>
           <input value={ten} maxLength={20} placeholder={goiY} onChange={(e) => datTen(e.target.value)} autoComplete="off" /></label>
         <button className="nut chinh" disabled={!lop}>{lop ? "Vào vườn" : "Chọn lớp đã nhé"}</button>
         {dsBe.length > 0 && <Link className="nut phu" to="/">Quay lại</Link>}

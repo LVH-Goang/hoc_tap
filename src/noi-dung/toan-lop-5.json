@@ -86,7 +86,7 @@
     ] },
   { "ma": "T5-11", "lop": 5, "mon": "Toán", "chuDe": "Đo lường và giải toán", "ten": "Đơn vị đo", "mucTieu": ["Đổi km², ha, m²", "Đổi m³, dm³, cm³, lít"], "baiTruoc": ["T4-12", "T5-04"], "trangThai": "cho-duyet",
     "baiGiang": [
-      { "tieuDe": "Ki-lô-mét vuông và héc-ta", "chu": "Ruộng vườn, hồ nước thường đo bằng ha. Tỉnh, thành phố đo bằng km².\n1 ha bằng diện tích hình vuông cạnh 100 m.\nVậy 1 km² = 1 000 000 m².", "hinh": { "loai": "bang", "cot": ["Đơn vị", "Đổi ra"], "hang": [["1 km²", "100 ha"], ["1 ha", "10 000 m²"]] } },
+      { "tieuDe": "Ki-lô-mét vuông và héc-ta", "chu": "Ruộng vườn, hồ nước thường đo bằng ha. Tỉnh, thành phố đo bằng km².\n1 ha bằng diện tích hình vuông cạnh 100 m.\nVậy 1 km² = 1 000 000 m² = 100 ha.", "hinh": { "loai": "bang", "cot": ["Đơn vị", "Đổi ra"], "hang": [["1 km²", "100 ha"], ["1 ha", "10 000 m²"]] } },
       { "tieuDe": "Đơn vị thể tích", "chu": "Hai đơn vị liền nhau gấp, kém nhau 1 000 lần.\n1 dm³ = 1 lít\n1 cm³ = 1 ml", "hinh": { "loai": "bang", "cot": ["Đơn vị", "Đổi ra"], "hang": [["1 m³", "1 000 dm³"], ["1 dm³", "1 000 cm³"]] } },
       { "tieuDe": "Nhân hay chia?", "chu": "Đổi ra đơn vị bé hơn thì nhân:\n2,5 ha = 2,5 × 10 000 = 25 000 (m²)\nĐổi ra đơn vị lớn hơn thì chia:\n350 ha = 350 : 100 = 3,5 (km²)" },
       { "tieuDe": "Đừng nhầm nhé", "chu": "3 m³ 45 dm³ = 3 000 dm³ + 45 dm³ = 3 045 dm³\nĐừng viết liền thành 345 dm³.\nHai đơn vị diện tích hay thể tích liền nhau không gấp nhau 10 lần như đơn vị độ dài." }

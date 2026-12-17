@@ -59,7 +59,7 @@ function MotCau({ luot, xongLuot }: { luot: Luot; xongLuot: () => void }) {
   const [pha, datPha] = useState<Pha>(() => luot.xongCau ? "dung" : laTuongTu ? "lam" : luot.daSai >= 2 ? "giai-thich" : luot.daSai === 1 ? "goi-y" : "lam");
   const [lanLam, datLanLam] = useState(0); // đổi sau mỗi lần sai để ô trả lời trở về như lúc đầu
   const [loiGoiY, datLoiGoiY] = useState(() => cau.giaiThich[0]);
-  const [traLoi, datTraLoi] = useState<TraLoi | null>(() => cau.dang === "dong-ho" ? { gio: 12, phut: 0 } : null);
+  const [traLoi, datTraLoi] = useState<TraLoi | null>(null);
   const saiTuongTu = useRef(0), moPha = useRef(0);
   const nutTiep = useRef<HTMLButtonElement>(null), deBai = useRef<HTMLHeadingElement>(null), form = useRef<HTMLFormElement>(null), phanHoi = useRef<HTMLDivElement>(null);
 
@@ -101,7 +101,7 @@ function MotCau({ luot, xongLuot }: { luot: Luot; xongLuot: () => void }) {
     if (soSai >= 2) return datPha("giai-thich");
     const g = goiY(cau, traLoi);
     datLoiGoiY(g); datLanLam(lanLam + 1);
-    if (cau.dang !== "dong-ho") datTraLoi(null);
+    datTraLoi(null);
     datPha("goi-y");
     if (tuDoc) doc?.(loi("goi-y", g));
   };

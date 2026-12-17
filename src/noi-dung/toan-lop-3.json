@@ -90,7 +90,7 @@
     ] },
   { "ma": "T3-13", "lop": 3, "mon": "Toán", "chuDe": "Số liệu và bài toán", "ten": "Toán có lời văn", "mucTieu": ["Giải bài toán hai bước tính", "Tìm số chưa biết trước khi trả lời câu hỏi"], "baiTruoc": ["T2-11", "T3-05", "T3-06"], "trangThai": "cho-duyet",
     "baiGiang": [
-      { "tieuDe": "Gấp rồi cộng", "chu": "An có 8 nhãn vở. Mai có gấp 3 lần An. Cả hai bạn có bao nhiêu?\nBước 1, số nhãn vở của Mai: 8 × 3 = 24.\nBước 2, cả hai bạn: 8 + 24 = 32 (nhãn vở).", "hinh": { "loai": "so-do", "dong": [{ "ten": "An", "phan": 1 }, { "ten": "Mai", "phan": 3 }], "ghi": "Mỗi phần là 8 nhãn vở" } },
+      { "tieuDe": "Gấp rồi cộng", "chu": "An có 8 nhãn vở. Số nhãn vở của Mai gấp 3 lần của An. Cả hai bạn có bao nhiêu nhãn vở?\nBước 1, số nhãn vở của Mai: 8 × 3 = 24.\nBước 2, cả hai bạn: 8 + 24 = 32 (nhãn vở).", "hinh": { "loai": "so-do", "dong": [{ "ten": "An", "phan": 1 }, { "ten": "Mai", "phan": 3 }], "ghi": "Mỗi phần là 8 nhãn vở" } },
       { "tieuDe": "Bớt rồi chia", "chu": "Có 50 chiếc bánh, lấy ra 8 chiếc, còn lại xếp đều vào 6 hộp.\nBước 1, số bánh còn lại: 50 − 8 = 42.\nBước 2, mỗi hộp có: 42 : 6 = 7 (chiếc)." },
       { "tieuDe": "Tìm một phần trước", "chu": "3 túi gạo như nhau nặng 15 kg. 5 túi như thế nặng bao nhiêu?\nBước 1, một túi nặng: 15 : 3 = 5 (kg).\nBước 2, năm túi nặng: 5 × 5 = 25 (kg).", "hinh": { "loai": "so-do", "dong": [{ "ten": "3 túi", "phan": 3 }, { "ten": "5 túi", "phan": 5 }], "ghi": "3 túi nặng 15 kg" } },
       { "tieuDe": "Tiền trả lại", "chu": "Mua 3 quyển vở, mỗi quyển 6 000 đồng, đưa 20 000 đồng.\nBước 1, tiền vở: 6 000 × 3 = 18 000 (đồng).\nBước 2, trả lại: 20 000 − 18 000 = 2 000 (đồng)." },

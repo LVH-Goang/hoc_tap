@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 
 /** Giữ số đi liền với chữ ngay sau ("12 cm", "5 quả") để không bị tách dòng xấu */
-const TU_GHEP = /(chữ số|chu vi|diện tích|thể tích|xung quanh|toàn phần|bao nhiêu|chiều dài|chiều rộng|chiều cao|hình vuông|chữ nhật|hình tròn|hình thang|tam giác|phân số|thập phân|phần trăm|phần mười|phần nghìn|còn lại|tất cả|bán kính|đường kính|vận tốc|quãng đường|thời gian|trung bình|đơn vị|học sinh|lập phương|bình hành|nở hoa|cà rốt)/giu;
+const TU_GHEP = /(chữ số|chu vi|diện tích|thể tích|xung quanh|toàn phần|bao nhiêu|chiều dài|chiều rộng|chiều cao|hình vuông|chữ nhật|hình tròn|hình thang|tam giác|phân số|thập phân|phần trăm|phần mười|phần nghìn|còn lại|tất cả|bán kính|đường kính|vận tốc|quãng đường|thời gian|trung bình|đơn vị|học sinh|lập phương|bình hành|nở hoa|cà rốt|quả bóng|thử thách)/giu;
 const dinh = (s: string) => s.replace(TU_GHEP, (t) => t.replaceAll(" ", "\u00a0")).replace(/(\p{L}) (?=(mươi|trăm)(?!\p{L}))/gu, "$1\u00a0").replace(/(\d) (?=[\p{L}])/gu, "$1 ").replace(/ ([+−×:=<>?]) /g, " $1\u00a0");
 
 const nghin = (s: string) => (s.length > 3 ? s.replace(/\B(?=(\d{3})+$)/g, "\u00a0") : s);

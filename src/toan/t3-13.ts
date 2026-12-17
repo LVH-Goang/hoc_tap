@@ -8,7 +8,7 @@ const GAP: BC[] = [
 ];
 const HON: BC[] = [
   [(_, _2, a, b) => `Đội Một trồng ${a} cây. Đội Hai trồng nhiều hơn đội Một ${b} cây. Cả hai đội trồng bao nhiêu cây?`, "cây"],
-  [(t, u, a, b) => `${t} gấp được ${a} ngôi sao. ${u} gấp nhiều hơn ${t} ${b} ngôi sao. Cả hai bạn gấp được bao nhiêu ngôi sao?`, "ngôi sao"],
+  [(t, u, a, b) => `${t} xếp được ${a} ngôi sao. ${u} xếp nhiều hơn ${t} ${b} ngôi sao. Cả hai bạn xếp được bao nhiêu ngôi sao?`, "ngôi sao"],
   [(_, _2, a, b) => `Ngày đầu mẹ lái xe đi ${a} km. Ngày sau mẹ đi nhiều hơn ngày đầu ${b} km. Cả hai ngày mẹ đi bao nhiêu ki-lô-mét?`, "km"],
 ];
 const CHIA: BC[] = [

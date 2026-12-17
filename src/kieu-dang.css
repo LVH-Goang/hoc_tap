@@ -243,5 +243,7 @@ main:is([data-lop="1"], [data-lop="2"]) .thanh-chinh { font-size: 22px; }
 @media (max-width: 899px) { .khung-bai:has(.goi-y) { gap: 12px; } .khung-bai:has(.goi-y) .hinh-svg { max-height: 17vh; } .khung-bai:has(.goi-y) .dat-tinh { font-size: 1.5em; } }
 /* Máy thấp: câu vừa có hình vừa có phím số thì thu hình lại để thấy đủ hàng phím */
 @media (max-width: 420px) and (max-height: 800px) { .lam-bai .khung-bai:has(.o-hinh):has(.ban-phim) { gap: 8px; padding-top: 12px; } .lam-bai .khung-bai:has(.ban-phim) .hinh-svg { max-height: 15vh; } .lam-bai .khung-bai:has(.o-hinh):has(.ban-phim) .de-bai h1 { font-size: 1.12em; } }
+/* Máy thấp: phương án xếp một cột kèm hình thì thu hình và ô chọn để thấy đủ mọi phương án */
+@media (max-width: 420px) and (max-height: 860px) { .lam-bai .khung-bai:has(.o-hinh):has(.mot-cot) { gap: 8px; padding-top: 12px; } .lam-bai .khung-bai:has(.mot-cot) .hinh-svg { max-height: 16vh; } .lam-bai .khung-bai:has(.o-hinh):has(.mot-cot) .de-bai h1 { font-size: 1.12em; } .lam-bai .khung-bai:has(.o-hinh) .mot-cot { gap: 8px; } .lam-bai .khung-bai:has(.o-hinh) .mot-cot .o-chon > span { min-height: 52px; } }
 @media (max-height: 560px) { .lam-bai .chan { position: static; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } html { scroll-behavior: auto; } }

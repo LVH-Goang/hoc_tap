@@ -8,7 +8,7 @@ import { BieuTuong, Cay, ConVat, Sao } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
 import { baiNenHoc } from "./bai-tiep";
 
-const TEN_PHAN = { 1: "câu cơ bản", 2: "câu luyện thêm", 3: "câu thử thách" } as const;
+const TEN_PHAN = { 1: "câu cơ bản", 2: "câu luyện thêm", 3: "câu thử\u00a0thách" } as const;
 
 export function KetQua() {
   const { td } = useBe();
