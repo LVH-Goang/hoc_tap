@@ -17,7 +17,7 @@ export default boSinh("T4-03", 9999999, {
   2: { nhan3: (r) => N(r, 102, 999, true), chia2: (r) => Ch(r, 11, 99), nhan4: (r) => N(r, 1002, 4999, false) },
   3: {
     chiaLon: (r) => Ch(r, 102, 999),
-    coDu: (r) => { const b = r.so(12, 49), k = r.lap(() => r.so(5, 60), (x) => x !== Math.round(b / 10) * 10), d = r.so(1, b - 1), a = b * k + d; return chon(r, `Tính:\n${vs(a)} : ${b} = ?`, `${k} dư ${d}`, [[`${k - 1} dư ${d + b}`, "Số dư phải bé hơn số chia."], [`${k} dư ${d === 1 ? 2 : d - 1}`, "Con tính lại số dư."], [`${k + 1} dư ${d}`, "Con thử lại bằng phép nhân."]], [`${nhamTron(b)} Số dư phải bé hơn số chia.`, ...buocChia(a, b), `${vs(a)} : ${b} = ${k} dư ${d}.`]); },
+    coDu: (r) => { const b = r.so(12, 49), k = r.lap(() => r.so(5, 60), (x) => x !== Math.round(b / 10) * 10), d = r.so(1, b - 1), a = b * k + d; return chon(r, `Tính:\n${vs(a)} : ${b} = ?`, `${k} dư ${d}`, [[`${k - 1} dư ${d + b}`, "Số dư phải bé hơn số chia."], [`${k} dư ${d === 1 ? 2 : d - 1}`, "Con tính lại số dư."], [`${k + 1} dư ${d}`, "Con thử lại bằng phép nhân."]], [`${nhamTron(b)} Số dư phải bé hơn số chia.`, ...buocChia(a, b), `Thử lại: ${k} × ${b} + ${d} = ${vs(a)}.`, `Vậy ${vs(a)} : ${b} = ${k} dư ${d}.`]); },
     timThua: (r) => { const b = r.so(12, 60), k = r.so(21, 250); return dien(`Điền số còn thiếu:\n? × ${b} = ${vs(b * k)}`, k, ["Muốn tìm thừa số, lấy tích chia cho thừa số kia.", nhamTron(b), ...buocChia(b * k, b), `${vs(b * k)} : ${b} = ${k}`]); },
   },
 });

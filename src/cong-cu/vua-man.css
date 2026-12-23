@@ -1,0 +1,13 @@
+/* Điện thoại: mặt đồng hồ và giấy kẻ ô thu theo chiều cao để nút chính nằm trên thanh dưới */
+@media (max-width: 619px) {
+  .cc-dong-ho .cc-mat { max-width: min(100%, 30vh); }
+  .cc-khung .cc-giay:not(.cc-goc) { max-height: 24vh; }
+}
+/* Điện thoại và máy tính bảng đứng: hàng nút chính bám ngay trên thanh dưới, luôn thấy khi mở công cụ */
+@media (max-width: 899px) {
+  .gh-mot .cc-chan { position: sticky; bottom: calc(76px + env(safe-area-inset-bottom)); z-index: 3; padding-block: 6px 8px; border-radius: 18px; background: #eef8ee; }
+  html:has(.gh-mot) { scroll-padding-bottom: 170px; }
+}
+/* Chữ to của lớp 1–2 không làm "Đoạn trước" tách hai dòng */
+.cc-khung .cc-kim-nut .nut { white-space: nowrap; }
+@media (max-width: 420px) { .cc-khung .cc-kim-nut .nut { flex-basis: 130px; padding-inline: 4px; font-size: .9em; } }

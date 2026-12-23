@@ -42,13 +42,14 @@ Có thêm sau: `npm run kiem-tra-noi-dung` (chặng 2), `npx supabase db reset` 
 9. Không sửa file ngoài thư mục này.
 10. Giao diện, tên biến và chú thích bằng tiếng Việt. Số viết kiểu Việt Nam: `3,5`, `12 000`, `×`, `:`.
 11. Báo thật: lệnh nào chưa chạy, phần nào chưa kiểm tra thì nói rõ.
+12. Giao diện nào làm ra hay sửa cũng phải đẹp và tạo hứng khởi, không để kiểu mặc định: bố cục rõ, màu và chiều sâu theo phong cách khu vườn (như màn Vườn, Bài học, chọn bé). Đẹp bằng bố cục, không rải hình trang trí lặp lại. Chụp ảnh tự xem trước khi báo xong.
 
 ## Chia việc
 
 **Thứ tự làm:**
 
 1. Agent chính chốt khung và kiểu dữ liệu chung (`src/kieu.ts`, giao diện của `src/luu-tru`, quy ước tên), chạy `npx tsc --noEmit` sạch rồi mới giao việc.
-2. Giao việc song song, **tối đa 3 agent cùng lúc**. Mỗi lời giao ghi: mã bài hoặc màn hình, danh sách file được sửa, mục tài liệu cần đọc, lệnh phải chạy.
+2. Giao việc song song, **tối đa 6 agent cùng lúc** (vẫn chỉ một agent chạy `build` hoặc e2e). Mỗi lời giao ghi: mã bài hoặc màn hình, danh sách file được sửa, mục tài liệu cần đọc, lệnh phải chạy.
 3. **Hai agent không sửa cùng một file.** Hai agent cùng loại thì chia theo lớp hoặc theo màn hình, ghi rõ tên file của từng bên.
 4. Agent cần sửa file không thuộc phần mình thì dừng phần đó và báo lại, không tự sửa.
 5. Agent chính ghép lại và tự chạy **toàn bộ** lệnh kiểm tra, không chỉ tin báo cáo.
@@ -62,21 +63,25 @@ Có thêm sau: `npm run kiem-tra-noi-dung` (chặng 2), `npx supabase db reset` 
 | `giao-dien` | `src/trang/`, `src/thanh-phan/`, `src/cau-hoi/`, `src/kieu-dang.css`, `index.html`, `public/` |
 | `toan` | `src/toan/` (trừ `index.ts`), `src/noi-dung/toan-lop-*.json` |
 | `noi-dung` | `src/noi-dung/` (trừ `index.ts` và `toan-lop-*.json`) |
-| `backend` | `supabase/` (trừ `supabase/tests/`), `.env.example`, file đồng bộ trong `src/luu-tru/` được giao đích danh |
+| `backend` | `supabase/` (trừ `supabase/tests/`), `.env.example`, `src/luu-tru/dong-bo.ts`, `src/luu-tru/tai-khoan-supabase.ts` và file khác trong đó được giao đích danh |
 | `kiem-thu` | `tests/`, `e2e/`, `supabase/tests/`, `scripts/` |
+| `chay-kiem-tra` | Không sửa gì, chỉ chạy lệnh |
 | `phan-bien` | Không sửa gì |
 
 File dùng chung như `src/toan/cong-cu.ts`, `src/thanh-phan/Hinh.tsx`, `src/kieu-dang.css`: mỗi đợt chỉ một agent được giữ, agent chính chỉ định.
 
 `npm run build` và `npm run test:e2e` cùng ghi vào `dist` và dùng một cổng: mỗi lúc chỉ một agent chạy. Khi làm song song, các agent chỉ chạy `npx tsc --noEmit` và lệnh riêng của mình.
 
-Việc nhỏ chỉ vài file thì agent chính tự làm, không cần giao.
+Việc nhỏ chỉ vài file thì agent chính tự làm, không cần giao. Việc đụng từ hai phần trở lên thì làm theo skill `chia-viec`; sửa lỗi về dữ liệu, đăng nhập, đồng bộ hay đáp án thì theo `sua-loi`.
 
-**Skill:** `them-bai-toan`, `them-noi-dung`, `lam-man-hinh`, `them-bang-api`, `kiem-tra-chang`.
+**Skill:** `chia-viec`, `sua-loi`, `them-bai-toan`, `them-noi-dung`, `lam-man-hinh`, `them-bang-api`, `kiem-tra-chang`.
 
-## Hiện trạng (16/12/2026, cập nhật hoặc xoá khi đã khác)
+## Hiện trạng (18/12/2026, cập nhật hoặc xoá khi đã khác)
 
-- Chặng 1 đủ phần: khung web, 61 bài Toán có bộ sinh đề và bài giảng, máy kiểm tra, test logic, test trình duyệt, `HUONG_DAN.md`. Chặng 1B trở đi chưa bắt đầu.
+- Chặng 1 đủ phần: khung web, 61 bài Toán có bộ sinh đề và bài giảng, máy kiểm tra, test logic, test trình duyệt, `HUONG_DAN.md`; phản biện không có lỗi Nặng.
+- Chặng 1B xong (18/12/2026) trên Supabase cục bộ, chưa nối dự án thật. Lệnh: `npm run test:e2e-1b` (hoặc `node scripts/chay-1b.mjs`), `npx supabase test db`, `npm run kiem-tra-khoa`. Trước khi cho người ngoài dùng còn: pháp lý, SMTP và CAPTCHA, máy điện thoại thật, thử tải. Việc mở: xem `KE_HOACH_DEM.md` mục Nhật ký.
+- Chặng 2, 3 đã làm nhưng chưa ghi xong. Chặng 4 đã làm (18/12/2026), đang kiểm chứng; chi tiết và việc cần quyết ở `KE_HOACH_DEM.md`. Chặng 5 đã làm (18/12/2026): 40 bài và 10 bài ôn Tiếng Anh, tranh từ vựng, bài học 5 bước; đang kiểm chứng. Chặng 6 đã viết (22/12/2026): hợp đồng `src/luu-tru/thanh-toan.ts`, migration `20261222000000_chang_6.sql`, ba Edge, cổng giả lập, 7 màn hình (`ThanhToan*`, `QuanTri*`), test logic và e2e quản trị qua; **migration, pgTAP và Edge chưa chạy lần nào vì Docker tắt**, nên chưa đủ điều kiện xong. Xem `HUONG_DAN_BACKEND.md` mục 11. `npm run test:e2e` build có `VITE_THANH_TOAN_GIA_LAP=1`; `build:phat-hanh` chặn nếu bản giả lập lọt vào `dist`. Muốn xem màn phụ huynh 11–14 không cần Supabase: build với cờ đó và đặt `localStorage["gia-lap-tai-khoan"]="1"`.
+- Máy ít RAM: chạy lần lượt từng bộ e2e; `khong-tran` thỉnh thoảng hỏng vì `index-*.js` bị huỷ giữa lúc chuyển trang (chưa tái hiện được), chạy lại với `--workers=2`.
 - Mọi bài còn `cho-duyet`, nên `npm run build:phat-hanh` dừng lại là đúng.
 - Việc giáo viên cần quyết: giới hạn lượt nhớ lớp 3 (đang để không quá hai lượt, không liên tiếp), bài hai xe gặp nhau và đuổi nhau ở T5-12, cách gợi ý bài lời văn lớp 1–2.
 - Lời giải của mẫu nào đổi câu chữ thì máy kiểm tra có thể báo "KHÔNG ĐỌC ĐƯỢC": sửa cách đọc đề trong `scripts/kiem-tra/lop-N.ts`, không nới luật.

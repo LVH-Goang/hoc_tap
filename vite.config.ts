@@ -1,16 +1,18 @@
 import { createHash } from "node:crypto";
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
-import { join, relative } from "node:path";
+import { join, relative, resolve } from "node:path";
 import react from "@vitejs/plugin-react";
 import { defineConfig } from "vitest/config";
 
 /** Tạo sw.js lưu sẵn mọi file của web để học được khi mất mạng */
 function ngoaiTuyen() {
+  let goc = "";
   return {
     name: "ngoai-tuyen",
     apply: "build" as const,
+    // Thư mục đóng gói có thể khác "dist" (bản nối máy chủ dùng --outDir), nên lấy đúng theo cấu hình đang chạy
+    configResolved(c: { root: string; build: { outDir: string } }) { goc = resolve(c.root, c.build.outDir); },
     closeBundle() {
-      const goc = join(import.meta.dirname, "dist");
       const tep = (d: string): string[] => readdirSync(d).flatMap((f) => { const p = join(d, f); return statSync(p).isDirectory() ? tep(p) : [p]; });
       const ds = tep(goc).filter((p) => !p.endsWith("sw.js")).sort();
       const bam = createHash("sha256");

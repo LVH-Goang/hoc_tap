@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cauDangLam } from "./chung";
+import { cauDangLam, dongMau } from "./chung";
 
 /** Bấm Tab tới khi phần tử đang chọn khớp điều kiện */
 async function tabToi(page: Page, khop: string) {
@@ -23,7 +23,8 @@ for (const [lop, ma] of [[2, "T2-03"], [3, "T3-04"], [4, "T4-07"], [1, "T1-08"]]
   await page.goto("/#/be-moi");
   await tabToi(page, 'input[name="lop"]'); await page.keyboard.press("Space"); for (let i = 1; i < lop; i++) await page.keyboard.press("ArrowRight");
   await bam(page, ".be-moi button.chinh"); await page.waitForURL(/vuon/);
-  await bam(page, '.thanh-chinh a[href$="/mon/toan"]'); await bam(page, `a[href$="/bai/${ma}"]`); await bam(page, ".chan .phu");
+  for (let n = await page.locator("button.luong").count(); n > 0; n--) await bam(page, 'button.luong[aria-expanded="false"]'); // mở hết các luống ở Vườn
+  await bam(page, `a[href$="/bai/${ma}"]`); await bam(page, ".chan .phu");
   for (let i = 0; i < 10; i++) {
     await expect(page.getByRole("img", { name: `Câu ${i + 1} trên 10` })).toBeVisible();
     const c = await cauDangLam(page);
@@ -35,6 +36,12 @@ for (const [lop, ma] of [[2, "T2-03"], [3, "T3-04"], [4, "T4-07"], [1, "T1-08"]]
     } else if (c.dang === "noi") for (const [k, x] of c.dapAn.entries()) {
       await danhDau(page, ".o-noi", k); await bam(page, "[data-thu]"); await danhDau(page, ".o-noi", c.dapAn.length + c.luaChon.indexOf(x)); await bam(page, "[data-thu]");
     } else if (c.dang === "sap-xep") for (const x of c.dapAn) { await danhDau(page, ".cho-xep .o-noi", c.luaChon.indexOf(x)); await bam(page, "[data-thu]"); }
+    else if (c.dang === "dien-tu") { await tabToi(page, ".o-dien-tu"); await page.keyboard.type(c.dapAn); }
+    else if (c.dang === "giai-toan") {
+      await tabToi(page, ".o-tl");
+      for (const d of dongMau(c)) { await page.keyboard.type(d); await page.keyboard.press("Enter"); }
+      await tabToi(page, ".o-tl-so"); await page.keyboard.type(c.dapAn.replace(/\s/g, ""));
+    } else if (c.dang === "viet-cau") { await tabToi(page, ".o-viet"); await page.keyboard.type(c.dapAn); }
     else { for (let k = 0; k < c.dapAn.gio % 12; k++) await bam(page, '[aria-label="Tăng giờ"]'); for (let k = 0; k < c.dapAn.phut; k += c.buocPhut) await bam(page, '[aria-label="Tăng phút"]'); }
     await bam(page, ".chan .chinh"); await expect(page.getByText("Đúng rồi!")).toBeVisible();
     await page.waitForTimeout(400); await page.keyboard.press("Enter"); // nút tiếp tự được chọn sẵn

@@ -22,6 +22,8 @@ test("tải lại trang giữa lượt vẫn tiếp tục đúng câu, đúng s�
   await taoBe(page, 3); await page.goto("/#/bai/T3-10/lam");
   for (let i = 0; i < 2; i++) { await dienTraLoi(page, await cauDangLam(page), true); await page.getByRole("button", { name: "Trả lời" }).click(); await page.waitForTimeout(400); await page.getByRole("button", { name: "Câu tiếp" }).click(); }
   const c = await cauDangLam(page); await dienTraLoi(page, c, false); await page.getByRole("button", { name: "Trả lời" }).click(); await expect(page.getByText("Thử lại nhé")).toBeVisible();
+  // Màn hình đổi ngay, kho ghi sau vài mili giây: chờ kho ghi xong rồi mới tải lại (bé thật không bấm F5 nhanh vậy)
+  await expect.poll(async () => (await docKho(page)).find((t) => t.luot)?.luot.daSai).toBe(1);
   await page.reload();
   await expect(page.getByRole("img", { name: "Câu 3 trên 10" })).toBeVisible(); await expect(page.getByText("Thử lại nhé")).toBeVisible();
   expect(await cauDangLam(page)).toEqual(c);
@@ -81,8 +83,11 @@ test("nối sai rồi chạm thẳng ô bên phải: nối lại được từ �
 test("điền phân số sai rồi bấm phím số trên màn hình: số vào ô tử trước", async ({ page }) => {
   await taoBe(page, 4); await datCau(page, ...timMau((c) => c.dang === "dien-so" && c.kieuSo === "phan-so" && /^\{/.test(c.dapAn))); const c = await cauDangLam(page);
   await dienTraLoi(page, c, false); await page.getByRole("button", { name: "Trả lời" }).click(); await expect(page.getByText("Thử lại nhé")).toBeVisible();
+  if (c.dang !== "dien-so") throw new Error("không phải câu điền phân số");
+  const mauCu = /\/(\d+)\}$/.exec(c.dapAn)![1]; // dienTraLoi gõ sai tử, giữ đúng mẫu
   await page.locator(".ban-phim").getByRole("button", { name: "7", exact: true }).click();
-  await expect(page.getByLabel("Tử số")).toHaveValue("7"); await expect(page.getByLabel("Mẫu số")).toHaveValue("");
+  // Số mới vào ô tử; ô mẫu giữ số bé vừa viết, không tự biến mất
+  await expect(page.getByLabel("Tử số")).toHaveValue("7"); await expect(page.getByLabel("Mẫu số")).toHaveValue(mauCu);
 });
 
 test("đang dở bài này mà mở bài khác: quay lại vẫn làm tiếp đúng câu", async ({ page }) => {
@@ -98,6 +103,7 @@ test("trả lời đúng sau khi sai rồi tải lại trang: không bắt làm 
   await taoBe(page, 3); await page.goto("/#/bai/T3-10/lam"); const c = await cauDangLam(page);
   await dienTraLoi(page, c, false); await page.getByRole("button", { name: "Trả lời" }).click(); await expect(page.getByText("Thử lại nhé")).toBeVisible();
   await dienTraLoi(page, c, true); await page.getByRole("button", { name: "Trả lời" }).click(); await expect(page.getByText("Con sửa được rồi!")).toBeVisible();
+  await page.waitForTimeout(1600); // kho ghi sau khi màn hình đổi; bé thật không bấm F5 ngay lúc đó
   await page.reload(); await expect(page.getByText("Con sửa được rồi!")).toBeVisible(); await expect(page.getByRole("button", { name: "Câu tiếp" })).toBeVisible();
 });
 

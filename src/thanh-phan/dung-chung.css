@@ -1,0 +1,9 @@
+/* Nhóm nút chọn dùng chung */
+.nhom-chon { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.nhom-chon > * { display: inline-flex; flex: 1 1 auto; align-items: center; justify-content: center; gap: 8px; min-width: 44px; min-height: 52px; padding: 6px 14px; border: 2.5px solid var(--vien); border-radius: var(--bo); background: var(--nen); font: inherit; font-weight: 600; color: var(--muc); text-decoration: none; white-space: nowrap; cursor: pointer; }
+.nhom-chon > * svg { flex: none; }
+.nhom-chon > :is([aria-pressed="true"], [aria-current]) { border-color: var(--muc); background: var(--sao-nhat); font-weight: 800; box-shadow: inset 0 -6px 0 var(--la); }
+
+/* Thanh đầu trang của góc phụ huynh */
+nav.dau-ph { display: flex; justify-content: space-between; gap: 8px; width: 100%; max-width: 900px; margin: 0 auto; padding: 10px 14px 0; box-sizing: border-box; }
+@media print { nav.dau-ph { display: none !important; } }

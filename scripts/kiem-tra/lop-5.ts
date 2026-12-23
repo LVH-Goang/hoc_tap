@@ -46,6 +46,14 @@ export const LOP_5: Record<string, LoiGiai> = {
   "T5-03": { loiVan: (d, t) => { can(d, /Cả hai/); const [a, b] = so(d, 2); return t`${a} + ${b}`; } },
   "T5-04": { loiVan: (d, t) => { can(d, /^Mỗi/); const [a, b] = so(d, 2); return t`${a} × ${b}`; } },
   "T5-05": {
+    tuLuanTongTi: (d, t) => {
+      const [tong] = so(d, 2), [x, a, b, y] = tach(d.de, /(?:Số|Lượng nước ở) (.+?) bằng \{(\d+)\/(\d+)\} (?:số|lượng nước ở) (.+?)\./);
+      const hoi = d.de.split("\n")[0].split(/(?<=\.)\s/).at(-1) ?? "", cuoi = (s: string) => s.trim().split(" ").at(-1)!;
+      const hoiX = hoi.includes(cuoi(x)), hoiY = hoi.includes(cuoi(y));
+      if (hoiX === hoiY) throw new KhongDoc(`câu hỏi phải nhắc đúng một trong “${x}” và “${y}”: ${hoi}`);
+      const mot1 = t`${tong} : (${a} + ${b})`;
+      return t`${mot1} × ${hoiX ? a : b}`;
+    },
     tiSo: (d) => {
       const [a, x, b, y, u, v] = tach(d.de, /^Có (\d+) (.+) và (\d+) (.+)\. Tỉ số của số (.+) và số (.+) là/), so = new Map([[x, a], [y, b]]);
       if (!so.has(u) || !so.has(v) || u === v) throw new KhongDoc("tỉ số của hai thứ không có trong đề");
@@ -62,6 +70,13 @@ export const LOP_5: Record<string, LoiGiai> = {
     },
   },
   "T5-06": {
+    // luôn hỏi phần còn lại: "P% là vịt" hỏi gà, "P% tham gia" hỏi không tham gia
+    tuLuanNam: (d, t) => {
+      const [n, p] = so(d, 2), hoi = d.de.split("\n")[0].split(/(?<=\.)\s/).at(-1) ?? "", la = /% là (.+?)\./.exec(d.de);
+      if (la) { if (hoi.includes(la[1].trim().split(" ").at(-1)!)) throw new KhongDoc(`câu hỏi nhắc đúng phần đã cho: ${hoi}`); }
+      else can(d, /% số .+ tham gia/, /bao nhiêu .+ không tham gia/);
+      return t`${n} − ${phanTramCua(t, n, p)}`;
+    },
     viet: (d) => { can(d, /bao nhiêu phần trăm/); return nhan(so(d, 1)[0], q(100)); },
     tuTP: (d) => { can(d, /bao nhiêu phần trăm/); return nhan(so(d, 1)[0], q(100)); },
     muoi: (d, t) => { can(d, /^\d+% của/); const [p, n] = so(d, 2); return phanTramCua(t, n, p); },
@@ -80,6 +95,7 @@ export const LOP_5: Record<string, LoiGiai> = {
     chuViThat: (d, t) => { can(d, /Chu vi thật .+ bao nhiêu mét/); const [a, b] = so(d, 4), x = t`(${sau(d, "chiều dài")} + ${sau(d, "chiều rộng")}) × 2`, y = t`${x} × ${tiLe(a, b)}`; return t`${y} : 100`; },
   },
   "T5-08": {
+    tuLuanHinhThang: (d, t) => { can(d, /hình thang/, /Diện tích/); const [a, b, h] = so(d, 3); return t`(${a} + ${b}) × ${h} : 2`; },
     tamGiac: (d, t) => { can(d, /Hình tam giác .+ Diện tích/); return t`${sau(d, "đáy")} × ${sau(d, "chiều cao")} : 2`; },
     tamGiacTP: (d, t) => { can(d, /Hình tam giác .+ Diện tích/); return t`${sau(d, "đáy")} × ${sau(d, "chiều cao")} : 2`; },
     thang: (d, t) => { can(d, /Hình thang .+ Diện tích/); return t`(${sau(d, "đáy lớn")} + ${sau(d, "đáy bé")}) × ${sau(d, "chiều cao")} : 2`; },
@@ -115,6 +131,7 @@ export const LOP_5: Record<string, LoiGiai> = {
   },
   "T5-11": {},
   "T5-12": {
+    tuLuanVanToc: (d, t) => { can(d, /Với vận tốc đó/); const [s1, g, s2] = so(d, 3), v = t`${s1} : ${g}`; return t`${s2} : ${v}`; },
     vanToc: (d, t) => { can(d, /km trong .+ giờ\. Vận tốc/); const [s, g] = so(d, 2); return t`${s} : ${g}`; },
     quangDuong: (d, t) => { can(d, /vận tốc .+ trong .+ giờ\. Quãng đường/); const [v, g] = so(d, 2); return t`${v} × ${g}`; },
     thoiGian: (d, t) => { can(d, /quãng đường .+ với vận tốc .+ Thời gian/); const [s, v] = so(d, 2); return t`${s} : ${v}`; },
@@ -134,6 +151,7 @@ export const LOP_5: Record<string, LoiGiai> = {
     xep: (d) => xepTheo(d, (x) => { const c = quat(d).find((y) => y.ten === x); if (!c) throw new KhongDoc(`không có phần “${x}”`); return q(c.so); }),
   },
   "T5-14": {
+    tuLuanGiamGia: (d, t) => { can(d, /giảm giá \d+%/, /mua/); const [gia, p, n] = so(d, 3), x = phanTramCua(t, gia, p), y = t`${gia} − ${x}`; return t`${y} × ${n}`; },
     tien: (d, t) => { can(d, /mỗi .+ giá .+ đưa .+ trả lại/); const [a, g, b] = so(d, 3), x = t`${g} × ${a}`; return t`${b} − ${x}`; },
     rut: (d, t) => { can(d, /như thế|^Với .+ lít xăng, một xe máy đi được .+ Với .+ lít xăng, xe đó đi được/); const [n, a, m] = so(d, 3), x = t`${a} : ${n}`; return t`${x} × ${m}`; },
     ruong: (d, t) => { can(d, /chiều dài hơn chiều rộng .+ Cứ 100 m² thu được/); const [w, h, tram, k] = so(d, 4), a = t`${w} + ${h}`, s = t`${a} × ${w}`; return t`${s} : ${tram} × ${k}`; },

@@ -110,6 +110,8 @@ export const LOP_3: Record<string, LoiGiai> = {
     },
   },
   "T3-13": {
+    tuLuanGap: (d, t) => { can(d, /gấp .+ lần .+ Cả (hai|ngày)/); const [a, b] = so(d, 2), x = t`${a} × ${b}`; return t`${a} + ${x}`; },
+    tuLuanTraLai: (d, t) => { can(d, /mỗi .+ giá .+ đưa .+ trả lại/); const [a, b, c] = so(d, 3), x = t`${b} × ${a}`; return t`${c} − ${x}`; },
     motBuoc: (d, t) => { can(d, /^Mỗi/); const [a, b] = so(d, 2); return t`${a} × ${b}`; },
     giamLan: (d, t) => { can(d, /, gấp .+ lần (sợi|số)/); const [a, b] = so(d, 2); return t`${a} : ${b}`; },
     gap: (d, t) => { can(d, /gấp .+ lần .+ Cả (hai|ngày)/); const [a, b] = so(d, 2), x = t`${a} × ${b}`; return t`${a} + ${x}`; },

@@ -84,6 +84,8 @@ export const LOP_2: Record<string, LoiGiai> = {
     moiHinh: (d, t) => { const h = hinh(d, "bieu-do-tranh"), [k] = so(d, 1); can(d, /Mỗi hình là/); if (Number(k.t) !== h.moi) throw new Error("đề và hình ghi khác nhau: mỗi hình là mấy"); return t`${k} × ${nhacTen(d, h.muc, 1)[0].so}`; },
   },
   "T2-11": {
+    tuLuanHon: HON,
+    tuLuanNhanChia: (d, t) => mot(d, /^Chia đều|^Có \d+ .+ xếp mỗi|thành \d+ đoạn bằng nhau/, /^Mỗi/) ? chiaDeu(d, t) : nhanDeu(d, t),
     hon: HON, kem: KEM, nhan: nhanDeu, chia: chiaDeu,
     nghin: (d, t) => { can(d, /trong đó|còn lại|Còn phải/); const [a, b] = so(d, 2); return t`${a} − ${b}`; },
   },

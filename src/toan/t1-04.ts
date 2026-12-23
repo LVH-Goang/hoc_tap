@@ -1,3 +1,4 @@
+import { ketLuan } from "./buoc-tinh";
 import { boSinh, dien, dienDau, dungSai, noi, raSo, type May } from "./cong-cu";
 import { vatDem } from "./boi-canh";
 
@@ -24,14 +25,14 @@ export default boSinh("T1-04", 10, {
   },
   2: {
     cong: (r) => {
-      const { a, b, tong } = haiSo(r);
+      const { a, b, tong } = haiSo(r), v = vatDem(r);
       return raSo(r, `Tính:\n${a} + ${b} = ?`, tong, [[Math.abs(a - b), "Dấu + là gộp lại. Con cộng nhé."], [tong - 1, "Con đếm thêm từ số lớn nhé."]],
-        [`Bắt đầu từ ${Math.max(a, b)}, đếm thêm ${Math.min(a, b)}.`, `${a} + ${b} = ${tong}`]);
+        [`Bắt đầu từ ${Math.max(a, b)}, đếm thêm ${Math.min(a, b)}.`, `${a} + ${b} = ${tong}`], { hinh: { loai: "dem-vat", vat: v.ma, nhom: [a, b] } });
     },
     tru: (r) => {
       const { a, b, tong } = haiSo(r), v = vatDem(r);
       return raSo(r, `Tính:\n${tong} − ${a} = ?`, b, [[tong, "Dấu − là bớt đi nhé."], [b + 1, "Con đếm lùi lại từng bước nhé."]],
-        ["Dấu − nghĩa là bớt đi. Gạch bớt rồi đếm phần còn lại.", `${tong} − ${a} = ${b}`], r.co(0.6) ? { hinh: { loai: "dem-vat", vat: v.ma, nhom: [tong], gach: a } } : {});
+        ["Dấu − nghĩa là bớt đi. Gạch bớt rồi đếm phần còn lại.", `${tong} − ${a} = ${b}`], { hinh: { loai: "dem-vat", vat: v.ma, nhom: [tong], gach: a } });
     },
     dungSai: (r) => {
       const { a, b, tong } = haiSo(r), dung = r.co(), cong = r.co();
@@ -51,7 +52,7 @@ export default boSinh("T1-04", 10, {
     },
     soSanh: (r) => {
       const { a, b, tong } = haiSo(r), c = Math.min(10, Math.max(0, tong + r.so(-2, 2)));
-      return dienDau(`${a} + ${b}`, `${c}`, tong - c, ["Tính kết quả bên trái trước rồi mới so sánh.", `${a} + ${b} = ${tong}. So sánh ${tong} với ${c}.`]);
+      return dienDau(`${a} + ${b}`, `${c}`, tong - c, ["Tính kết quả bên trái trước rồi mới so sánh.", `${a} + ${b} = ${tong}. So sánh ${tong} với ${c}.`, ketLuan(tong, c, `${a} + ${b}`, `${c}`)]);
     },
     noiPhep: (r) => {
       const kq = r.khac(3, 2, 9);

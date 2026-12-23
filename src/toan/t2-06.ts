@@ -1,3 +1,4 @@
+import { ketLuan } from "./buoc-tinh";
 import { type May, dien, raSo, noi, dienDau, boSinh } from "./cong-cu";
 import { vatDem } from "./boi-canh";
 
@@ -19,6 +20,6 @@ export default boSinh("T2-06", 50, {
       const [a, b] = r.lap(() => bang(r), (x) => x[2] >= 2), [de, dv] = r.chon([[`Thầy chia đều ${a} quyển vở cho ${b} bạn. Mỗi bạn được mấy quyển?`, "quyển"], [`Bố cắm đều ${a} bông hoa vào ${b} lọ. Mỗi lọ có mấy bông?`, "bông"], [`Có ${a} cái bánh, mỗi đĩa xếp ${b} cái. Xếp được mấy đĩa?`, "đĩa"], [`Có ${a} bạn chơi trò chơi, mỗi nhóm ${b} bạn. Chia được mấy nhóm?`, "nhóm"], [`Mẹ trồng đều ${a} cây thành ${b} hàng. Mỗi hàng có mấy cây?`, "cây"], [`Rót ${a} lít nước vào các can, mỗi can ${b} lít. Cần mấy can?`, "can"]] as const);
       return raSo(r, de, a / b, [[a - b, "Các phần bằng nhau, con làm phép chia."]], ["Bài hỏi gộp các phần lại hay chia ra thành các phần?", "Chia thành các phần bằng nhau thì làm phép chia.", `${a} : ${b} = ${a / b} (${dv})`], { donVi: dv });
     },
-    soSanh: (r) => { const [a, b, k] = bang(r), c = Math.max(0, k + r.so(-1, 1)); return dienDau(`${a} : ${b}`, `${c}`, k - c, ["Tính bên trái trước rồi so sánh.", `${a} : ${b} = ${k}. So sánh ${k} với ${c}.`]); },
+    soSanh: (r) => { const [a, b, k] = bang(r), c = Math.max(0, k + r.so(-1, 1)); return dienDau(`${a} : ${b}`, `${c}`, k - c, ["Tính bên trái trước rồi so sánh.", `${a} : ${b} = ${k}. So sánh ${k} với ${c}.`, ketLuan(k, c, `${a} : ${b}`, `${c}`)]); },
   },
 });

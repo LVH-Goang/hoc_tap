@@ -5,5 +5,5 @@
     "resolveJsonModule": true, "skipLibCheck": true, "isolatedModules": true,
     "noUnusedLocals": true, "noUnusedParameters": true, "types": ["node", "vite/client"]
   },
-  "include": ["src", "scripts", "tests", "e2e", "*.config.ts"]
+  "include": ["src", "scripts", "tests", "e2e", "e2e-1b", "*.config.ts"]
 }

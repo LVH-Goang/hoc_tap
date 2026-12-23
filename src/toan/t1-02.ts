@@ -10,7 +10,7 @@ export default boSinh("T1-02", 99, {
     },
     mayChuc: (r) => {
       const n = so2(r), c = Math.floor(n / 10), d = n % 10, hoiChuc = r.co();
-      return raSo(r, `Số ${n} có mấy ${hoiChuc ? "chục" : "đơn vị"}?`, hoiChuc ? c : d, [[hoiChuc ? d : c, hoiChuc ? "Số chục đứng trước." : "Số đơn vị đứng sau."]], ["Số đứng trước là chục, số đứng sau là đơn vị.", `${n} gồm ${c} chục và ${d} đơn vị.`], { hinh: { loai: "khoi-so", tram: 0, chuc: c, donVi: d } });
+      return raSo(r, `Số ${n} có mấy ${hoiChuc ? "chục" : "đơn vị"}?`, hoiChuc ? c : d, [[hoiChuc ? d : c, hoiChuc ? "Chữ số đứng trước chỉ số chục." : "Chữ số đứng sau chỉ số đơn vị."]], ["Chữ số đứng trước chỉ số chục, chữ số đứng sau chỉ số đơn vị.", `${n} gồm ${c} chục và ${d} đơn vị.`], { hinh: { loai: "khoi-so", tram: 0, chuc: c, donVi: d } });
     },
   },
   2: {
@@ -22,18 +22,18 @@ export default boSinh("T1-02", 99, {
       const n = so2(r), c = Math.floor(n / 10) * 10, d = n % 10;
       return raSo(r, `Tính:\n${c} + ${d} = ?`, n, [[c + d * 10, `${d} là đơn vị, không phải chục.`]], [`${c} là ${c / 10} chục. Thêm ${d} đơn vị.`, `${c} + ${d} = ${n}`]);
     },
-    tronChuc: (r) => { const c = r.so(1, 9); return raSo(r, `${c} chục là số nào?`, c * 10, [[c, "1 chục là 10 nhé."], [c + 10, "Con đếm lại nhé, mỗi chục là 10."]], ["Mỗi chục là 10. Con đếm thêm 10.", `Đếm ${c} lần: ${Array.from({ length: c }, (_, i) => (i + 1) * 10).join(", ")}.`, `${c} chục là ${c * 10}.`]); },
+    tronChuc: (r) => { const c = r.so(2, 9); return raSo(r, `${c} chục bằng bao nhiêu?`, c * 10, [[c, "1 chục là 10 nhé."], [c + 10, "Con đếm lại nhé, mỗi chục là 10."]], ["Mỗi chục là 10. Con đếm thêm 10.", `Đếm ${c} lần: ${Array.from({ length: c }, (_, i) => (i + 1) * 10).join(", ")}.`, `${c} chục là ${c * 10}.`]); },
   },
   3: {
     tach: (r) => { const n = so2(r), c = Math.floor(n / 10) * 10; return dien(`Điền số còn thiếu:\n${n} = ${c} + ?`, n - c, [`${n} gồm mấy chục và mấy đơn vị?`, `${n} = ${c} + ${n - c}`], { sai: [[c, "Con tìm phần đơn vị nhé."]] }); },
     noiSo: (r) => {
       const a = so2(r), d = (a % 10) * 10 + Math.floor(a / 10), b = r.lap(() => so2(r), (x) => x !== a && x !== d);
       const cap = [a, d, b].map((n) => [`${Math.floor(n / 10)} chục ${n % 10} đơn vị`, `${n}`] as const);
-      return noi(r, "Nối cho đúng.", cap, ["Số chục đứng trước, số đơn vị đứng sau.", cap.map((x) => x.join(" là ")).join("; ")]);
+      return noi(r, "Nối cho đúng.", cap, ["Chữ số đứng trước chỉ số chục, chữ số đứng sau chỉ số đơn vị.", cap.map((x) => x.join(" là ")).join("; ")]);
     },
     dungSai: (r) => {
       const n = so2(r), c = Math.floor(n / 10), d = n % 10, dung = r.co();
-      return dungSai(`Số ${n} gồm ${dung ? c : d} chục và ${dung ? d : c} đơn vị. Đúng hay sai?`, dung, ["Số đứng trước là chục, số đứng sau là đơn vị.", `${n} gồm ${c} chục và ${d} đơn vị.`]);
+      return dungSai(`Số ${n} gồm ${dung ? c : d} chục và ${dung ? d : c} đơn vị. Đúng hay sai?`, dung, ["Chữ số đứng trước chỉ số chục, chữ số đứng sau chỉ số đơn vị.", `${n} gồm ${c} chục và ${d} đơn vị.`]);
     },
   },
 });

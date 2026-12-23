@@ -16,7 +16,7 @@ export default boSinh("T1-01", 100, {
     },
     viet: (r) => {
       const n = r.so(0, 10);
-      return raSo(r, `Số “${docChu(n)}” là số nào?`, n, [], [n ? "Đếm từ không rồi dừng ở số cần tìm." : "Không có vật nào thì ta viết số mấy?", `“${docChu(n)}” viết là ${n}.`]);
+      return raSo(r, `“${docChu(n)}” viết là số nào?`, n, [], [n ? "Đếm từ không rồi dừng ở số cần tìm." : "Không có vật nào thì ta viết số mấy?", `“${docChu(n)}” viết là ${n}.`]);
     },
   },
   2: {
@@ -47,7 +47,7 @@ export default boSinh("T1-01", 100, {
     },
     xepDem: (r) => {
       const a = r.so(1, 96), d = [a, a + 1, a + 2, a + 3].map(String);
-      return sapXep(r, "Chạm các số theo thứ tự đếm, từ bé đến lớn.", d, ["Tìm số bé nhất trước.", d.join("; ")]);
+      return sapXep(r, "Chạm các số theo thứ tự đếm, từ bé đến lớn.", d, ["Tìm số bé nhất trước.", `Đếm thêm 1 ta được số tiếp theo: ${d.join(" < ")}.`, `Thứ tự đúng là: ${d.join("; ")}.`]);
     },
   },
 });

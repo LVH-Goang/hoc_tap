@@ -19,7 +19,7 @@ export default boSinh("T1-08", 12, {
     xemGio: (r) => { const g = r.so(1, 12); return chon(r, r.chon(HOI_GIO), g, [[12, "Con đọc số ở kim ngắn màu đỏ nhé."], [g % 12 + 1], [gioTruoc(g)], [(g % 12) + 2 > 12 ? 3 : (g % 12) + 2]], ["Kim dài chỉ 12 là giờ đúng. Đọc số ở kim ngắn màu đỏ.", `Kim ngắn chỉ ${g}: ${g} giờ.`], { donVi: "giờ", hinh: { loai: "dong-ho", gio: g, phut: 0 } }); },
   },
   3: {
-    xepNgay: (r) => { const i = r.so(0, 4), d = [0, 1, 2].map((k) => thg(i + k)); return sapXep(r, "Chạm các ngày theo thứ tự trong tuần.", d, ["Tuần bắt đầu từ thứ Hai, kết thúc là Chủ nhật.", d.join("; ")]); },
+    xepNgay: (r) => { const i = r.so(0, 4), d = [0, 1, 2].map((k) => thg(i + k)); return sapXep(r, "Chạm các ngày theo thứ tự trong tuần.", d, ["Tuần bắt đầu từ thứ Hai, kết thúc là Chủ nhật.", `Đọc lần lượt các ngày trong tuần, ta gặp ${d.join(", rồi đến ")}.`, `Thứ tự đúng là: ${d.join("; ")}.`]); },
     themGio: (r) => { const g = r.so(1, 9), k = r.so(1, Math.min(3, 10 - g)); return raSo(r, `Bây giờ là ${g} giờ. ${k} giờ nữa là mấy giờ?`, g + k, [[k, "Con đếm tiếp từ giờ bây giờ nhé."], ...(g > k ? [[g - k, "Một lúc nữa là đếm thêm, không bớt."] as const] : [])], [`Từ ${g} đếm thêm ${k}.`, `${g} + ${k} = ${g + k}. Lúc đó là ${g + k} giờ.`], { donVi: "giờ", hinh: { loai: "dong-ho", gio: g, phut: 0 } }); },
     kimDai: (r) => { const g = r.so(1, 11), dai = r.co(); return chon(r, `Lúc ${g} giờ đúng, kim ${dai ? "dài" : "ngắn"} chỉ số mấy?`, dai ? 12 : g, [[dai ? g : 12, dai ? "Đó là kim ngắn." : "Đó là kim dài."], [6]], ["Con nghĩ đến mặt đồng hồ lúc giờ đúng. Kim ngắn chỉ giờ, kim dài chỉ phút.", "Giờ đúng thì kim dài luôn chỉ 12, kim ngắn chỉ số giờ.", `Kim ${dai ? "dài" : "ngắn"} chỉ số ${dai ? 12 : g}.`]); },
   },

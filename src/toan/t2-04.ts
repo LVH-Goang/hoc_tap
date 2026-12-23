@@ -1,3 +1,4 @@
+import { ketLuan } from "./buoc-tinh";
 import { buocCong, buocTru } from "./t2-03";
 import { vs, type May, dien, raSo, dungSai, dienDau, boSinh, demNho, quenNho, truNguoc } from "./cong-cu";
 
@@ -12,6 +13,6 @@ export default boSinh("T2-04", 1000, {
   3: {
     tim: (r) => { const [a, b] = truN(r, 1); return dien(`Điền số còn thiếu:\n${b} + ? = ${a}`, a - b, [`Từ ${a} bớt đi ${b} thì ra số cần tìm.`, buocTru(a, b), `${a} − ${b} = ${a - b}`], { sai: [[truNguoc(a, b), "Không đủ trừ thì mượn 1 ở hàng bên trái."]] }); },
     dungSai: (r) => { const [a, b] = truN(r, 1), dung = r.co(), v = dung ? a - b : truNguoc(a, b); return dungSai(`Đúng hay sai?\n${a} − ${b} = ${v}`, dung, ["Con tự đặt tính lại, chú ý có nhớ.", buocTru(a, b), `${a} − ${b} = ${a - b}, nên câu này ${dung ? "đúng" : "sai"}.`]); },
-    soSanh: (r) => { const [a, b] = congN(r, 1), c = r.lap(() => r.chon([a + b, quenNho(a, b), a + b + 10, a + b - 100]), (x) => x <= 1000 && x > 0); return dienDau(`${a} + ${b}`, vs(c), a + b - c, ["Tính bên trái trước rồi so sánh.", buocCong(a, b), `${a} + ${b} = ${vs(a + b)}. So sánh với ${vs(c)}.`]); },
+    soSanh: (r) => { const [a, b] = congN(r, 1), c = r.lap(() => r.chon([a + b, quenNho(a, b), a + b + 10, a + b - 100]), (x) => x <= 1000 && x > 0); return dienDau(`${a} + ${b}`, vs(c), a + b - c, ["Tính bên trái trước rồi so sánh.", buocCong(a, b), `${a} + ${b} = ${vs(a + b)}. So sánh với ${vs(c)}.`, ketLuan(a + b, c, `${a} + ${b}`, vs(c))]); },
   },
 });

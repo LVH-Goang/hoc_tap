@@ -1,0 +1,67 @@
+/* Góc phụ huynh (C9). Dùng lại .khung-ph, .nut, .o-nhap, .ghi-chu trong kieu-dang.css */
+.ph-cau { font-size: 1.4em; text-align: center; text-wrap: balance; }
+.ph-cau b { display: block; font-size: 1.2em; }
+.ph-chon-so { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--c2); }
+.ph-chon-so .nut { min-width: 0; min-height: 68px; padding-inline: 6px; font-size: 1.5em; font-weight: 800; }
+
+/* Tên bé dài thì xuống dòng trong nút, không tràn ngang (cả thanh chọn bé ở báo cáo) */
+.phu-huynh .nhom-chon > * { max-width: 100%; white-space: normal; overflow-wrap: anywhere; text-align: center; }
+
+.ph-phut { display: flex; flex-direction: column; gap: var(--c2); }
+.ph-be { display: flex; align-items: center; gap: 10px; min-width: 0; overflow-wrap: anywhere; }
+.ph-be b { min-width: 0; }
+/* Sáu mốc xếp thành lưới đều, không để nút lẻ kéo dài cả hàng */
+.ph-moc.nhom-chon { display: grid; grid-template-columns: repeat(2, 1fr); }
+@media (min-width: 560px) { .ph-moc.nhom-chon { grid-template-columns: repeat(3, 1fr); } }
+.ph-hang { display: flex; flex-wrap: wrap; align-items: flex-end; gap: var(--c1); }
+.ph-hang .o-nhap { flex: 1 1 180px; min-width: 0; }
+/* Nhãn đầy đủ tên bé cho trình đọc màn hình; mắt đã thấy tên ở dòng trên */
+.ph-hang .o-nhap > label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.ph-hang .nut { flex: none; min-height: 52px; }
+/* Giữ sẵn một dòng cho thông báo để trang không nhảy khi lưu */
+.ph-bao { min-height: 1.6em; }
+
+.ph-giong dt { font-weight: 800; margin-top: 8px; }
+.ph-giong dd { margin: 0; text-wrap: pretty; }
+
+/* ---- Góc phụ huynh và cổng: nền trời, thẻ trắng viền mực, ô việc có hình ---- */
+.phu-huynh:is(.ph-goc, .ph-cong) { max-width: none; padding: var(--c2) var(--c2) var(--c4); align-items: center; min-height: 100%; background: linear-gradient(var(--troi), #eef8ee); }
+.phu-huynh:is(.ph-goc, .ph-cong) > * { width: 100%; max-width: 640px; }
+.phu-huynh:is(.ph-goc, .ph-cong) > .dau-ph { align-items: center; justify-content: center; }
+.phu-huynh:is(.ph-goc, .ph-cong) h1 { color: var(--la); font-size: 1.6em; }
+.phu-huynh:is(.ph-goc, .ph-cong) .khung-ph { border: 2px solid var(--muc); border-radius: 28px; box-shadow: 0 12px 28px rgb(23 50 77 / .12); }
+.phu-huynh.ph-goc h2 { color: var(--la-dam); }
+
+.ph-goc nav.khung-ph { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.ph-goc nav .nut { flex-direction: column; justify-content: flex-start; gap: 8px; min-height: 124px; padding: 14px 10px; border-width: 2px; border-radius: 22px; }
+.ph-goc nav .nut:not(.chinh) { background: var(--nen); box-shadow: 0 5px 0 var(--dong-co); }
+.ph-goc nav .nut:not(.chinh):hover { background: var(--troi); }
+.ph-goc nav .chinh { grid-column: 1 / -1; flex-direction: row; justify-content: center; min-height: 88px; font-size: 1.15em; font-weight: 800; }
+.ph-goc nav .nut:last-child:nth-child(even) { grid-column: 1 / -1; }
+.ph-hinh { display: grid; place-items: center; width: 56px; height: 56px; flex: none; border-radius: 50%; background: var(--la-nhat); color: var(--muc); }
+.ph-goc nav .nut:nth-child(3n) .ph-hinh { background: var(--sao-nhat); }
+.ph-goc nav .nut:nth-child(3n+1) .ph-hinh { background: #cfe7f3; }
+.ph-goc nav .chinh .ph-hinh { background: var(--nen); }
+.ph-goc .ph-moc.nhom-chon > * { border-radius: 30px; }
+
+.ph-cong .khung-ph { align-items: stretch; padding-top: var(--c2); }
+.ph-cong .ph-rao { align-self: center; width: 100%; max-width: 320px; height: auto; }
+.ph-cong .ph-cau b { display: table; margin: 8px auto 0; padding: 2px 22px; border-radius: 30px; background: var(--sao-nhat); }
+.ph-cong .ph-chon-so .nut { min-height: 88px; border-width: 2px; border-radius: 24px; font-size: 1.8em; background: var(--la-nhat); box-shadow: 0 5px 0 var(--dong-co); }
+.ph-cong .ph-chon-so .nut:nth-child(2) { background: var(--sao-nhat); }
+.ph-cong .ph-chon-so .nut:nth-child(3) { background: #cfe7f3; }
+.ph-cong .ph-chon-so .nut:active { transform: translateY(4px); box-shadow: 0 1px 0 var(--dong-co); }
+.ph-cong .ghi-chu { text-align: center; }
+.ph-moc.nhom-chon > * { padding-inline: 4px; text-wrap: balance; }
+@media (max-width: 420px) { .ph-moc.nhom-chon > * { font-size: .92em; } }
+
+/* Báo cáo và sao lưu cùng một kiểu với góc phụ huynh */
+.phu-huynh:has(.bao-cao, .du-lieu) { max-width: none; align-items: center; min-height: 100%; padding-bottom: var(--c4); background: linear-gradient(var(--troi), #eef8ee); }
+.phu-huynh:has(.bao-cao, .du-lieu) > * { width: 100%; max-width: 640px; }
+.phu-huynh:has(.bao-cao, .du-lieu) > .dau-ph { align-items: center; justify-content: center; }
+.phu-huynh:has(.bao-cao, .du-lieu) > p { text-align: center; }
+.phu-huynh:has(.bao-cao, .du-lieu) h1 { color: var(--la); font-size: 1.5em; }
+.phu-huynh:has(.bao-cao, .du-lieu) h2 { color: var(--la-dam); }
+.phu-huynh:has(.bao-cao, .du-lieu) .khung-ph:not(.nguy-hiem) { border: 2px solid var(--muc); border-radius: 28px; box-shadow: 0 12px 28px rgb(23 50 77 / .12); }
+.phu-huynh .bc-ban-thu { border: 2px dashed var(--muc); }
+.ph-ma { letter-spacing: .12em; font-variant-numeric: tabular-nums; }

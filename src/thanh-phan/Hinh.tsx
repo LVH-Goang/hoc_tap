@@ -1,3 +1,4 @@
+import { Tranh } from "./tranh";
 import type { ReactNode } from "react";
 import type { DuLieuHinh } from "../kieu";
 import { vs } from "../toan/cong-cu";
@@ -65,6 +66,7 @@ function DatTinh({ a, b, phep }: { a: string; b: string; phep: string }) {
 
 export function Hinh({ h }: { h: DuLieuHinh }) {
   switch (h.loai) {
+    case "tranh": return <Tranh ma={h.ma} />;
     case "dem-vat": {
       const moiHang = Math.max(...h.nhom) > 20 ? 10 : 5, o = Math.min(54, 304 / moiHang);
       let y = 0;
@@ -94,7 +96,7 @@ export function Hinh({ h }: { h: DuLieuHinh }) {
       );
     }
     case "tia-so": {
-      const dai = vs(h.tu + h.buoc * h.soVach).length, le = Math.max(18, dai * 5.4 + 4), b = (298 - le) / h.soVach, x = (i: number) => le + i * b;
+      const dai = vs(h.tu + h.buoc * (h.soVach - 1)).length, le = Math.max(18, dai * 5.4 + 4), b = (298 - le) / h.soVach, x = (i: number) => le + i * b;
       const thua = dai * 10.5 > b - 4;
       return (
         <Khung cao={92} moTa={`Tia số từ ${vs(h.tu)}, mỗi vạch cách nhau ${vs(h.buoc)}${h.danhDau >= 0 ? `, vạch thứ ${h.danhDau + 1} có dấu hỏi` : ""}`}>
@@ -234,7 +236,7 @@ export function Hinh({ h }: { h: DuLieuHinh }) {
     }
     case "bang": return (
       <table className="bang-so-lieu"><thead><tr>{h.cot.map((c) => <th key={c} scope="col">{c}</th>)}</tr></thead>
-        <tbody>{h.hang.map((d) => <tr key={d[0]}>{d.map((x, i) => i ? <td key={i}>{x}</td> : <th key={i} scope="row">{x}</th>)}</tr>)}</tbody></table>
+        <tbody>{h.hang.map((d, k) => <tr key={k}>{d.map((x, i) => i ? <td key={i}>{x}</td> : <th key={i} scope="row">{x}</th>)}</tr>)}</tbody></table>
     );
     case "bieu-do-tranh": return (
       <figure className="bieu-do-tranh">

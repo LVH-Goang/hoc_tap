@@ -7,10 +7,11 @@ export function congNgay(ngay: string, n: number): string {
   return new Date(Date.UTC(nam, thang - 1, ng + n)).toISOString().slice(0, 10);
 }
 
-export const KHOANG_ON = [1, 3, 7, 14] as const;
+/** Quay lại sau 1 ngày, rồi 3 ngày, rồi 7 ngày. Đúng cả ba lần thì bỏ khỏi danh sách ôn; sai thì về mốc 1 ngày. */
+export const KHOANG_ON = [1, 3, 7] as const;
 export interface MucOn { maBai: string; mucDo: 1 | 2 | 3; mau: string; bac: number; ngayOn: string }
 
-/** Đúng thì giãn dần 1, 3, 7, 14 ngày. Sai thì về 1 ngày. Trả null khi đã qua hết các mốc. */
+/** Đúng thì giãn dần 1, 3, 7 ngày. Sai thì về 1 ngày. Trả null khi đã qua hết các mốc. */
 export function capNhatOn(muc: MucOn, dung: boolean, homNay: string): MucOn | null {
   if (!dung) return { ...muc, bac: 0, ngayOn: congNgay(homNay, KHOANG_ON[0]) };
   if (!denHan(muc, homNay)) return muc; // chưa tới hẹn thì không được nhảy cóc

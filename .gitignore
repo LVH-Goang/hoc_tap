@@ -6,3 +6,16 @@ playwright-report
 anh-chup
 
 ban-luu/
+
+.env
+.env.local
+.env.thu
+*.dump
+.env.*.local
+supabase/.temp
+supabase/functions/.env
+dist-1b
+
+# File xuất cho giáo viên duyệt, sinh lại bằng npm run kiem-tra-noi-dung
+duyet-noi-dung.csv
+can-thu-am.csv

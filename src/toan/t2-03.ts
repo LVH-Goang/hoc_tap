@@ -1,3 +1,4 @@
+import { ketLuan } from "./buoc-tinh";
 import { type May, type Sai, dien, raSo, dungSai, noi, dienDau, boSinh, demNho, quenNho, truNguoc } from "./cong-cu";
 
 /** Lời tính cộng từng hàng, từ phải sang trái: "8 + 7 = 15, viết 5 nhớ 1; 6 + 2 = 8, thêm 1 là 9, viết 9" */
@@ -12,9 +13,9 @@ export function buocCong(a: number, b: number): string {
 }
 /** Lời tính trừ từng hàng: "12 − 4 = 8, viết 8 nhớ 1; 2 thêm 1 là 3, 6 − 3 = 3, viết 3" */
 export function buocTru(a: number, b: number): string {
-  const ra: string[] = [];
-  for (let nho = 0; a > 0 || b > 0; a = Math.floor(a / 10), b = Math.floor(b / 10)) {
-    const x = a % 10, y = (b % 10) + nho, muon = x < y, k = x - y + (muon ? 10 : 0), bo = a < 10 && k === 0;
+  const ra: string[] = [], hieu = a - b;
+  for (let nho = 0, i = 0; a > 0 || b > 0; a = Math.floor(a / 10), b = Math.floor(b / 10), i++) {
+    const x = a % 10, y = (b % 10) + nho, muon = x < y, k = x - y + (muon ? 10 : 0), bo = i > 0 && Math.floor(hieu / 10 ** i) === 0; // số 0 đứng đầu hiệu thì không viết
     ra.push(`${nho ? `${y - 1} thêm 1 là ${y}, ` : ""}${muon ? x + 10 : x} − ${y} = ${k}${bo ? "" : `, viết ${k}`}${muon ? " nhớ 1" : ""}`);
     nho = muon ? 1 : 0;
   }
@@ -39,7 +40,7 @@ export default boSinh("T2-03", 100, {
   3: {
     tim: (r) => { const [a, b] = tru1(r); return dien(`Điền số còn thiếu:\n? + ${b} = ${a}`, a - b, [`Từ ${a} bớt đi ${b} thì ra số cần tìm.`, buocTru(a, b), `${a} − ${b} = ${a - b}`], { sai: [[a + b, "Con làm phép trừ nhé."], [truNguoc(a, b), "Hàng đơn vị không đủ trừ thì mượn 1 chục."]] }); },
     timBiTru: (r) => { const [a, b] = cong1(r); return dien(`Điền số còn thiếu:\n? − ${b} = ${a}`, a + b, [`Số đó bớt ${b} thì còn ${a}. Lấy ${a} cộng lại ${b}.`, buocCong(a, b), `${a} + ${b} = ${a + b}`], { sai: [[Math.abs(a - b), "Con làm phép cộng nhé."], [quenNho(a, b), "Con quên nhớ 1 sang hàng chục."]] }); },
-    soSanh: (r) => { const [a, b] = cong1(r), c = r.lap(() => r.chon([a + b, a + b - 10, a + b + 10, a + b - 1]), (x) => x <= 100); return dienDau(`${a} + ${b}`, `${c}`, a + b - c, ["Tính bên trái trước rồi so sánh.", buocCong(a, b), `${a} + ${b} = ${a + b}. So sánh ${a + b} với ${c}.`]); },
+    soSanh: (r) => { const [a, b] = cong1(r), c = r.lap(() => r.chon([a + b, a + b - 10, a + b + 10, a + b - 1]), (x) => x <= 100); return dienDau(`${a} + ${b}`, `${c}`, a + b - c, ["Tính bên trái trước rồi so sánh.", buocCong(a, b), `${a} + ${b} = ${a + b}. So sánh ${a + b} với ${c}.`, ketLuan(a + b, c, `${a} + ${b}`, `${c}`)]); },
     noiPhep: (r) => { const [a, b] = tru1(r), [c, d] = r.lap(() => cong1(r), ([x, y]) => x + y !== a - b), [e, f] = r.lap(() => tru1(r), ([x, y]) => x - y !== a - b && x - y !== c + d); const cap = [[`${a} − ${b}`, `${a - b}`], [`${c} + ${d}`, `${c + d}`], [`${e} − ${f}`, `${e - f}`]] as const; return noi(r, "Nối phép tính với kết quả đúng.", cap, ["Tính từng phép, chú ý có nhớ.", cap.map(([x, y]) => `${x} = ${y}`).join("; ")]); },
   },
 });

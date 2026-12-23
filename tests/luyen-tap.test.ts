@@ -9,10 +9,10 @@ afterEach(() => { if (MUI_GIO === undefined) delete process.env.TZ; else process
 const muc = { maBai: "T2-05", mucDo: 1 as const, mau: "m", bac: 0, ngayOn: "2026-12-17" };
 
 describe("lịch ôn", () => {
-  it("đúng hẹn thì giãn 1, 3, 7, 14 ngày rồi thôi", () => {
+  it("đúng hẹn ba lần (sau 1, 3, 7 ngày) thì bỏ khỏi danh sách ôn", () => {
     let m: typeof muc | null = muc, ngay = muc.ngayOn; const cach: number[] = [];
     while (m) { const sau = capNhatOn(m, true, ngay) as typeof muc | null; if (sau) { cach.push((Date.parse(sau.ngayOn) - Date.parse(ngay)) / 864e5); ngay = sau.ngayOn; } m = sau; }
-    expect(cach).toEqual([3, 7, 14]);
+    expect(cach).toEqual([3, 7]);
   });
   it("sai thì quay về 1 ngày", () => expect(capNhatOn({ ...muc, bac: 3 }, false, "2026-12-31")).toMatchObject({ bac: 0, ngayOn: "2027-01-01" }));
   it("làm trước hẹn không được nhảy cóc", () => expect(capNhatOn(muc, true, "2026-12-16")).toEqual(muc));

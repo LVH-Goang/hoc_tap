@@ -120,10 +120,11 @@ function hong(c: CauHoi): unknown {
   const bo = { ...c, loiHayGap: undefined };
   switch (c.dang) {
     case "chon": return { ...bo, dapAn: c.luaChon.find((x) => x !== c.dapAn) };
-    case "dien-so": return { ...bo, dapAn: c.dapAn.replace(/\d(?=\D*$)/, (x) => String((Number(x) + 1) % 10 || 1)) };
+    case "dien-so": case "giai-toan": return { ...bo, dapAn: c.dapAn.replace(/\d(?=\D*$)/, (x) => String((Number(x) + 1) % 10 || 1)) };
     case "dung-sai": return { ...bo, dapAn: !c.dapAn };
     case "noi": case "sap-xep": return { ...bo, dapAn: [c.dapAn[1], c.dapAn[0], ...c.dapAn.slice(2)] };
     case "dong-ho": return { ...bo, dapAn: { ...c.dapAn, gio: (c.dapAn.gio % 12) + 1 } };
+    case "dien-tu": case "viet-cau": throw new Error(`Toán không có dạng ${c.dang}`);
   }
 }
 describe("mọi mẫu của mọi bài: đáp án bị sửa thì máy phải thấy", () => {

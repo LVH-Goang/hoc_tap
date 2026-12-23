@@ -1,0 +1,107 @@
+/* Phiếu bài tập A4: điều khiển trên màn hình, tờ giấy xem trước và kiểu in */
+.phieu-bt { max-width: 860px; }
+.phieu-chon-loc { display: flex; flex-direction: column; gap: var(--c3); background: var(--nen); border-radius: 22px; padding: var(--c2); }
+.phieu-chon-loc legend { font-weight: 800; margin-bottom: 8px; }
+.phieu-hang { display: flex; flex-wrap: wrap; gap: 8px; }
+.phieu-o { position: relative; flex: 1 1 52px; max-width: 110px; }
+.phieu-o input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.phieu-o span { display: grid; place-items: center; min-height: 52px; border: 2.5px solid var(--vien); border-radius: var(--bo); font-weight: 800; }
+.phieu-o input:checked + span { border-color: var(--muc); background: var(--sao-nhat); box-shadow: inset 0 0 0 2px var(--muc); }
+.phieu-o input:focus-visible + span { outline: 4px solid var(--muc); outline-offset: 3px; }
+.phieu-mon { border: 2.5px solid var(--vien); border-radius: var(--bo); padding: 0 12px; }
+.phieu-mon + .phieu-mon { margin-top: 10px; }
+.phieu-mon summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; cursor: pointer; }
+.phieu-mon[open] { padding-bottom: 12px; }
+.phieu-chu-de { font-weight: 600; color: var(--dat); margin-top: 10px; }
+.phieu-bai { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.phieu-bai > span { flex: 1; min-width: 0; }
+.phieu-nhan { flex: none; border: 2px dashed var(--muc); border-radius: 8px; padding: 0 8px; font-size: .8em; font-style: normal; font-weight: 600; white-space: nowrap; }
+.phieu-bai input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--la); }
+.phieu-bao { background: var(--sao-nhat); border: 2px solid var(--sao); border-radius: var(--bo); padding: 10px var(--c2); }
+.phieu-chon-loc .nut:not(.chinh, .phu) { background: var(--nen); }
+.phieu-ket-qua { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 12px; }
+.phieu-ket-qua:focus { outline: none; }
+
+/* Tờ giấy */
+.phieu-xem { display: flex; flex-direction: column; gap: var(--c3); }
+.phieu-to { width: 100%; max-width: 210mm; margin: 0 auto; background: #fff; border: 2px solid var(--muc); border-radius: 6px; padding: var(--c3) var(--c2); font-size: 12.5pt; overflow-wrap: break-word; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.phieu-to:is([data-lop="1"], [data-lop="2"]) { font-size: 15pt; }
+.phieu-to h2 { font-size: 1.35em; }
+.phieu-to h3 { font-size: 1em; font-weight: 800; margin: 0; }
+.phieu-dau { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid var(--muc); padding-bottom: 8px; }
+.phieu-ban-thu { border: 2px dashed var(--muc); border-radius: 8px; padding: 2px 12px; font-weight: 800; white-space: nowrap; }
+.phieu-ten { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; margin-top: 14px; }
+.phieu-ten i { flex: 1 1 160px; border-bottom: 1.5px dotted var(--muc); }
+.phieu-ten i.ngan { flex: 0 1 120px; min-width: 90px; }
+.phieu-cau { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 8px; margin-top: 7mm; break-inside: avoid; }
+.phieu-de { text-wrap: pretty; }
+.phieu-de .phep-tinh { text-align: left; font-size: 1.35em; margin-top: 4px; }
+.phieu-de .phep-tinh.dai { font-size: 1.15em; }
+.phieu-dan { font-size: .85em; font-style: italic; margin-top: 4px; }
+.phieu-hinh { display: flex; flex-direction: column; align-items: flex-start; margin-top: 8px; max-width: 110mm; }
+.phieu-to .phieu-hinh .hinh-svg { width: 100%; max-width: 90mm !important; max-height: 55mm; }
+.phieu-to .phieu-hinh .bieu-do-quat svg { flex: none; width: 45mm; }
+.phieu-doc { margin-top: 7mm; border-left: 4px solid var(--la); padding-left: 12px; }
+.phieu-doc h3 { margin: 6px 0 4px; }
+.phieu-doc p + p { margin-top: 4px; }
+.phieu-chon { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(70mm, 100%), 1fr)); gap: 6px 12px; margin-top: 6px; }
+.phieu-chon li { display: flex; align-items: center; gap: 8px; }
+.phieu-chon.mot-cot { grid-template-columns: minmax(0, 1fr); }
+.phieu-chon.dau { display: flex; flex-wrap: wrap; gap: 6px 16mm; }
+.phieu-chon.dau span { font-size: 1.8em; font-weight: 800; line-height: 1.2; }
+.phieu-giu { break-inside: avoid; }
+.phieu-dung-sai { display: flex; gap: 18mm; margin-top: 6px; font-weight: 600; }
+.phieu-dung-sai span { padding: 2px 14px; }
+.phieu-dien { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.phieu-ke { flex: 1 1 80px; max-width: 55mm; height: 1.8em; border-bottom: 1.5px dotted var(--muc); }
+.phieu-o-phan-so { display: inline-flex; flex-direction: column; width: 20mm; }
+.phieu-o-phan-so i { height: 2em; }
+.phieu-o-phan-so i + i { border-top: 2px solid var(--muc); }
+.phieu-noi { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: min(16mm, 8%); margin-top: 8px; }
+.phieu-noi ul { display: grid; grid-auto-rows: 1fr; gap: 8px; }
+.phieu-noi li { display: flex; align-items: center; gap: 8px; }
+.phieu-noi li > span { flex: 1; min-width: 0; overflow-wrap: break-word; border: 1.5px solid var(--muc); border-radius: 8px; padding: 6px 10px; }
+@media screen and (max-width: 420px) { .phieu-noi li > span { padding-inline: 5px; } .phieu-noi { gap: 4%; } }
+.phieu-noi i { flex: none; width: 8px; height: 8px; border-radius: 50%; background: var(--muc); }
+.phieu-manh { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.phieu-manh li { border: 1.5px solid var(--muc); border-radius: 8px; padding: 4px 12px; }
+.phieu-o-trong { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.phieu-o-trong li { width: 30mm; max-width: 100%; height: 11mm; border: 1.5px dashed var(--muc); border-radius: 8px; }
+.phieu-o-trong.dai { flex-direction: column; }
+.phieu-o-trong.dai li { width: 100%; }
+.phieu-dong-ho { display: block; width: 45mm; height: 45mm; margin-top: 8px; }
+
+.phieu-dap-an ol { margin-top: 10px; }
+.phieu-dap-an > ol { columns: 2 14em; column-gap: 10mm; }
+.phieu-dap-an > ol > li > div { min-width: 0; }
+.phieu-dap-an > ol > li { display: flex; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--la-nhat); break-inside: avoid; }
+.phieu-dap-an > ol > li > b { flex: none; min-width: 3.8em; }
+.phieu-thu-tu { display: flex; flex-wrap: wrap; gap: 2px 18px; list-style: decimal inside; }
+.phieu-dap-an .phieu-thu-tu { margin: 0; }
+
+@page { size: A4; margin: 14mm; }
+
+@media print {
+  body:has(.phieu-bt) { background: #fff; overflow: visible; }
+  /* Flex làm trình duyệt ngắt trang sai, nên lúc in trả về dạng khối */
+  body:has(.phieu-bt) #goc { display: block; min-height: 0; }
+  body:has(.phieu-bt) .thong-bao, .phieu-bt .phieu-an { display: none !important; }
+  main.phieu-bt, main.phieu-bt[data-lop] { display: block; max-width: none; margin: 0; padding: 0; }
+  .phieu-xem { display: block; }
+  .phieu-to { max-width: none; margin: 0; border: 0; border-radius: 0; padding: 0; }
+  .phieu-dap-an { break-before: page; }
+  .phieu-dau, .phieu-ten, .phieu-doc h3 { break-after: avoid; }
+}
+
+/* Màn chọn phiếu: cùng kiểu với góc phụ huynh. Lúc in, đầu trang và khung chọn đều ẩn. */
+.phieu-bt > .dau-ph { align-items: center; justify-content: center; }
+.phieu-bt > .dau-ph h1 { color: var(--la); font-size: 1.5em; }
+.phieu-bt > .dau-ph h1:focus { outline: none; }
+@media screen {
+  .phieu-chon-loc { border: 2px solid var(--muc); box-shadow: 0 12px 28px rgb(23 50 77 / .12); }
+  .phieu-to { box-shadow: 0 12px 28px rgb(23 50 77 / .12); }
+}
+@media screen and (max-width: 560px) {
+  .phieu-ten i { flex-basis: calc(100% - 7em); }
+  .phieu-ten i.ngan { flex: 1 1 calc(100% - 4em); }
+}

@@ -1,3 +1,4 @@
+import { ketLuan } from "./buoc-tinh";
 import { type May, dien, raSo, dienDau, boSinh, demNho } from "./cong-cu";
 
 const congKN = (r: May, tu = 10, den = 89, b1 = 10) => r.lap(() => [r.so(tu, den), r.so(b1, 89)], ([a, b]) => a + b <= 99 && demNho(a, b, "+").luot === 0);
@@ -16,7 +17,7 @@ export default boSinh("T1-05", 100, {
   },
   3: {
     timCong: (r) => { const [a, b] = congKN(r); return dien(`Điền số còn thiếu:\n${a} + ? = ${a + b}`, b, [`Từ ${a} thêm bao nhiêu để được ${a + b}?`, `${a + b} − ${a} = ${b}`], { sai: [[a + b, "Con tìm số thêm vào nhé."]] }); },
-    soSanh: (r) => { const [a, b] = congKN(r), c = r.chon([a + b, a + b - 10, a + b + 1]); return dienDau(`${a} + ${b}`, `${c}`, a + b - c, ["Tính bên trái trước rồi so sánh.", `${a} + ${b} = ${a + b}. So sánh ${a + b} với ${c}.`]); },
+    soSanh: (r) => { const [a, b] = congKN(r), c = r.chon([a + b, a + b - 10, a + b + 1]); return dienDau(`${a} + ${b}`, `${c}`, a + b - c, ["Tính bên trái trước rồi so sánh.", `${a} + ${b} = ${a + b}. So sánh ${a + b} với ${c}.`, ketLuan(a + b, c, `${a} + ${b}`, `${c}`)]); },
     baSo: (r) => { const [a, b, c] = r.lap(() => [r.so(10, 60), r.so(10, 30), r.so(1, 9)], ([x, y, z]) => (x % 10) + (y % 10) + z <= 9 && x + y + z <= 99); return raSo(r, `Tính:\n${a} + ${b} + ${c} = ?`, a + b + c, [[a + b, "Con còn một số chưa cộng."]], ["Tính lần lượt từ trái sang phải.", `${a} + ${b} = ${a + b}`, `${a + b} + ${c} = ${a + b + c}`]); },
   },
 });

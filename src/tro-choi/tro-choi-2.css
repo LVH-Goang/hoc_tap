@@ -1,0 +1,81 @@
+/* Ghép phân số và Săn chính tả */
+.tc2 { display: flex; flex-direction: column; gap: var(--c2); width: 100%; min-width: 0; }
+.tc2 ul, .tc2 ol { margin: 0; padding: 0; list-style: none; }
+.tc2-dau { display: flex; flex-direction: column; text-align: center; background: var(--nen); border: 2.5px solid var(--muc); border-radius: 24px; overflow: hidden; }
+.tc2-dau > div { display: flex; align-items: center; gap: var(--c1); padding: 8px 10px; }
+.tc2-dau .nut-tron { width: 48px; height: 48px; }
+.tc2-dau h1 { flex: 1; min-width: 0; font-size: 1.2em; }
+.tc2-dau p { font-weight: 800; white-space: nowrap; background: var(--sao-nhat); border-radius: 12px; padding: 4px 10px; font-size: 18px; }
+.tc2-ket h2 { font-size: 1.5em; }
+.tc2-dan { display: flex; flex-direction: column; text-align: center; font-size: 1.1em; }
+.tc2-dan span { font-size: 18px; }
+
+.tc2-ban { display: grid; gap: var(--c3); }
+.tc2-cac-hinh { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.tc2-cac-the { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; align-content: center; }
+.tc2-cac-hinh li, .tc2-cac-the li, .tc2-bien li { display: flex; min-width: 0; }
+.tc2-hinh, .tc2-the, .tc2-bien button { width: 100%; border: 2.5px solid var(--muc); border-radius: var(--bo); background: var(--nen); box-shadow: 0 5px 0 var(--dong-co); }
+.tc2-hinh { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 130px; padding: 8px; }
+.tc2-ve { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 6px; width: 100%; }
+.tc2-ve .hinh-svg { width: 104px; max-width: 100%; height: auto; }
+.tc2-ve[data-so="2"] .hinh-svg { width: calc(50% - 4px); max-width: 100px; }
+.tc2-ve[data-so="3"] .hinh-svg { width: calc(33.3% - 5px); max-width: 90px; }
+.tc2-ve .hinh-svg[viewBox="0 0 320 84"] { width: 100%; max-width: 230px; }
+.tc2-nhan { display: inline-flex; align-items: center; gap: 6px; font-weight: 800; }
+.tc2-the { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 80px; padding: 8px 2px; font-size: 1.4em; font-weight: 800; }
+.tc2 button:active:not(:disabled):not([aria-disabled]) { transform: translateY(4px); box-shadow: 0 1px 0 var(--dong-co); }
+.tc2-hinh[aria-pressed="true"], .tc2-the[aria-pressed="true"] { background: var(--sao-nhat); border-width: 4px; box-shadow: 0 5px 0 var(--sao); }
+.tc2-hinh[data-tt="dung"], .tc2-the[data-tt="dung"], .tc2-bien button[data-tt="dung"] { background: var(--la-nhat); border-color: var(--la); box-shadow: none; color: var(--muc); cursor: default; }
+.tc2-hinh[data-tt="sai"], .tc2-the[data-tt="sai"], .tc2-bien button[data-tt="sai"] { border-style: dashed; background: var(--sao-nhat); box-shadow: none; }
+
+.tc2 ol.tc2-gio { display: grid; grid-template-columns: repeat(10, 1fr); justify-items: center; }
+.tc2-gio li { width: 20px; height: 20px; border-radius: 50%; border: 2.5px solid var(--vien); background: var(--nen); }
+.tc2-gio li[data-dang] { border-color: var(--muc); border-width: 5px; }
+.tc2-gio li[data-tt="qua"] { background: var(--qua); border: 2.5px solid var(--muc); }
+.tc2-gio li[data-tt="la"] { background: var(--la); border: 2.5px solid var(--muc); border-radius: 50% 0; }
+.tc2-de { display: flex; align-items: center; justify-content: center; gap: var(--c2); background: var(--nen); border-radius: var(--bo); padding: var(--c2); text-align: center; }
+.tc2-de h2 { min-width: 0; text-wrap: pretty; font-size: 1.3em; white-space: pre-line; }
+.tc2-hoi { text-align: center; font-size: 18px; font-weight: 600; }
+.tc2 ul.tc2-bien { display: grid; gap: 14px; }
+.tc2-bien button { display: grid; grid-template-columns: 38px minmax(0, 1fr) 38px; align-content: center; align-items: center; gap: 4px 8px; min-height: 76px; padding: 10px 14px; font-size: 1.3em; font-weight: 800; }
+.tc2-bien button > span { grid-column: 2; overflow-wrap: anywhere; }
+.tc2-bien em { grid-column: 1 / -1; display: flex; justify-content: center; align-items: center; gap: 4px; font-style: normal; font-size: 18px; font-weight: 600; }
+.tc2-bien button[aria-disabled] { cursor: default; }
+
+.tc2-ket { align-items: center; text-align: center; background: var(--nen); border: 2.5px solid var(--muc); border-radius: 24px; padding: var(--c2); }
+.tc2-thuong { display: flex; align-items: flex-end; justify-content: center; gap: var(--c2); }
+.tc2-diem b { display: block; font-size: 2em; }
+.tc2-ket .chan { width: 100%; max-width: 420px; }
+
+@media (min-width: 620px) {
+  .tc2 ul.tc2-bien { grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); }
+  .tc2-bien button { min-height: 140px; grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .tc2-bien button > span { grid-column: 1; }
+}
+@media (min-width: 900px) {
+  .tc2-ban { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
+  .tc2-cac-the { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .tc2-the { min-height: 110px; }
+}
+
+.tc2 h2:focus { outline: none; }
+/* Hình thu nhỏ vẫn giữ nét đậm cho dễ đếm phần */
+.tc2-ve .hinh-svg * { vector-effect: non-scaling-stroke; stroke-width: 2px; }
+/* Cuộn tới nút thì không để thanh dưới đáy che mất */
+.tc2 .chan .chinh { scroll-margin-bottom: 100px; }
+.tc2-ket { display: flex; flex-direction: column; gap: var(--c2); }
+.tc2 .loi.giai-thich { background: var(--nen); border: 2.5px solid var(--sao); }
+.tc2-the { position: relative; white-space: nowrap; }
+.tc2-the > svg { position: absolute; top: 4px; right: 4px; width: 18px; height: 18px; }
+.tc2-dau h1 { white-space: nowrap; }
+@media (max-width: 385px) { .tc2-dau > div { gap: 4px; padding-inline: 6px; } .tc2-dau h1 { font-size: 1.05em; } .tc2-dau p { padding-inline: 6px; } .tc2-cac-the { gap: 6px; } .tc2-the { font-size: 1.2em; } }
+
+/* Điện thoại: tên trò nằm gọn một dòng cạnh nút về, số vòng và nút loa */
+@media (max-width: 440px) {
+  .tro.mot-tro:has([data-dang-choi]) .tc2-dau h1 { font-size: 1.05em; white-space: nowrap; }
+  .tro.mot-tro:has([data-dang-choi]) .tc2-dau p { font-size: 16px; padding: 2px 6px; }
+}
+@media (max-width: 374px) {
+  .tro.mot-tro:has([data-dang-choi]) .tc2-dau > div { gap: 4px; padding-left: 4px; }
+  .tro.mot-tro:has([data-dang-choi]) .tc2-dau h1 { font-size: .95em; }
+}

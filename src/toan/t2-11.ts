@@ -1,4 +1,5 @@
 import { type May, raSo, boSinh, demNho, quenNho, truNguoc, haiTen } from "./cong-cu";
+import { giaiToan } from "./giai-toan";
 
 type BC = readonly [de: (t: string, u: string, a: number, b: number) => string, donVi: string];
 const HON: BC[] = [
@@ -33,13 +34,27 @@ const congTru = (r: May, ds: BC[], cong: boolean, luot: number) => {
   const k = cong ? a + b : a - b;
   return raSo(r, de(t, u, a, b), k, [[cong ? a - b : a + b, cong ? "Số cần tìm lớn hơn, con làm phép cộng." : "Số cần tìm bé hơn, con làm phép trừ."], [cong ? quenNho(a, b) : truNguoc(a, b), "Con xem lại phép tính có nhớ."]], ["Số cần tìm lớn hơn hay bé hơn số đã biết?", cong ? "Số cần tìm lớn hơn nên con làm phép cộng." : "Số cần tìm bé hơn nên con làm phép trừ.", `${a} ${cong ? "+" : "−"} ${b} = ${k} (${donVi})`], { donVi });
 };
+/** Tự luận: nhiều hơn, cộng có nhớ một lượt (bỏ mẫu cân nặng của bố vì số liệu riêng) */
+const tuLuanHon = (r: May) => {
+  const [de, donVi] = r.chon(HON.filter((x) => x[1] !== "kg")), [t, u] = haiTen(r);
+  const [a, b] = r.lap(() => [r.so(15, 80), r.so(5, 40)], ([x, y]) => x !== y && x + y < 100 && demNho(x, y, "+").luot === 1);
+  return giaiToan(de(t, u, a, b), a + b, "Số cần tìm lớn hơn số đã biết nên con làm phép cộng.", [`${a} + ${b} = ${a + b} (${donVi})`], { donVi });
+};
+/** Tự luận: một phép nhân hoặc chia trong bảng 2 và 5 */
+const tuLuanNhanChia = (r: May) => {
+  const nhan = r.co(), b = r.chon([2, 5]), k = r.so(2, 10);
+  if (nhan) { const [de, donVi] = r.chon(NHAN); return giaiToan(de("", "", b, k), b * k, "Mỗi phần đều bằng nhau nên con làm phép nhân.", [`${b} × ${k} = ${b * k} (${donVi})`], { donVi }); }
+  const [de, donVi] = r.chon(CHIA);
+  return giaiToan(de("", "", b * k, b), k, "Chia thành các phần bằng nhau nên con làm phép chia.", [`${b * k} : ${b} = ${k} (${donVi})`], { donVi });
+};
 // Toán có lời văn, một bước tính
 export default boSinh("T2-11", 1000, {
   1: { hon: (r) => congTru(r, HON, true, 0), kem: (r) => congTru(r, KEM, false, 0) },
-  2: { hon: (r) => congTru(r, HON, true, 1), kem: (r) => congTru(r, KEM, false, 1) },
+  2: { hon: (r) => congTru(r, HON, true, 1), kem: (r) => congTru(r, KEM, false, 1), tuLuanHon },
   3: {
     nhan: (r) => { const [de, donVi] = r.chon(NHAN), a = r.chon([2, 5]), b = r.so(2, 10); return raSo(r, de("", "", a, b), a * b, [[a + b, "Mỗi phần đều bằng nhau, con làm phép nhân."]], ["Có mấy phần bằng nhau, mỗi phần có bao nhiêu?", `${a} được lấy ${b} lần, làm phép nhân.`, `${a} × ${b} = ${a * b} (${donVi})`], { donVi }); },
     chia: (r) => { const [de, donVi] = r.chon(CHIA), b = r.chon([2, 5]), k = r.so(2, 10); return raSo(r, de("", "", b * k, b), k, [[b * k - b, "Các phần bằng nhau, con làm phép chia."]], ["Bài hỏi gộp các phần lại hay chia ra thành các phần?", "Chia thành các phần bằng nhau thì làm phép chia.", `${b * k} : ${b} = ${k} (${donVi})`], { donVi }); },
-    nghin: (r) => { const [a, b] = r.lap(() => [r.so(210, 899), r.so(101, 650)], ([x, y]) => x - y > 50 && demNho(x, y, "−").luot === 1), [de, dv] = r.chon([[`Trường học có ${a} học sinh, trong đó có ${b} học sinh nam. Trường có bao nhiêu học sinh nữ?`, "học sinh"], [`Kho có ${a} bao gạo. Đã chuyển đi ${b} bao. Kho còn lại bao nhiêu bao gạo?`, "bao"], [`Quãng đường dài ${a} km. Xe đã đi ${b} km. Còn phải đi bao nhiêu ki-lô-mét nữa?`, "km"]] as const); return raSo(r, de, a - b, [[a + b, "Tìm phần còn lại thì làm phép trừ."], [truNguoc(a, b), "Con xem lại phép trừ có nhớ."]], ["Bài hỏi số tất cả hay hỏi một phần?", "Biết tất cả và biết một phần. Tìm phần kia thì làm phép trừ.", `${a} − ${b} = ${a - b} (${dv})`], { donVi: dv }); },
+    tuLuanNhanChia,
+    nghin: (r) => { const i = r.so(0, 2), [a, b] = r.lap(() => [r.so(210, 899), r.so(101, 650)], ([x, y]) => x - y > 50 && demNho(x, y, "−").luot === 1 && (i !== 0 || (y * 10 >= x * 4 && y * 10 <= x * 6))), [de, dv] = ([ [`Trường học có ${a} học sinh, trong đó có ${b} học sinh nam. Trường có bao nhiêu học sinh nữ?`, "học sinh"], [`Kho có ${a} bao gạo. Đã chuyển đi ${b} bao. Kho còn lại bao nhiêu bao gạo?`, "bao"], [`Quãng đường dài ${a} km. Xe đã đi ${b} km. Còn phải đi bao nhiêu ki-lô-mét nữa?`, "km"]] as const)[i]; return raSo(r, de, a - b, [[a + b, "Tìm phần còn lại thì làm phép trừ."], [truNguoc(a, b), "Con xem lại phép trừ có nhớ."]], ["Bài hỏi số tất cả hay hỏi một phần?", "Biết tất cả và biết một phần. Tìm phần kia thì làm phép trừ.", `${a} − ${b} = ${a - b} (${dv})`], { donVi: dv }); },
   },
 });

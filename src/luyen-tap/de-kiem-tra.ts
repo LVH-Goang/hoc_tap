@@ -1,0 +1,177 @@
+/**
+ * Đề kiểm tra TỰ LUYỆN (C9b): theo chủ đề, giữa kì, cuối kì. Không phải đề chính thức.
+ * Đề chỉ lưu "công thức" của từng câu (bài, mức, mẫu, hạt giống) nên dựng lại được đúng câu đó.
+ */
+import { z } from "zod";
+import type { CauHoi, Lop, MucDo, TraLoi } from "../kieu";
+import { gioUtc, maMoi, type Luot, type TienDo, type TraLoiLuu } from "../luu-tru/kieu-luu";
+import { baiCuaLop, chuDeCuaLop, type Mon } from "../noi-dung";
+import { May } from "../toan/cong-cu";
+import { cham } from "./cham";
+import { ngayCua } from "./lich-on";
+import { GIAY_TOI_DA, dauVet, dungCau, ghiTraLoi, luotHopLe } from "./luot";
+import { NGUON } from "./nguon";
+
+/** "bai": đề 10 câu cho đúng một bài (chuDe giữ mã bài). "nhanh": 10 câu trộn mọi bài của môn. Hai loại này có cho cả 6 môn. */
+export type LoaiDe = "chu-de" | "giua-ki" | "cuoi-ki" | "nhanh" | "bai";
+export const MON_CO_DE = ["toan", "tieng-viet", "tieng-anh", "tu-nhien-xa-hoi", "khoa-hoc", "tin-hoc"] as const satisfies readonly Mon[];
+/** Ba môn đủ bài để ra thêm đề theo chủ đề, giữa kì, cuối kì. Ba môn còn lại chỉ có đề nhanh và đề theo bài cho tới khi soạn thêm bài. */
+export const MON_DE_DAY_DU: readonly Mon[] = ["toan", "tieng-viet", "tieng-anh"];
+export const loaiDeCuaMon = (mon: Mon): LoaiDe[] => (MON_DE_DAY_DU.includes(mon) ? ["nhanh", "bai", "chu-de", "giua-ki", "cuoi-ki"] : ["nhanh", "bai"]);
+export type MonDe = (typeof MON_CO_DE)[number];
+
+export const soCauDe = (lop: Lop, loai: LoaiDe) => (loai === "nhanh" || loai === "bai" ? 10 : loai === "chu-de" ? (lop <= 2 ? 10 : 15) : lop <= 2 ? 15 : 20);
+/** Khoảng một phút rưỡi mỗi câu, làm tròn lên bội của 5 */
+export const soPhutDe = (soCau: number) => Math.ceil((soCau * 1.5) / 5) * 5;
+
+/** Bài nằm trong đề. Giữa kì là nửa đầu chương trình của lớp (theo thứ tự mã bài), cuối kì là cả năm. */
+export function baiCuaDe(lop: Lop, mon: MonDe, loai: LoaiDe, chuDe?: string): string[] {
+  if (loai === "bai") return chuDe && NGUON[chuDe] && baiCuaLop(lop, mon).some((b) => b.ma === chuDe) ? [chuDe] : [];
+  if (loai === "nhanh") return baiCuaLop(lop, mon).map((b) => b.ma).filter((ma) => NGUON[ma]).sort();
+  if (loai === "chu-de") return (chuDeCuaLop(lop, mon).find((c) => c.ten === chuDe)?.bai ?? []).map((b) => b.ma).filter((ma) => NGUON[ma]);
+  const ds = baiCuaLop(lop, mon).map((b) => b.ma).filter((ma) => NGUON[ma]).sort();
+  return loai === "giua-ki" ? ds.slice(0, Math.ceil(ds.length / 2)) : ds;
+}
+
+export const tenDe = (loai: LoaiDe, chuDe?: string) => (loai === "nhanh" ? "Đề nhanh 10 câu" : loai === "bai" ? `Đề theo bài ${chuDe}` : loai === "chu-de" ? `Chủ đề: ${chuDe}` : loai === "giua-ki" ? "Đề giữa kì" : "Đề cuối kì");
+
+const sMucDo = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+const sDe = z.object({
+  id: z.string(),
+  lop: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  mon: z.enum(MON_CO_DE),
+  loai: z.enum(["chu-de", "giua-ki", "cuoi-ki", "nhanh", "bai"]),
+  chuDe: z.string().optional(),
+  cau: z.array(z.object({ maBai: z.string(), mucDo: sMucDo, mau: z.string(), hat: z.number() })).min(1),
+  traLoi: z.array(z.union([z.string(), z.boolean(), z.array(z.string()), z.object({ gio: z.number(), phut: z.number() })]).nullable()),
+  /** số giây bé nhìn từng câu */
+  giay: z.array(z.number()),
+  viTri: z.number().int().min(0),
+  tinhGio: z.boolean(),
+  daNop: z.boolean(),
+  /** số giây của đề đã cộng vào giờ học trong ngày */
+  daCong: z.number().optional(),
+});
+export type De = z.infer<typeof sDe>;
+
+export function taoDe(lop: Lop, mon: MonDe, loai: LoaiDe, hat: number, tinhGio: boolean, chuDe?: string): De {
+  const bai = baiCuaDe(lop, mon, loai, chuDe);
+  if (!bai.length) throw new Error("Không có bài nào cho đề này");
+  const n = soCauDe(lop, loai), r = new May(`de:${hat}`, 1_000_000);
+  // Khoảng 40% dễ, 40% vừa, 20% khó; xếp từ dễ đến khó
+  const de = Math.round(n * 0.4), kho = Math.round(n * 0.2);
+  const muc = Array.from({ length: n }, (_, i): MucDo => (i < de ? 1 : i < n - kho ? 2 : 3));
+  // Chia đều các bài: hết một vòng mới lặp lại bài
+  const thu: string[] = [];
+  while (thu.length < n) thu.push(...r.xao(bai));
+  const daCo = new Set<string>();
+  let h = hat;
+  const cau = muc.map((mucDo, i) => {
+    const maBai = thu[i], bo = NGUON[maBai];
+    let c: CauHoi, hatDung: number;
+    if (bo.hatCo) {
+      const ung = [...r.xao(bo.hatCo(mucDo)), ...r.xao(bo.hatCo())];
+      hatDung = ung.find((x) => !daCo.has(dauVet(bo.sinhDe(x, mucDo)))) ?? ung[0];
+      c = bo.sinhDe(hatDung, mucDo);
+    } else {
+      c = bo.sinhDe(++h, mucDo);
+      for (let k = 0; k < 80 && daCo.has(dauVet(c)); k++) c = bo.sinhDe(++h, mucDo);
+      hatDung = h;
+    }
+    daCo.add(dauVet(c));
+    return { maBai, mucDo: c.mucDo, mau: c.mau, hat: hatDung };
+  });
+  // Đề chủ đề, nhanh, theo bài: xếp từ dễ đến khó. Đề giữa kì và cuối kì giống đề thật: câu của mọi bài, mọi mức trộn lẫn, không xếp theo độ khó.
+  if (loai === "giua-ki" || loai === "cuoi-ki") { const tron = r.xao(cau); cau.splice(0, cau.length, ...tron); }
+  else cau.sort((a, b) => a.mucDo - b.mucDo);
+  return { id: maMoi(), lop, mon, loai, chuDe, cau, traLoi: cau.map(() => null), giay: cau.map(() => 0), viTri: 0, tinhGio, daNop: false };
+}
+
+export const cacCau = (d: De): CauHoi[] => d.cau.map(dungCau);
+
+/** Đã trả lời đủ (nối hết, xếp hết, gõ ra số). Cùng nghĩa với daDu của màn làm bài. */
+export function daTraLoi(c: CauHoi, x: TraLoi | null): x is TraLoi {
+  if (x === null) return false;
+  if (c.dang === "noi") return Array.isArray(x) && x.every(Boolean);
+  if (c.dang === "sap-xep") return Array.isArray(x) && x.length === c.luaChon.length;
+  if (c.dang === "dien-tu") return !!String(x).trim();
+  if (c.dang !== "dien-so") return true;
+  return c.kieuSo === "phan-so" ? /^\d+\/\d+$/.test(String(x)) : /\d/.test(String(x));
+}
+
+export function chamDe(d: De) {
+  return cacCau(d).map((cau, i) => {
+    const x = d.traLoi[i], co = daTraLoi(cau, x);
+    return { cau, traLoi: x, co, dung: co && cham(cau, x) };
+  });
+}
+
+/** Giờ học của đề, mỗi câu tối đa GIAY_TOI_DA như lượt học */
+export const giayHoc = (d: De) => d.giay.reduce((t, g) => t + Math.min(g, GIAY_TOI_DA), 0);
+
+/** Cộng phần giờ chưa cộng của đề vào giờ học trong ngày, kể cả khi chưa nộp. Nơi gọi ghi lại `daCong = giayHoc(d)`. */
+export function congGioDe(td: TienDo, d: De, luc = new Date()): TienDo {
+  const them = giayHoc(d) - (d.daCong ?? 0);
+  if (them <= 0) return td;
+  const homNay = ngayCua(luc), ng = td.ngay[homNay] ?? { soCau: 0, giay: 0 };
+  return { ...td, ngay: { ...td.ngay, [homNay]: { ...ng, giay: ng.giay + them } } };
+}
+
+/**
+ * Tính kết quả vào phần ôn tập bằng đúng hàm của lượt học (lịch ôn, sao, số câu trong ngày).
+ * Lượt đang dở của bé và trạng thái "Vững" của bài giữ nguyên. Câu bỏ trống không ghi.
+ */
+export function ghiKetQuaDe(td: TienDo, d: De, luc = new Date()): TienDo {
+  const ket = chamDe(d).map((k, i) => ({ ...k, i })).filter((k) => k.co);
+  if (!ket.length) return congGioDe(td, d, luc);
+  const tam: Luot = { id: d.id, maBai: d.cau[0].maBai, batDau: gioUtc(luc), cau: ket.map((k) => ({ ...d.cau[k.i], vai: "bai-nay" })), ketQua: [], viTri: 0, daSai: 0, hatTuongTu: null, xongCau: false };
+  let t: TienDo = { ...td, luot: tam };
+  ket.forEach((k, n) => {
+    t = ghiTraLoi(t, k.dung, d.giay[k.i], luc);
+    t = { ...t, luot: { ...t.luot!, viTri: n + 1, daSai: 0 } };
+  });
+  // Giờ học tính theo cả đề, trừ phần đã cộng lúc đang làm: không lấy phần ghiTraLoi vừa cộng từng câu
+  const homNay = ngayCua(luc), coGio = congGioDe(td, d, luc).ngay[homNay]?.giay ?? 0;
+  return { ...t, ngay: { ...t.ngay, [homNay]: { ...t.ngay[homNay], giay: coGio } }, luot: td.luot };
+}
+
+/** Từng dòng trả lời để lưu lâu dài (báo cáo phụ huynh, đồng bộ) */
+export function dongTraLoi(d: De, luc = new Date()): Omit<TraLoiLuu, "beId" | "id">[] {
+  return chamDe(d).flatMap((k, i) => k.co ? [{
+    luotId: d.id, maBai: d.cau[i].maBai, mau: d.cau[i].mau, mucDo: d.cau[i].mucDo, hatGiong: d.cau[i].hat, tuongTu: false,
+    dapAnBe: typeof k.traLoi === "string" ? k.traLoi : JSON.stringify(k.traLoi), dung: k.dung, lanThu: 1,
+    luc: gioUtc(luc), ngay: ngayCua(luc), giay: Math.round(d.giay[i]),
+  }] : []);
+}
+
+/* Giữ đề đang làm qua lần tải lại trang. Chỉ là bản nháp của thẻ trình duyệt này (đóng thẻ là mất), không phải tiến độ học. */
+const khoa = (beId: string) => `de-kiem-tra:${beId}`;
+const KHOA_DA_NOP = "de-kiem-tra-da-nop";
+/**
+ * Nhân đôi thẻ trình duyệt thì hai thẻ cùng giữ một đề: chỉ lần nộp đầu được tính sao và ôn tập.
+ * Trả false khi đề này đã nộp rồi. Chỉ nhớ mã của 20 đề gần nhất.
+ */
+export function giuQuyenNop(id: string): boolean {
+  try {
+    const ds: unknown = JSON.parse(localStorage.getItem(KHOA_DA_NOP) ?? "[]");
+    const cu = Array.isArray(ds) ? ds : [];
+    if (cu.includes(id)) return false;
+    localStorage.setItem(KHOA_DA_NOP, JSON.stringify([...cu, id].slice(-20)));
+  } catch { /* không nhớ được thì vẫn tính */ }
+  return true;
+}
+export function docDeDo(chu: string | null, lop: Lop): De | null {
+  try {
+    const d = sDe.parse(JSON.parse(chu ?? ""));
+    const n = d.cau.length;
+    const hop = d.lop === lop && d.traLoi.length === n && d.giay.length === n && d.viTri < n
+      && luotHopLe({ viTri: 0, cau: d.cau } as unknown as Luot);
+    return hop ? d : null;
+  } catch { return null; }
+}
+export function docNhap(beId: string, lop: Lop): De | null {
+  try { return docDeDo(sessionStorage.getItem(khoa(beId)), lop); } catch { return null; }
+}
+export function ghiNhap(beId: string, d: De) {
+  try { sessionStorage.setItem(khoa(beId), JSON.stringify(d)); } catch { /* không giữ được thì tải lại trang là mất đề */ }
+}

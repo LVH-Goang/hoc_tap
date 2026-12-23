@@ -56,6 +56,7 @@ export function Cay({ trangThai, giong = 0, co = 56, lop = "" }: { trangThai: Tr
 }
 
 const BIEU_TUONG = {
+  "tro-choi": <><path d="M7 8h10a5 5 0 015 5v1a3 3 0 01-5.5 1.6L15 14H9l-1.500 1.600A3 3 0 012 14v-1a5 5 0 015-5z" /><path d="M7 10v4M5 12h4M16 11h.010M18 13h.010" /></>,
   loa: <><path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor" /><path d="M17 8.5c2 2 2 5 0 7M19.5 6c3.5 3.5 3.5 8.5 0 12" /></>,
   "loa-tat": <><path d="M4 9v6h4l6 5V4L8 9z" fill="currentColor" /><path d="M17 9l5 6M22 9l-5 6" /></>,
   dong: <path d="M6 6l12 12M18 6L6 18" />,
@@ -67,9 +68,17 @@ const BIEU_TUONG = {
   len: <path d="M5 15l7-7 7 7" />,
   xuong: <path d="M5 9l7 7 7-7" />,
   sach: <path d="M12 6c-2-1.600-5-2-9-2v14c4 0 7 .4 9 2 2-1.600 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14" />,
+  "dia-cau": <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3.500 3 3.500 15 0 18M12 3c-3.500 3-3.500 15 0 18" /></>,
   vuon: <><path d="M12 20v-8M12 13c0-4-3-6-8-6 0 4 3 6 8 6zM12 11c0-4 3-6 8-6 0 4-3 6-8 6z" /><path d="M4 20h16" /></>,
   tim: <><circle cx="10.500" cy="10.500" r="6.500" /><path d="M15.500 15.500L21 21" /></>,
   cong: <path d="M12 5v14M5 12h14" strokeWidth="3" />,
+  "chu-abc": <path d="M2 19L7.5 5 13 19M4 14.5h7M21.5 12v7M21.5 15.5a3.5 3.5 0 10-7 0 3.5 3.5 0 007 0z" />,
+  binh: <><path d="M9 3h6M10 3v6l-5.5 9.5c-.6 1.2.2 2.500 1.500 2.500h12c1.300 0 2.100-1.300 1.500-2.500L14 9V3" /><path d="M7.500 15h9" /></>,
+  "may-tinh": <path d="M4 4h16v12H4zM9 20h6M12 16v4" />,
+  /** Ôn tập: hai mũi tên vòng tròn */
+  "on-tap": <><path d="M20 11a8 8 0 00-14.500-4.500M4 13a8 8 0 0014.500 4.500" /><path d="M5.500 3v4h4M18.500 21v-4h-4" /></>,
+  /** Công cụ: thước kẻ và bút chì bắt chéo */
+  "thuoc-but": <><path d="M3.500 16.500l9-9 4 4-9 9z" /><path d="M7 13l1.500 1.500M9.500 10.500L11 12M12 8l1.500 1.500" /><path d="M16 4.500l3-1 1.500 1.500-1 3-2 2-3.500-3.500z" /><path d="M15.500 12.500L20 8" /></>,
 } as const;
 export function BieuTuong({ ten, co = 24 }: { ten: keyof typeof BIEU_TUONG; co?: number }) {
   return <svg width={co} height={co} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{BIEU_TUONG[ten]}</svg>;

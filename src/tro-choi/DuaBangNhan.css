@@ -1,0 +1,39 @@
+.van.dua-mo { max-width: 640px; }
+.dua-anh { display: flex; align-items: flex-end; justify-content: center; gap: 8px; align-self: stretch; padding: 14px 0 0; border-bottom: 12px solid var(--dat); border-radius: 18px; background: var(--troi); }
+.dua-canh { display: block; align-self: stretch; width: calc(100% + 2 * var(--c2)); height: 170px; flex: none; margin: calc(-1 * var(--c3)) calc(-1 * var(--c2)) 0; background: var(--troi); border-radius: 23px 23px 0 0; border-bottom: 2.5px solid var(--muc); }
+.dua-cach { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; align-self: stretch; margin: 0; padding: 0; list-style: none; }
+.dua-cach li { display: flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 6px; padding: 10px 4px; border-radius: var(--bo); background: var(--troi); font-size: 18px; font-weight: 600; line-height: 1.25; }
+.dua-the { display: grid; place-items: center; width: 100%; max-width: 92px; min-height: 52px; border: 2.5px solid var(--muc); border-radius: 12px; background: var(--nen); box-shadow: 0 4px 0 var(--dong-co); white-space: nowrap; }
+.dua-the[data-go] { background: var(--sao-nhat); }
+.dua-ky-luc { display: flex; align-items: center; justify-content: center; gap: 10px; background: var(--sao-nhat); border-radius: var(--bo); padding: 10px 14px; text-align: left; }
+.dua-diem { font-size: 1.3em; }
+.dua-sai { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.dua-sai li { background: var(--troi); border: 2px solid var(--vien); border-radius: 12px; padding: 4px 12px; font-weight: 800; white-space: nowrap; }
+
+.dua-san { display: flex; flex-direction: column; gap: 6px; padding: 12px; background: #5c9a82; border: 2.5px solid var(--muc); border-radius: 22px; }
+.dua-dau { display: flex; justify-content: space-between; gap: 8px; padding: 4px 12px; background: var(--nen); border-radius: 12px; }
+.dua-lan { display: grid; grid-template-columns: 96px minmax(0, 1fr) 36px; align-items: center; gap: 8px; }
+.dua-ten, .dua-so { font-size: 18px; font-weight: 800; background: var(--nen); border-radius: 10px; text-align: center; padding: 2px 4px; line-height: 1.25; white-space: nowrap; }
+.dua-duong { position: relative; height: 46px; margin-right: 30px; border-bottom: 10px solid var(--dat); border-radius: 0 0 6px 6px; }
+.dua-duong::after { content: ""; position: absolute; right: -30px; bottom: -2px; width: 6px; height: 40px; background: repeating-linear-gradient(var(--muc) 0 6px, var(--nen) 6px 12px); }
+.dua-chay { position: absolute; bottom: 0; line-height: 0; transition: left .4s ease-out; }
+.dua-lan[data-mo] .dua-chay { opacity: .45; }
+
+.dua-cau { padding-block: var(--c2); gap: 10px; }
+.dua-phep { font-size: 2.2em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.dua-truoc { display: flex; align-items: center; gap: 6px; min-height: 38px; padding: 4px 14px; border-radius: 12px; font-weight: 600; font-size: 18px; }
+.dua-truoc[data-kq="dung"] { background: var(--la-nhat); color: var(--la-dam); }
+.dua-truoc[data-kq="sai"] { background: var(--sao-nhat); }
+.dua-cau > .dien-so { align-self: stretch; }
+
+@media (min-width: 900px) {
+  .van.dua-dang { display: grid; grid-template-columns: minmax(0, 1fr) 440px; align-items: stretch; max-width: 1072px; }
+  .dua-san { justify-content: center; gap: 26px; }
+}
+
+/* Máy tính: sân đua cao bằng khung câu hỏi, phần trên là trời và đồi để không thành mảng trống */
+.dua-nui { display: none; }
+@media (min-width: 900px) {
+  .dua-san { gap: 18px; }
+  .dua-nui { display: block; flex: 1 1 0; width: 100%; min-height: 120px; border: 2.5px solid var(--muc); border-radius: 14px; background: var(--troi); }
+}

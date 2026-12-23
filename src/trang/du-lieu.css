@@ -1,0 +1,17 @@
+/* Xuất, nhập, xoá dữ liệu (C9). Dùng lại .khung-ph, .nut, .nguy-hiem, .ds-be-ph trong kieu-dang.css */
+.du-lieu { display: flex; flex-direction: column; gap: var(--c2); }
+/* break-word: chỉ ngắt giữa tiếng khi một tiếng dài hơn cả dòng */
+.du-lieu p, .du-lieu li { overflow-wrap: break-word; min-width: 0; text-wrap: pretty; }
+
+.dl-chon { cursor: pointer; }
+.dl-chon:focus-within { outline: 3px solid var(--muc); outline-offset: 3px; }
+.dl-chon:has(input:disabled) { opacity: .6; cursor: default; }
+
+.dl-tom-tat { display: flex; flex-direction: column; gap: var(--c2); border: 2.5px solid var(--vien); border-radius: var(--bo); padding: var(--c2); }
+.dl-tom-tat ul, .dl-ket-qua, .dl-bo-qua ul { display: grid; gap: 4px; padding-left: 1.4em; list-style: disc; }
+.dl-bo-qua summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
+
+.dl-ds-be li { flex-wrap: wrap; background: var(--nen); }
+.dl-nut-be { display: flex; flex-wrap: wrap; gap: var(--c1); }
+@media (max-width: 560px) { .dl-nut-be { width: 100%; } .dl-nut-be .nut { flex: 1 1 120px; } }
+.dl-tai-khoan { flex: 1 1 100%; }

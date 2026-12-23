@@ -1,3 +1,4 @@
+import { ketLuan } from "./buoc-tinh";
 import { vs, type May, dien, raSo, dienDau, boSinh } from "./cong-cu";
 
 /** Lỗi nhân từng hàng mà quên cộng phần nhớ */
@@ -36,6 +37,6 @@ export default boSinh("T3-05", 100000, {
   3: {
     tim: (r) => { const [a, b] = cap(r, 101, 9999); return dien(`Điền số còn thiếu:\n? : ${b} = ${vs(a)}`, a * b, ["Muốn tìm số bị chia, lấy thương nhân với số chia.", buocNhan(a, b), `${vs(a)} × ${b} = ${vs(a * b)}`], { sai: [[quen(a, b), "Con quên cộng phần nhớ rồi."]] }); },
     gapLan: (r) => { const [a, b] = cap(r, 120, 9999); return raSo(r, `Số lớn gấp ${b} lần số bé. Số bé là ${vs(a)}. Số lớn là bao nhiêu?`, a * b, [[a + b, "Gấp một số lần thì làm phép nhân."], [quen(a, b), "Con quên cộng phần nhớ rồi."]], ["Gấp một số lên nhiều lần thì làm phép nhân.", buocNhan(a, b), `${vs(a)} × ${b} = ${vs(a * b)}`]); },
-    soSanh: (r) => { const [a, b] = cap(r, 101, 2999), c = r.chon([a * b, quen(a, b), a * b + 10]); return dienDau(`${vs(a)} × ${b}`, vs(c), a * b - c, ["Tính bên trái trước rồi so sánh.", buocNhan(a, b), `${vs(a)} × ${b} = ${vs(a * b)}. So sánh với ${vs(c)}.`]); },
+    soSanh: (r) => { const [a, b] = cap(r, 101, 2999), c = r.chon([a * b, quen(a, b), a * b + 10]); return dienDau(`${vs(a)} × ${b}`, vs(c), a * b - c, ["Tính bên trái trước rồi so sánh.", buocNhan(a, b), `${vs(a)} × ${b} = ${vs(a * b)}. So sánh với ${vs(c)}.`, ketLuan(a * b, c, `${vs(a)} × ${b}`, vs(c))]); },
   },
 });

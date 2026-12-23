@@ -1,7 +1,7 @@
 import { Fragment } from "react";
 
 /** Giữ số đi liền với chữ ngay sau ("12 cm", "5 quả") để không bị tách dòng xấu */
-const TU_GHEP = /(chữ số|chu vi|diện tích|thể tích|xung quanh|toàn phần|bao nhiêu|chiều dài|chiều rộng|chiều cao|hình vuông|chữ nhật|hình tròn|hình thang|tam giác|phân số|thập phân|phần trăm|phần mười|phần nghìn|còn lại|tất cả|bán kính|đường kính|vận tốc|quãng đường|thời gian|trung bình|đơn vị|học sinh|lập phương|bình hành|nở hoa|cà rốt|quả bóng|thử thách)/giu;
+const TU_GHEP = /(chữ số|chu vi|diện tích|thể tích|xung quanh|toàn phần|bao nhiêu|chiều dài|chiều rộng|chiều cao|hình vuông|chữ nhật|hình tròn|hình thang|tam giác|phân số|thập phân|phần trăm|phần mười|phần nghìn|còn lại|tất cả|bán kính|đường kính|vận tốc|quãng đường|thời gian|trung bình|đơn vị|học sinh|lập phương|bình hành|nở hoa|cà rốt|quả bóng|thử thách|phạm vi)/giu;
 const dinh = (s: string) => s.replace(TU_GHEP, (t) => t.replaceAll(" ", "\u00a0")).replace(/(\p{L}) (?=(mươi|trăm)(?!\p{L}))/gu, "$1\u00a0").replace(/(\d) (?=[\p{L}])/gu, "$1 ").replace(/ ([+−×:=<>?]) /g, " $1\u00a0");
 
 const nghin = (s: string) => (s.length > 3 ? s.replace(/\B(?=(\d{3})+$)/g, "\u00a0") : s);
@@ -17,8 +17,9 @@ export function ChuToan({ children }: { children: string }) {
   })}</>;
 }
 
-/** Đề bài: dòng đầu là lời, dòng cuối (nếu có) là phép tính viết to */
-export function DeBai({ de }: { de: string }) {
+/** Đề bài Toán: dòng đầu là lời, dòng cuối (nếu có) là phép tính viết to. Đề chữ (Tiếng Việt): mọi dòng đều là lời. */
+export function DeBai({ de, chu }: { de: string; chu?: boolean }) {
+  if (chu) return <>{de.split("\n").map((d, i) => <span key={i} className="loi-de"><ChuToan>{d}</ChuToan></span>)}</>;
   const [loi, ...phep] = de.split("\n");
   return <>
     <span className="loi-de"><ChuToan>{loi}</ChuToan></span>

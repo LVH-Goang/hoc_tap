@@ -19,6 +19,7 @@ const ghepDoi = (ds: string[]) => Array.from({ length: Math.ceil(ds.length / 2) 
 export function buocHang(a: number, b: number, phep: "+" | "−", l = 0): string[] {
   const ra: string[] = [];
   let nho = 0;
+  const hieu = a - b;
   for (let i = 0; a > 0 || b > 0 || i <= l; i++) {
     // Một số đã hết chữ số và không còn nhớ: hạ phần còn lại xuống
     if (i > l && !nho && (a === 0 || b === 0)) { ra.push(`Hạ ${vs(a + b)} xuống.`); break; }
@@ -31,13 +32,30 @@ export function buocHang(a: number, b: number, phep: "+" | "−", l = 0): string
       nho = t >= 10 && !cuoi ? 1 : 0;
       if (cuoi) { ra.push(`${tenHang(i, l)}: ${s}.`); break; }
     } else {
-      const z = y + nho, muon = x < z, k = x - z + (muon ? 10 : 0), bo = cuoi && i > l && k === 0;
-      s = `${nho && !het ? `${y} thêm 1 là ${z}; ` : ""}${muon ? x + 10 : x} − ${z} = ${k}${bo ? "" : `, viết ${k}`}${muon ? " nhớ 1" : ""}`;
+      const z = y + nho, muon = x < z, k = x - z + (muon ? 10 : 0), bo = i > l && Math.floor(hieu / 10 ** i) === 0; // số 0 đứng đầu hiệu thì không viết
+      s = `${nho && !het ? `${y} thêm 1 là ${z}; ` : ""}${muon ? `${x} không trừ được ${z}, lấy ` : ""}${muon ? x + 10 : x} − ${z} = ${k}${bo ? "" : `, viết ${k}`}${muon ? " nhớ 1" : ""}`;
       nho = muon ? 1 : 0;
     }
     ra.push(`${tenHang(i, l)}: ${s}.`);
   }
   return ghepDoi(ra);
+}
+
+/** Dòng kết luận của câu so sánh: "20 mm < 200 mm, vậy 2 cm < 200 mm." (x, y là hai giá trị đã đổi về cùng cách viết) */
+export const ketLuan = (x: number, y: number, trai: string, phai: string, sx = vs(x), sy = vs(y)): string => {
+  const d = x > y ? ">" : x < y ? "<" : "=";
+  return sx === trai && sy === phai ? `Vậy ${trai} ${d} ${phai}.` : `${sx} ${d} ${sy}, vậy ${trai} ${d} ${phai}.`;
+};
+
+const HANG_SS = ["đơn vị", "chục", "trăm", "nghìn", "chục nghìn", "trăm nghìn", "triệu", "chục triệu", "trăm triệu"];
+/** So sánh hai số tự nhiên bằng chính chữ số của chúng: đếm chữ số, rồi tìm hàng đầu tiên khác nhau */
+export function buocSoSanh(a: number, b: number): string[] {
+  const x = String(a), y = String(b), d = a > b ? ">" : a < b ? "<" : "=", kl = `Vậy ${vs(a)} ${d} ${vs(b)}.`;
+  if (x.length !== y.length) return [`${vs(a)} có ${x.length} chữ số, ${vs(b)} có ${y.length} chữ số.`, kl];
+  if (a === b) return [`Hai số cùng có ${x.length} chữ số và giống nhau ở mọi hàng.`, kl];
+  let i = 0;
+  while (x[i] === y[i]) i++;
+  return [`Hai số cùng có ${x.length} chữ số. So từ hàng cao nhất, đến hàng ${HANG_SS[x.length - 1 - i]} thì khác nhau: ${x[i]} ${d} ${y[i]}.`, kl];
 }
 
 /** Viết đủ l chữ số thập phân, giữ cả số 0 tận cùng: tpDu(3740, 2) = "37,40" */

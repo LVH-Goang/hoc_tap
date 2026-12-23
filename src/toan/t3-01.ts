@@ -1,3 +1,4 @@
+import { buocSoSanh } from "./buoc-tinh";
 import { vs, type May, chon, dien, raSo, sapXep, dienDau, boSinh } from "./cong-cu";
 import { docChu } from "./doc-so";
 
@@ -17,12 +18,12 @@ export default boSinh("T3-01", 100000, {
     hang: (r) => { const cs = r.lay([1, 2, 3, 4, 5, 6, 7, 8, 9], 5), n = Number(cs.join("")), i = r.so(0, 4); return chon(r, `Trong số ${vs(n)}, chữ số ${cs[4 - i]} thuộc hàng nào?`, `Hàng ${HANG[i]}`, HANG.filter((_, k) => k !== i).sort((a, b) => Math.abs(HANG.indexOf(a) - i) - Math.abs(HANG.indexOf(b) - i)).map((x) => [`Hàng ${x}`]), ["Từ phải sang trái: đơn vị, chục, trăm, nghìn, chục nghìn.", `Chữ số ${cs[4 - i]} thuộc hàng ${HANG[i]}.`]); },
   },
   2: {
-    dau: (r) => { const a = n5(r), b = r.chon([a, a + r.so(1, 9) * 100, Math.max(1000, a - r.so(1, 9)), n5(r)].filter((x) => x <= 100000)); return dienDau(vs(a), vs(b), a - b, ["Số nhiều chữ số hơn thì lớn hơn. Nếu bằng nhau, so sánh từ hàng cao nhất.", `${vs(a)} ${a > b ? ">" : a < b ? "<" : "="} ${vs(b)}`]); },
+    dau: (r) => { const a = n5(r), b = r.chon([a, a + r.so(1, 9) * 100, Math.max(1000, a - r.so(1, 9)), n5(r)].filter((x) => x <= 100000)); return dienDau(vs(a), vs(b), a - b, ["Con đếm số chữ số của hai số. Nếu cùng số chữ số thì so sánh từ hàng cao nhất.", ...buocSoSanh(a, b)]); },
     tron: (r) => { const [t, h] = r.chon([["chục", 10], ["trăm", 100]] as const), n = r.lap(() => r.so(1000, 99989), (x) => x % h !== 0), k = tron(n, h), duoi = Math.floor(n / h) * h; return raSo(r, `Làm tròn số ${vs(n)} đến hàng ${t}.`, k, [[k === duoi ? duoi + h : duoi, "Con nhìn chữ số ngay bên phải hàng làm tròn: từ 5 trở lên thì làm tròn lên."], [tron(n, h * 10), "Con làm tròn nhầm hàng rồi."], ...ganTron(k, h)], giaiTron(n, t, h, k)); },
     ghep: (r) => { const [a, b, c, d] = [r.so(1, 9), r.so(1, 9), r.so(1, 9), r.so(1, 9)], n = a * 10000 + b * 1000 + c * 100 + d; return raSo(r, `Số gồm ${a} chục nghìn, ${b} nghìn, ${c} trăm, ${d} đơn vị là số nào?`, n, [[a * 1000 + b * 100 + c * 10 + d, "Con quên viết 0 ở hàng chục."], [a * 10000 + b * 1000 + c * 100 + d * 10, "Con đặt nhầm hàng đơn vị."]], ["Hàng nào không có thì con viết gì?", "Hàng chục không có nên viết 0.", `Số đó là ${vs(n)}.`]); },
   },
   3: {
-    xep: (r) => { const t = r.so(1, 9) * 10000, tang = r.co(), d = r.khac(4, t, t + 2999).sort((a, b) => (tang ? a - b : b - a)).map(vs); return sapXep(r, `Xếp các số theo thứ tự từ ${tang ? "bé đến lớn" : "lớn đến bé"}.`, d, ["So sánh hàng nghìn, rồi hàng trăm, hàng chục.", d.join("; ")]); },
+    xep: (r) => { const t = r.so(1, 9) * 10000, tang = r.co(), d = r.khac(4, t, t + 2999).sort((a, b) => (tang ? a - b : b - a)).map(vs); return sapXep(r, `Xếp các số theo thứ tự từ ${tang ? "bé đến lớn" : "lớn đến bé"}.`, d, ["So sánh lần lượt từ hàng chục nghìn đến hàng đơn vị.", `${d.join(tang ? " < " : " > ")}.`, `Thứ tự đúng là: ${d.join("; ")}.`]); },
     tronNghin: (r) => { const [t, h] = r.chon([["nghìn", 1000], ["chục nghìn", 10000]] as const), n = r.lap(() => r.so(10000, 94999), (x) => x % h !== 0), k = tron(n, h), duoi = Math.floor(n / h) * h; return raSo(r, `Làm tròn số ${vs(n)} đến hàng ${t}.`, k, [[k === duoi ? duoi + h : duoi, "Con nhìn chữ số ngay bên phải hàng làm tròn."], [tron(n, h / 10), "Con làm tròn nhầm hàng rồi."], ...ganTron(k, h)], giaiTron(n, t, h, k)); },
     tong: (r) => { const p = [r.so(1, 9) * 10000, r.so(1, 9) * 1000, r.so(1, 9) * 100, r.so(1, 9)], n = p.reduce((a, b) => a + b), i = r.so(0, 3); return dien(`Điền số còn thiếu:\n${vs(n)} = ${p.map((x, k) => (k === i ? "?" : vs(x))).join(" + ")}`, p[i], ["Tách số thành tổng các hàng.", `${vs(n)} = ${p.map(vs).join(" + ")}`]); },
   },

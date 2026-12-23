@@ -13,6 +13,6 @@ export default boSinh("T1-07", 30, {
   3: {
     doLech: (r) => { const tu = r.so(1, 3), n = r.so(3, 8); return raSo(r, "Bút chì dài mấy xăng-ti-mét?", n, [[tu + n, "Bút chì không bắt đầu từ vạch 0. Con đếm số khoảng nhé."], [n + 1, "Con đếm khoảng, không đếm vạch."]], ["Bút chì không bắt đầu từ vạch 0. Đếm số khoảng từ đầu này đến đầu kia.", `Từ vạch ${tu} đến vạch ${tu + n} có ${n} khoảng, dài ${n} cm.`], { donVi: "cm", hinh: { loai: "thuoc", dai: n, vat: "but-chi", tu } }); },
     noiLai: (r) => { const [a, b] = r.lap(() => [r.so(2, 15), r.so(2, 14)], ([x, y]) => (x % 10) + (y % 10) < 10); return raSo(r, `Sợi dây đỏ dài ${a} cm. Sợi dây xanh dài ${b} cm. Đặt hai sợi nối tiếp nhau thì dài tất cả bao nhiêu xăng-ti-mét?`, a + b, a === b ? [[a, "Nối lại thì dài thêm, con làm phép cộng."]] : [[Math.abs(a - b), "Nối lại thì dài thêm, con làm phép cộng."]], ["Nối hai sợi lại thì dài thêm hay ngắn đi?", "Nối lại là gộp hai độ dài, làm phép cộng.", `${a} + ${b} = ${a + b} (cm)`], { donVi: "cm" }); },
-    xepDai: (r) => { const d = r.khac(3, 3, 30).sort((a, b) => a - b).map((x) => `${x} cm`); return sapXep(r, "Chạm các số đo theo thứ tự từ ngắn đến dài.", d, ["Số đo bé nhất là ngắn nhất.", d.join("; ")]); },
+    xepDai: (r) => { const d = r.khac(3, 3, 30).sort((a, b) => a - b).map((x) => `${x} cm`); return sapXep(r, "Chạm các số đo theo thứ tự từ ngắn đến dài.", d, ["Số đo bé nhất là ngắn nhất.", `${d.join(" < ")}.`, `Thứ tự đúng là: ${d.join("; ")}.`]); },
   },
 });

@@ -6,15 +6,20 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build",
-    "build:phat-hanh": "tsx scripts/kiem-tra-duyet.ts && npm run build",
+    "build:phat-hanh": "tsx scripts/kiem-tra-duyet.ts && node scripts/chan-gia-lap.mjs truoc && npm run build && node scripts/chan-gia-lap.mjs sau",
     "preview": "vite preview",
     "test": "vitest run",
     "kiem-tra-toan": "tsx scripts/kiem-tra-toan.ts",
     "xem-cau": "tsx scripts/xem-cau.ts",
     "cai-trinh-duyet": "node scripts/chay-playwright.mjs install chromium",
-    "test:e2e": "npm run build && node scripts/chay-playwright.mjs test"
+    "test:e2e": "node scripts/build-gia-lap.mjs && node scripts/chay-playwright.mjs test",
+    "test:e2e-1b": "node scripts/chay-1b.mjs",
+    "kiem-tra-noi-dung": "tsx scripts/kiem-tra-noi-dung.ts",
+    "kiem-tra-khoa": "node scripts/tim-khoa-bi-mat.mjs",
+    "thu-tai": "node scripts/thu-tai.mjs"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router": "^8.5.4",
@@ -27,6 +32,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.3.1",
     "fake-indexeddb": "^6.2.9",
+    "supabase": "^3.6.0",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
     "vite": "^8.4.4",

@@ -1,4 +1,5 @@
-import { test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
+import { BAI as BAI_HOC } from "../src/noi-dung";
 import { cauDangLam, dienTraLoi, taoBe } from "./chung";
 
 // Chụp các màn hình chính vào anh-chup/ để xem bằng mắt. Chạy riêng: CHUP=1
@@ -26,4 +27,22 @@ for (const rong of [360, 390, 1280]) for (const lop of [1, 3, 5]) test(`chụp l
   }
   await page.waitForURL(/ket-qua/); await page.waitForTimeout(600); await chup("6-kq", true);
   await page.goto("/#/vuon"); await page.waitForSelector(".vuon"); await chup("7-vuon-sau", true);
+});
+
+// Một bài Tiếng Anh mỗi lớp: năm bước và một câu hỏi. Máy chụp giả lập giọng Anh để thấy các nút nghe.
+for (const rong of [390, 1280]) for (const lop of [1, 2, 3, 4, 5]) test(`chụp Tiếng Anh lớp ${lop} ở ${rong}px`, async ({ page }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(window, "SpeechSynthesisUtterance", { configurable: true, value: class { constructor(public text: string) {} } });
+    Object.defineProperty(window, "speechSynthesis", { configurable: true, value: { getVoices: () => [{ lang: "en-GB", localService: true, name: "giả" }], speak: () => {}, cancel: () => {}, addEventListener: () => {}, removeEventListener: () => {} } });
+  });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: rong, height: rong === 390 ? 844 : 800 });
+  const ma = `A${lop}-01`, t = BAI_HOC[ma].tiengAnh!;
+  const chup = async (ten: string) => { await page.evaluate(() => document.fonts.ready); await page.screenshot({ path: `anh-chup/anh${lop}-${rong}-${ten}.png`, fullPage: true }); };
+  await taoBe(page, lop);
+  await page.goto(`/#/bai/${ma}`); await page.getByRole("list", { name: "Bước 1 trên 5" }).waitFor(); await chup("1-tu-moi");
+  await page.getByRole("button", { name: "Tiếp", exact: true }).click(); await page.getByRole("list", { name: "Bước 2 trên 5" }).waitFor(); await chup("2-chon-hinh");
+  await page.goto(`/?b#/bai/${ma}?buoc=noi`); await page.getByRole("list", { name: "Bước 5 trên 5" }).waitFor(); await chup("5-noi-theo");
+  expect(t.tu.length).toBeGreaterThan(0);
+  await page.goto(`/#/bai/${ma}/lam`); await page.getByRole("img", { name: "Câu 1 trên 10" }).waitFor(); await chup("4-cau");
 });

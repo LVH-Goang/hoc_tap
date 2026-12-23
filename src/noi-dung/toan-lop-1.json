@@ -4,6 +4,7 @@
       { "tieuDe": "Đếm từng quả", "chu": "Con chỉ vào từng quả và đếm:\nmột, hai, ba, bốn, năm.\nCó 5 quả táo.", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [5] } },
       { "tieuDe": "Không có gì là 0", "chu": "Có 3 con cá. Gạch hết cả 3.\nCòn 0 con. Đọc là: không.", "hinh": { "loai": "dem-vat", "vat": "ca", "nhom": [3], "gach": 3 } },
       { "tieuDe": "Đếm quá 10", "chu": "Đếm hết 10 bông hoa, rồi đếm tiếp:\nmười một, mười hai, mười ba.\nCó 13 bông hoa.", "hinh": { "loai": "dem-vat", "vat": "hoa", "nhom": [10, 3] } },
+      {"tieuDe":"Đọc mốt, tư, lăm","chu":"21 đọc là: hai mươi mốt.\n24 đọc là: hai mươi tư.\n25 đọc là: hai mươi lăm."},
       { "tieuDe": "Các số đứng thành hàng", "chu": "Đi sang phải là thêm 1.\nLiền sau số 24 là 25.\nLiền trước số 24 là 23.", "hinh": { "loai": "tia-so", "tu": 20, "buoc": 1, "soVach": 10, "danhDau": -1 } }
     ] },
   { "ma": "T1-02", "lop": 1, "mon": "Toán", "chuDe": "Các số đến 100", "ten": "Chục và đơn vị", "mucTieu": ["Biết 10 đơn vị là 1 chục", "Tách số có hai chữ số thành chục và đơn vị"], "baiTruoc": ["T1-01"], "trangThai": "cho-duyet",
@@ -17,7 +18,7 @@
     "baiGiang": [
       { "tieuDe": "Nhiều hơn, ít hơn", "chu": "Trên có 6 quả. Dưới có 4 quả.\n6 lớn hơn 4. Viết: 6 > 4", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [6, 4] } },
       { "tieuDe": "Ba dấu cần nhớ", "chu": "Miệng dấu mở về phía số lớn.\n7 > 3 và 3 < 7\nBằng nhau thì viết: 5 = 5" },
-      { "tieuDe": "So sánh số chục trước", "chu": "42 có 4 chục. 35 có 3 chục.\n4 chục lớn hơn 3 chục.\nVậy 42 > 35", "hinh": { "loai": "khoi-so", "tram": 0, "chuc": 4, "donVi": 2 } },
+      { "tieuDe": "So sánh số chục trước", "chu": "42 có 4 chục và 2 đơn vị.\n35 có 3 chục và 5 đơn vị.\n4 chục lớn hơn 3 chục.\nVậy 42 > 35", "hinh": { "loai": "khoi-so", "tram": 0, "chuc": 4, "donVi": 2 } },
       { "tieuDe": "Số chục bằng nhau", "chu": "24 và 27 đều có 2 chục.\nCon so sánh số đơn vị: 4 bé hơn 7.\nVậy 24 < 27", "hinh": { "loai": "tia-so", "tu": 20, "buoc": 1, "soVach": 10, "danhDau": -1 } },
       { "tieuDe": "Xếp từ bé đến lớn", "chu": "Có các số 31, 18, 25.\nTìm số bé nhất trước: 18.\nXếp được: 18, 25, 31." }
     ] },
@@ -30,7 +31,7 @@
     ] },
   { "ma": "T1-05", "lop": 1, "mon": "Toán", "chuDe": "Phép tính", "ten": "Cộng, trừ trong phạm vi 100", "mucTieu": ["Cộng, trừ số chục", "Đặt tính rồi tính, không nhớ"], "baiTruoc": ["T1-02", "T1-04"], "trangThai": "cho-duyet",
     "baiGiang": [
-      { "tieuDe": "Cộng số chục", "chu": "3 chục và 2 chục là 5 chục.\n30 + 20 = 50", "hinh": { "loai": "khoi-so", "tram": 0, "chuc": 5, "donVi": 0 } },
+      { "tieuDe": "Cộng số chục", "chu": "3 chục và 2 chục là 5 chục: 30 + 20 = 50\n5 chục bớt 2 chục còn 3 chục: 50 − 20 = 30", "hinh": { "loai": "khoi-so", "tram": 0, "chuc": 5, "donVi": 0 } },
       { "tieuDe": "Cộng: đơn vị trước", "chu": "3 + 4 = 7, viết 7.\n2 + 1 = 3, viết 3.\n23 + 14 = 37", "hinh": { "loai": "dat-tinh", "a": "23", "b": "14", "phep": "+" } },
       { "tieuDe": "Trừ cũng vậy", "chu": "8 − 5 = 3, viết 3.\n4 − 2 = 2, viết 2.\n48 − 25 = 23", "hinh": { "loai": "dat-tinh", "a": "48", "b": "25", "phep": "−" } },
       { "tieuDe": "Chú ý thẳng cột", "chu": "4 là đơn vị, nên viết thẳng dưới số 2.\n2 + 4 = 6, giữ nguyên 3 chục.\n32 + 4 = 36", "hinh": { "loai": "dat-tinh", "a": "32", "b": "4", "phep": "+" } }

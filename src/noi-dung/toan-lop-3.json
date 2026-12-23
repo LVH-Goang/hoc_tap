@@ -3,8 +3,8 @@
     "baiGiang": [
       { "tieuDe": "Năm hàng của một số", "chu": "Số 42 315 có 4 chục nghìn, 2 nghìn, 3 trăm, 1 chục, 5 đơn vị.\nĐọc là: bốn mươi hai nghìn ba trăm mười lăm.", "hinh": { "loai": "bang", "cot": ["Chục nghìn", "Nghìn", "Trăm", "Chục", "Đơn vị"], "hang": [["4", "2", "3", "1", "5"]] } },
       { "tieuDe": "Hàng nào không có thì viết 0", "chu": "“Ba mươi nghìn không trăm linh sáu” viết là 30 006.\n30 006 = 30 000 + 6", "hinh": { "loai": "bang", "cot": ["Chục nghìn", "Nghìn", "Trăm", "Chục", "Đơn vị"], "hang": [["3", "0", "0", "0", "6"]] } },
-      { "tieuDe": "So sánh", "chu": "Số có nhiều chữ số hơn thì lớn hơn: 10 200 > 9 800.\nNếu bằng nhau, so sánh từ hàng cao nhất.\n45 300 > 45 180 vì 3 trăm lớn hơn 1 trăm." },
-      { "tieuDe": "Làm tròn", "chu": "Nhìn chữ số ngay bên phải hàng cần làm tròn.\nBé hơn 5: giữ nguyên. Từ 5 trở lên: thêm 1.\nĐến hàng trăm: 270 làm tròn thành 300, 43 270 làm tròn thành 43 300.", "hinh": { "loai": "tia-so", "tu": 200, "buoc": 10, "soVach": 11, "danhDau": -1 } }
+      { "tieuDe": "So sánh", "chu": "Số có nhiều chữ số hơn thì lớn hơn: 10 200 > 9 800.\nHai số có cùng số chữ số thì so từ hàng cao nhất.\n45 300 và 45 180 cùng 4 chục nghìn, 5 nghìn. 3 trăm lớn hơn 1 trăm nên 45 300 > 45 180." },
+      { "tieuDe": "Làm tròn", "chu": "Nhìn chữ số ngay bên phải hàng cần làm tròn.\nBé hơn 5: giữ nguyên. Từ 5 trở lên: thêm 1.\nĐến hàng trăm: 260 làm tròn thành 300, 43 260 làm tròn thành 43 300.", "hinh": { "loai": "tia-so", "tu": 200, "buoc": 10, "soVach": 11, "danhDau": -1 } }
     ] },
   { "ma": "T3-02", "lop": 3, "mon": "Toán", "chuDe": "Số đến 100 000", "ten": "Số La Mã", "mucTieu": ["Đọc, viết số La Mã đến XX"], "baiTruoc": ["T1-01"], "trangThai": "cho-duyet",
     "baiGiang": [
@@ -25,7 +25,7 @@
       { "tieuDe": "Mỗi lần thêm một nhóm", "chu": "6 × 3 là 6 được lấy 3 lần: 6 + 6 + 6 = 18.\nMuốn tìm 6 × 4, con thêm một lần 6 nữa: 18 + 6 = 24.", "hinh": { "loai": "chu-nhat", "dai": 6, "rong": 3, "donVi": "ô", "luoi": true } },
       { "tieuDe": "Đổi chỗ, kết quả không đổi", "chu": "7 × 4 = 28 và 4 × 7 = 28.\nThuộc bảng nhân 4 là con đã biết một phần bảng nhân 7.", "hinh": { "loai": "chu-nhat", "dai": 7, "rong": 4, "donVi": "ô", "luoi": true } },
       { "tieuDe": "Từ nhân sang chia", "chu": "8 × 6 = 48\nnên 48 : 8 = 6\nvà 48 : 6 = 8." },
-      { "tieuDe": "Mẹo bảng nhân 9", "chu": "Lấy 10 lần rồi bớt 1 lần.\n9 × 7: 10 × 7 = 70, bớt 7 còn 63.\nVậy 9 × 7 = 63." },
+      { "tieuDe": "Mẹo bảng nhân 9", "chu": "Lấy 10 lần rồi bớt 1 lần.\n7 × 9: 7 × 10 = 70, bớt 7 còn 63.\nVậy 7 × 9 = 63." },
       { "tieuDe": "Tìm số còn thiếu", "chu": "? × 5 = 35: lấy 35 : 5 = 7.\n? : 4 = 6: lấy 6 × 4 = 24.\n30 : ? = 5: lấy 30 : 5 = 6." }
     ] },
   { "ma": "T3-05", "lop": 3, "mon": "Toán", "chuDe": "Nhân và chia", "ten": "Nhân với số có một chữ số", "mucTieu": ["Đặt tính và nhân có nhớ", "Biết gấp một số lên nhiều lần"], "baiTruoc": ["T3-04", "T3-01"], "trangThai": "cho-duyet",
@@ -70,8 +70,8 @@
     "baiGiang": [
       { "tieuDe": "Chu vi là đường viền", "chu": "Đi một vòng quanh hình, độ dài đi được là chu vi.\nHình này có chu vi: 6 + 4 + 6 + 4 = 20 (cm).", "hinh": { "loai": "chu-nhat", "dai": 6, "rong": 4, "donVi": "cm" } },
       { "tieuDe": "Cách tính nhanh chu vi", "chu": "Hình chữ nhật: (chiều dài + chiều rộng) × 2.\nVí dụ (6 + 4) × 2 = 20 (cm).\nHình vuông: cạnh × 4.\nHình vuông này: 5 × 4 = 20 (cm).", "hinh": { "loai": "chu-nhat", "dai": 5, "rong": 5, "donVi": "cm" } },
-      { "tieuDe": "Diện tích là phần bên trong", "chu": "Mỗi ô vuông nhỏ là 1 cm².\nMỗi hàng có 6 ô, có 4 hàng: 6 × 4 = 24 (cm²).", "hinh": { "loai": "chu-nhat", "dai": 6, "rong": 4, "donVi": "cm", "luoi": true } },
-      { "tieuDe": "Đừng nhầm nhé", "chu": "Chu vi là đường viền, đơn vị là cm.\nDiện tích là phần bên trong, đơn vị là cm²." }
+      { "tieuDe": "Diện tích là phần bên trong", "chu": "Mỗi ô vuông nhỏ là 1 cm².\nMỗi hàng có 6 ô, có 4 hàng: 6 × 4 = 24 (cm²).\nDiện tích hình chữ nhật = chiều dài × chiều rộng.", "hinh": { "loai": "chu-nhat", "dai": 6, "rong": 4, "donVi": "cm", "luoi": true } },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Diện tích hình vuông = cạnh × cạnh.\nCạnh 5 cm: 5 × 5 = 25 (cm²).\nChu vi là đường viền, đơn vị là cm.\nDiện tích là phần bên trong, đơn vị là cm²." }
     ] },
   { "ma": "T3-11", "lop": 3, "mon": "Toán", "chuDe": "Hình học và đo lường", "ten": "Đơn vị đo", "mucTieu": ["Biết mm, g, ml, độ C", "Xem giờ đến từng 5 phút", "Biết số ngày trong tháng, số tháng trong năm"], "baiTruoc": ["T2-08", "T2-09"], "trangThai": "cho-duyet",
     "baiGiang": [

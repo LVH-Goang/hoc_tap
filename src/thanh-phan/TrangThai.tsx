@@ -33,7 +33,7 @@ export function ThongBao() {
 export class ChanLoi extends Component<{ children: ReactNode }, { loi: boolean }> {
   state = { loi: false };
   static getDerivedStateFromError() { return { loi: true }; }
-  componentDidCatch(e: unknown) { console.error(e); }
+  componentDidCatch(e: unknown) { console.error("Lỗi giao diện:", e instanceof Error ? e.name : "không rõ"); } // chỉ ghi tên lỗi, không ghi nội dung có thể chứa email hay biệt danh
   render() {
     if (!this.state.loi) return this.props.children;
     return (

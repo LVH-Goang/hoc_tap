@@ -36,7 +36,7 @@ export const LOP_1: Record<string, LoiGiai> = {
   "T1-02": {
     khoi: demKhoiSo,
     mayChuc: (d) => { const [n] = so(d, 1), x = Number(n.t); return mot(d, /mấy chục/, /mấy đơn vị/) ? Math.floor(x / 10) : x % 10; },
-    ghep: ghepHang, tronChuc: ghepHang,
+    ghep: ghepHang, tronChuc: (d) => { can(d, /chục bằng bao nhiêu\?/); return docHang(d.de); },
     noiSo: (d) => d.veTrai.map(docHang),
     dungSai: (d) => { const [n, con] = tach(d.de, /^Số (\d+) gồm (.+)\. Đúng hay sai\?$/); return bang(gt(n), docHang(con)); },
   },
@@ -81,6 +81,7 @@ export const LOP_1: Record<string, LoiGiai> = {
     kimDai: (d) => { can(d, /giờ đúng/); return mot(d, /kim dài/, /kim ngắn/) ? 12 : so(d, 1)[0]; },
   },
   "T1-09": {
+    tuLuanCong: loiVan, tuLuanTru: loiVan,
     them: loiVan, bot: loiVan, phan: loiVan,
     chonPhep: (d, t) => {
       can(d, /Chọn phép tính đúng/);

@@ -39,22 +39,33 @@ export const sDuLieuHinh = z.discriminatedUnion("loai", [
   z.object({ loai: z.literal("nhiet-ke"), do: so }),
   z.object({ loai: z.literal("hop-bong"), vang: so, do: so }),
   z.object({ loai: z.literal("dong-xu"), mat: z.enum(["ngua", "sap"]) }),
+  /** Tranh từ vựng Tiếng Anh, mã ở noi-dung/tranh-anh.ts */
+  z.object({ loai: z.literal("tranh"), ma: chu }),
 ]);
 export type DuLieuHinh = z.infer<typeof sDuLieuHinh>;
 
-const maBai = chu.regex(/^[TVAXKC][1-5]-\d\d$/);
+// A1-O1: bài ôn Tiếng Anh (B4)
+const maBai = chu.regex(/^([TVAXKC][1-5]-\d\d|A[1-5]-O\d)$/);
 const trangThai = z.enum(["cho-duyet", "da-duyet"]);
 const mucDo = z.union([z.literal(1), z.literal(2), z.literal(3)]);
+/** Đoạn bài đọc đi kèm câu đọc hiểu */
+export const sBaiDoc = z.object({ tieuDe: chu.min(1), chu: chu.min(1) });
+export type BaiDoc = z.infer<typeof sBaiDoc>;
 const sChung = {
+  baiDoc: sBaiDoc.optional(),
   id: chu.min(1),
   maBai,
   /** tên mẫu câu, để ôn lại đúng kiểu câu bé hay sai */
-  mau: chu.min(1),
+  mau: chu.min(1).max(80), // máy chủ nhận tối đa 80 ký tự
   mucDo,
   de: chu.min(1),
   hinh: sDuLieuHinh.optional(),
   giaiThich: z.array(chu.min(1)).min(2),
   loiHayGap: z.record(chu, chu).optional(),
+  /** Câu nghe (C9c): máy đọc `loi`. Không hiện `loi` trước khi bé trả lời, trừ khi bé bấm trợ giúp hoặc máy không có giọng. */
+  doc: z.object({ loi: chu.min(1), ngonNgu: z.enum(["vi-VN", "en-US", "en-GB"]) }).optional(),
+  /** Lựa chọn hiện bằng tranh: chữ lựa chọn → mã tranh. Áp dụng cho `luaChon` (chọn, nối) */
+  hinhLuaChon: z.record(chu, chu).optional(),
   trangThai,
 };
 export const sCauHoi = z.discriminatedUnion("dang", [
@@ -64,10 +75,27 @@ export const sCauHoi = z.discriminatedUnion("dang", [
     kieuSo: z.enum(["nguyen", "thap-phan", "phan-so"]), toiGian: z.boolean().optional(),
   }),
   z.object({ ...sChung, dang: z.literal("dung-sai"), dapAn: z.boolean() }),
+  /** Điền từ Tiếng Anh. `chapNhan`: các cách viết khác cũng đúng (ngoài dạng rút gọn và Anh/Mỹ đã tự nhận) */
+  z.object({ ...sChung, dang: z.literal("dien-tu"), dapAn: chu.min(1), chapNhan: z.array(chu.min(1)).optional() }),
   /** dapAn[i] là vế phải khớp với veTrai[i] */
   z.object({ ...sChung, dang: z.literal("noi"), veTrai: z.array(chu).min(2), luaChon: z.array(chu).min(2), dapAn: z.array(chu) }),
   z.object({ ...sChung, dang: z.literal("sap-xep"), luaChon: z.array(chu).min(3), dapAn: z.array(chu) }),
   z.object({ ...sChung, dang: z.literal("dong-ho"), buocPhut: so, dapAn: z.object({ gio: so, phut: so }) }),
+  /**
+   * Tự luận Toán, chấm bằng luật (không AI): bé viết từng dòng phép tính rồi đáp số. TraLoi là string[], phần tử cuối là đáp số.
+   * Máy tính lại từng dòng ("12 + 5 = 18" sai), kiểm tra `ketQuaCan` có xuất hiện và đáp số bằng `dapAn`. Cách giải khác vẫn đúng nếu các dòng đúng và đáp số đúng.
+   */
+  z.object({ ...sChung, dang: z.literal("giai-toan"), dapAn: chu, donVi: chu.optional(), ketQuaCan: z.array(chu).optional() }),
+  /**
+   * Tự luận Tiếng Việt, Tiếng Anh: bé viết câu hoặc đoạn ngắn. TraLoi là string.
+   * Máy chỉ kiểm hình thức và từ khoá (số từ, viết hoa đầu câu, dấu cuối câu, mỗi tiêu chí có ít nhất một từ trong mỗi nhóm), KHÔNG hiểu nghĩa. `dapAn` là câu mẫu để bé xem sau khi làm.
+   */
+  z.object({
+    ...sChung, dang: z.literal("viet-cau"), dapAn: chu.min(1),
+    toiThieuTu: so, toiDaTu: so.optional(),
+    tieuChi: z.array(z.object({ ten: chu.min(1), nhom: z.array(z.array(chu.min(1)).min(1)).min(1) })).min(1),
+    vietHoaDauCau: z.boolean().optional(), dauCuoiCau: z.boolean().optional(),
+  }),
 ]);
 export type CauHoi = z.infer<typeof sCauHoi>;
 export type TraLoi = string | boolean | string[] | { gio: number; phut: number };
@@ -83,6 +111,13 @@ export const sBaiHoc = z.object({
   mucTieu: z.array(chu).min(1),
   baiTruoc: z.array(chu),
   baiGiang: z.array(sBuocGiang).min(3).max(6),
+  /** Chỉ bài viết văn (V2-06, V3-06, V4-06, V5-06): không chấm tự động, bé xem cùng phụ huynh */
+  vietVan: z.object({ deBai: chu.min(1), danY: z.array(chu.min(1)).min(3), goiY: z.array(chu.min(1)).min(3), tuKiemTra: z.array(chu.min(1)).min(6) }).optional(),
+  /** Bài Tiếng Anh (C9c): từ mới và mẫu câu cho các bước nghe, nhìn, nói theo */
+  tiengAnh: z.object({
+    tu: z.array(z.object({ en: chu.min(1), vi: chu.min(1), tranh: chu.optional() })).min(3),
+    mau: z.array(z.object({ en: chu.min(1), vi: chu.min(1) })).min(1),
+  }).optional(),
   trangThai,
 });
 export type BaiHoc = z.infer<typeof sBaiHoc>;

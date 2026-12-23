@@ -39,7 +39,7 @@
     ] },
   { "ma": "T5-06", "lop": 5, "mon": "Toán", "chuDe": "Tỉ số và phần trăm", "ten": "Tỉ số phần trăm", "mucTieu": ["Tìm tỉ số phần trăm của hai số", "Tìm giá trị phần trăm của một số"], "baiTruoc": ["T5-04", "T5-05"], "trangThai": "cho-duyet",
     "baiGiang": [
-      { "tieuDe": "Phần trăm là gì?", "chu": "Phần trăm là số phần khi chia tất cả thành 100 phần.\n{1/4} = {25/100} = 25%\nViết dưới dạng số thập phân: 25% = 0,25.", "hinh": { "loai": "phan-so", "tu": 1, "mau": 4, "kieu": "tron" } },
+      { "tieuDe": "Phần trăm là gì?", "chu": "25% nghĩa là 25 phần trong 100 phần bằng nhau.\n{1/4} = {25/100} = 25%\nViết dưới dạng số thập phân: 25% = 0,25.", "hinh": { "loai": "phan-so", "tu": 1, "mau": 4, "kieu": "tron" } },
       { "tieuDe": "Tìm tỉ số phần trăm", "chu": "Lớp có 40 bạn, 12 bạn biết bơi.\nLấy phần cần tìm chia cho tất cả: 12 : 40 = 0,3.\nNhân với 100: 0,3 × 100 = 30. Vậy là 30%." },
       { "tieuDe": "Tìm phần trăm của một số", "chu": "Tìm 20% của 150.\nTìm 1% trước: 150 : 100 = 1,5.\n20% là: 1,5 × 20 = 30." },
       { "tieuDe": "Giảm giá", "chu": "Chiếc áo giá 200 000 đồng, giảm giá 25%.\nSố tiền được giảm: 200 000 : 100 × 25 = 50 000 (đồng)\nGiá còn lại: 200 000 − 50 000 = 150 000 (đồng)" },
@@ -97,13 +97,13 @@
       { "tieuDe": "Quãng đường và thời gian", "chu": "Quãng đường = vận tốc × thời gian\n40 km/giờ trong 2 giờ: 40 × 2 = 80 (km)\nThời gian = quãng đường : vận tốc\n200 km với 50 km/giờ: 200 : 50 = 4 (giờ)" },
       { "tieuDe": "Hai xe gặp nhau", "chu": "Hai xe cách nhau 180 km, đi ngược chiều, vận tốc 40 km/giờ và 50 km/giờ.\nMỗi giờ hai xe gần nhau thêm 40 + 50 = 90 (km).\nGặp nhau sau: 180 : 90 = 2 (giờ)." },
       { "tieuDe": "Xe sau đuổi xe trước", "chu": "Xe máy đi 35 km/giờ, đuổi theo xe đạp đi 15 km/giờ ở phía trước, cách 40 km.\nMỗi giờ xe máy gần thêm 35 − 15 = 20 (km).\nĐuổi kịp sau: 40 : 20 = 2 (giờ)." },
-      { "tieuDe": "Đừng nhầm giờ với phút", "chu": "1 giờ có 60 phút, nên 30 phút = 0,5 giờ.\n1 giờ 30 phút = 1,5 giờ, không phải 1,3 giờ.\nĐi 40 km/giờ trong 1 giờ 30 phút: 40 × 1,5 = 60 (km)", "hinh": { "loai": "dong-ho", "gio": 1, "phut": 30 } }
+      { "tieuDe": "Đừng nhầm giờ với phút", "chu": "1 giờ có 60 phút, nên 30 phút = 0,5 giờ.\n1 giờ 30 phút = 1,5 giờ, không phải 1,3 giờ.\nĐi 40 km/giờ trong 1 giờ 30 phút: 40 × 1,5 = 60 (km)" }
     ] },
   { "ma": "T5-14", "lop": 5, "mon": "Toán", "chuDe": "Đo lường và giải toán", "ten": "Toán có lời văn", "mucTieu": ["Giải bài toán có nhiều bước tính", "Đổi về cùng đơn vị và thử lại kết quả"], "baiTruoc": ["T4-14", "T5-06", "T5-10", "T5-12"], "trangThai": "cho-duyet",
     "baiGiang": [
       { "tieuDe": "Chia bài toán thành bước nhỏ", "chu": "Cửa hàng có 300 kg gạo. Buổi sáng bán 20% số gạo, buổi chiều bán 45 kg. Còn lại bao nhiêu gạo?\nCon tự hỏi: muốn biết còn lại thì phải biết gì trước?\nPhải biết buổi sáng bán bao nhiêu." },
       { "tieuDe": "Làm từng bước", "chu": "Buổi sáng bán: 300 : 100 × 20 = 60 (kg)\nCòn lại: 300 − 60 − 45 = 195 (kg)\nThử lại: 195 + 45 + 60 = 300. Đúng rồi!" },
-      { "tieuDe": "Đổi về cùng đơn vị", "chu": "Lát nền phòng này bằng gạch vuông cạnh 50 cm.\nNền phòng: 5 × 4 = 20 (m²) = 200 000 (cm²)\nMột viên: 50 × 50 = 2 500 (cm²)\nSố viên: 200 000 : 2 500 = 80 (viên)", "hinh": { "loai": "chu-nhat", "dai": 5, "rong": 4, "donVi": "m" } },
+      { "tieuDe": "Đổi về cùng đơn vị", "chu": "Nền phòng dài 5 m, rộng 4 m, lát gạch vuông cạnh 50 cm. Cần bao nhiêu viên?\nNền phòng: 5 × 4 = 20 (m²) = 200 000 (cm²)\nMột viên: 50 × 50 = 2 500 (cm²)\nSố viên: 200 000 : 2 500 = 80 (viên)", "hinh": { "loai": "chu-nhat", "dai": 5, "rong": 4, "donVi": "m" } },
       { "tieuDe": "Tính từng chặng", "chu": "Xe đi 2 giờ với vận tốc 40 km/giờ, rồi 1 giờ với vận tốc 50 km/giờ.\nChặng đầu: 40 × 2 = 80 (km). Chặng sau: 50 × 1 = 50 (km).\nCả quãng đường: 80 + 50 = 130 (km)." },
       { "tieuDe": "Đừng nhầm nhé", "chu": "Đừng cộng hai vận tốc rồi nhân với tổng thời gian.\nĐừng trừ 20 kg khi đề cho 20%.\nTrước khi trả lời, con đọc lại câu hỏi và ghi đúng đơn vị." }
     ] }

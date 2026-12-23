@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { cauDangLam, dienTraLoi, docKho, taoBe } from "./chung";
+import { cauDangLam, dienTraLoi, docKho, moHetLuong, taoBe } from "./chung";
 
 for (const lop of [1, 3, 5]) test(`lớp ${lop}: chọn lớp, học bài, làm 10 câu, xem kết quả`, async ({ page }) => {
   await taoBe(page, lop);
@@ -34,17 +34,13 @@ for (const lop of [1, 3, 5]) test(`lớp ${lop}: chọn lớp, học bài, làm 
   await expect(page.getByText("Vườn hôm nay đã đủ nước!")).toBeVisible();
 });
 
-test("thanh chính chỉ có mục đã làm; lớp 3 tìm và lọc được bài", async ({ page }) => {
+test("thanh chính chỉ có mục đã làm; lớp 3 mở hết bài ngay ở Vườn", async ({ page }) => {
   await taoBe(page, 3);
   const thanh = page.getByRole("navigation", { name: "Thanh chính" });
-  await expect(thanh.getByRole("link")).toHaveText(["Vườn", "Bài học"]);
-  await thanh.getByRole("link", { name: "Bài học" }).click();
-  const bai = page.locator(".luong-bai li"); const tong = 13; await expect(bai).toHaveCount(tong); // đợi màn hình vẽ xong rồi mới đếm
-  await page.getByLabel("Tìm bài").fill("chu vi"); await expect(bai).toHaveCount(1);
-  await page.getByLabel("Tìm bài").fill("phan so"); await expect(bai.first()).toContainText("phân số");
-  await page.getByLabel("Tìm bài").fill("khủng long"); await expect(page.getByText("Không có bài nào như vậy.")).toBeVisible();
-  await page.getByRole("button", { name: "Xem tất cả bài" }).click(); await expect(bai).toHaveCount(tong);
-  await page.locator(".loc label", { hasText: "Vững" }).click(); await expect(bai).toHaveCount(0);
-  await page.locator(".loc label", { hasText: "Mới" }).click(); await expect(bai).toHaveCount(tong);
+  await expect(thanh.getByRole("link")).toHaveText(["Vườn", "Ôn tập", "Trò chơi", "Công cụ"]); // Ôn tập thêm vào thanh chính theo yêu cầu người dùng; chưa có câu cần ôn nên không có chấm đỏ
+  await moHetLuong(page);
+  await expect(page.locator(".bai-luong li")).toHaveCount(13); // 13 bài Toán lớp 3, đợi màn hình vẽ xong rồi mới đếm
+  await page.locator("li[data-mo]").filter({ has: page.locator("button.xem-ca") }).first().locator("button.luong").click(); // gập một luống có hơn 3 bài (luống ít bài vốn không có nút "Thu gọn")
+  await expect(page.locator(".bai-luong li")).not.toHaveCount(13);
 });
-test("lớp 1 không có ô tìm bài", async ({ page }) => { await taoBe(page, 1); await page.goto("/#/mon/toan"); await expect(page.locator(".luong-bai li")).toHaveCount(9); await expect(page.getByLabel("Tìm bài")).toHaveCount(0); });
+test("lớp 1 mở hết các luống thấy đủ 9 bài", async ({ page }) => { await taoBe(page, 1); await moHetLuong(page); await expect(page.locator(".bai-luong li")).toHaveCount(9); });

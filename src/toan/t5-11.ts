@@ -1,3 +1,4 @@
+import { ketLuan } from "./buoc-tinh";
 import { vs, tp, dien, raSo, dienDau, boSinh } from "./cong-cu";
 
 const DOI = [["km²", "ha", 100], ["ha", "m²", 10000], ["km²", "m²", 1000000], ["dm³", "cm³", 1000], ["m³", "dm³", 1000]] as const;
@@ -14,7 +15,7 @@ export default boSinh("T5-11", 1000000000, {
   },
   3: {
     raTP: (r) => { const [a, b, h] = r.chon([DOI[0], DOI[3], DOI[4]]), n = r.lap(() => r.so(11, h * 3), (x) => x % 10 !== 0), l = so0(h); return raSo(r, `Viết dưới dạng số thập phân:\n${vs(n)} ${b} = ? ${a}`, tp(n, l), [[tp(n, l - 1), `Con nhớ: ${vs(h)} ${b} = 1 ${a}.`], [tp(n, l + 1), `Con nhớ: ${vs(h)} ${b} = 1 ${a}.`]], [`Chia cho ${vs(h)}: dời dấu phẩy sang trái ${l} chữ số.`, `${vs(n)} ${b} = ${tp(n, l)} ${a}`]); },
-    soSanh: (r) => { const [a, b, h] = r.chon(DOI), n = r.so(11, 49), x = (n * h) / 10, y = r.chon([x, n * h, x / 10 >= 1 && x % 10 === 0 ? x / 10 : x + 1, x - 1]); return dienDau(`${tp(n, 1)} ${a}`, `${vs(y)} ${b}`, x - y, ["Đổi về cùng một đơn vị rồi mới so sánh.", `${tp(n, 1)} ${a} = ${vs(x)} ${b}. So sánh với ${vs(y)} ${b}.`]); },
+    soSanh: (r) => { const [a, b, h] = r.chon(DOI), n = r.so(11, 49), x = (n * h) / 10, y = r.chon([x, n * h, x / 10 >= 1 && x % 10 === 0 ? x / 10 : x + 1, x - 1]); return dienDau(`${tp(n, 1)} ${a}`, `${vs(y)} ${b}`, x - y, ["Đổi về cùng một đơn vị rồi mới so sánh.", `${tp(n, 1)} ${a} = ${vs(x)} ${b}. So sánh với ${vs(y)} ${b}.`, ketLuan(x, y, `${tp(n, 1)} ${a}`, `${vs(y)} ${b}`, `${vs(x)} ${b}`, `${vs(y)} ${b}`)]); },
     ghep: (r) => { const [a, b, h] = r.chon([DOI[0], DOI[3], DOI[4]]), n = r.so(1, 20), m = r.so(1, h - 1); return dien(`Điền số thích hợp:\n${n} ${a} ${m} ${b} = ? ${b}`, n * h + m, [`Đổi ${n} ${a} = ${vs(n * h)} ${b} trước.`, `${vs(n * h)} + ${m} = ${vs(n * h + m)} (${b})`], { sai: [[n + m, "Con đổi về cùng đơn vị rồi mới cộng."]] }); },
   },
 });

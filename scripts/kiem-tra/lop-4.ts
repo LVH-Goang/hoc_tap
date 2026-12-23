@@ -1,6 +1,6 @@
 import { KhongDoc, type Q, bang, chia, docLaMa, donViTrong, q, soSanh, tinh } from "./dai-so";
 import { DAC_DIEM } from "./kien-thuc";
-import { type De, type Giai, type LoiGiai, type May, can, cauHoi, chonMot, gt, hinh, hoiBen, mot, so, tach, vietSo, xepTheo } from "./loi-giai";
+import { type De, type Giai, type LoiGiai, type May, can, cauHoi, chonMot, docSo, gt, hinh, hoiBen, mot, so, tach, vietSo, xepTheo } from "./loi-giai";
 import { demHinh, tenHinh } from "./lop-1";
 import { nhacTen, nhieuNhat } from "./lop-2";
 import { lamTronSo, sau, thuocHang } from "./lop-3";
@@ -32,7 +32,7 @@ const haiTich: Giai = (d, t) => { const [a, b, c, e] = so(d, 4), x = t`${b} × $
 
 export const LOP_4: Record<string, LoiGiai> = {
   "T4-01": {
-    viet: vietSo, hang: thuocHang, tron: lamTronSo,
+    doc: docSo, viet: vietSo, hang: thuocHang, tron: lamTronSo,
     chanLe: (d) => { const chan = mot(d, /số chẵn/, /số lẻ/); return chonMot(d, (x) => (gt(x).t % 2n === 0n) === chan); },
     giaTri: (d) => { can(d, /Giá trị của chữ số/); const [c, n] = so(d, 2), s = n.t.toString(), i = s.indexOf(c.t.toString()); if (i < 0 || s.lastIndexOf(c.t.toString()) !== i) throw new Error("chữ số phải có đúng một lần"); return q(c.t * 10n ** BigInt(s.length - 1 - i)); },
     chanLienTiep: (d, t) => { const [n] = so(d, 1), chan = mot(d, /^Số chẵn liền sau số chẵn/, /^Số lẻ liền sau số lẻ/); if ((n.t % 2n === 0n) !== chan) throw new Error("số đã cho không chẵn lẻ như đề nói"); return t`${n} + 2`; },
@@ -40,6 +40,7 @@ export const LOP_4: Record<string, LoiGiai> = {
   "T4-02": {}, "T4-03": {},
   "T4-04": { thayChu: bieuThucChu, thayChu2: bieuThucChu, haiChu: bieuThucChu },
   "T4-05": {
+    tuLuanBonNgay: (d, t) => { can(d, /^(Bốn|Trong bốn) .+ Trung bình mỗi/); return trungBinh(t, so(d, 4)); },
     hai: tbc, ba: tbc, bon: tbc, baLon: tbc,
     loiVan: (d, t) => { can(d, /^Ba .+ Trung bình mỗi/); return trungBinh(t, so(d, 3)); },
     timSo: (d, t) => { can(d, /Trung bình cộng của hai số là .+ Số thứ nhất là .+ Số thứ hai là/); const [m, a] = so(d, 2), x = t`${m} × 2`; return t`${x} − ${a}`; },
@@ -52,6 +53,11 @@ export const LOP_4: Record<string, LoiGiai> = {
     },
   },
   "T4-06": {
+    tuLuanTongHieu: (d, t) => {
+      const [a, b] = so(d, 2), cau = d.de.split(/(?<=\.)\s/).find((x) => /(nhiều|dài) hơn/.test(x)) ?? "";
+      const [x, y] = tach(cau, /^(.+?) (?:nhiều|dài) hơn (.+?) \d+(?![\p{L}\d]) /u);
+      return tongHieu(t, a, b, hoiBen(x, y, cauHoi({ ...d, de: d.de.split("\n")[0] })) === 1);
+    },
     tim: tongHieuSo, timLon: tongHieuSo,
     loiVan: (d, t) => {
       const [a, b] = so(d, 2), cau = d.de.split(/(?<=\.)\s/).find((x) => /(nhiều|dài) hơn/.test(x)) ?? "";
@@ -71,7 +77,7 @@ export const LOP_4: Record<string, LoiGiai> = {
     phanSoCua: (d, t) => { can(d, / của .+ là bao nhiêu/); const [f, n] = so(d, 2); return t`${n} × ${f}`; },
     loiVan: (d, t) => { can(d, /(đã \p{L}+) \{.+ \1 bao nhiêu|(biết bơi)\. Có bao nhiêu .+ \2\?|là (?:con )?(.+?)\. Có bao nhiêu (?:con )?\3\?/u); // hỏi đúng phần mà phân số nói tới
       const [n, f] = so(d, 2); return t`${n} × ${f}`; },
-    dienTich: (d, t) => { can(d, /hình chữ nhật có hai cạnh .+ Diện tích là/); const [a, b] = so(d, 2); return t`${a} × ${b}`; },
+    dienTich: (d, t) => { can(d, /hình chữ nhật có chiều dài .+ chiều rộng .+ Diện tích là/); const [a, b] = so(d, 2); return t`${a} × ${b}`; },
   },
   "T4-10": {
     tenGoc: (d) => { can(d, /góc gì/); return loaiGoc(hinh(d, "goc").do); },
@@ -118,6 +124,9 @@ export const LOP_4: Record<string, LoiGiai> = {
     xep: (d) => xepTheo(d, (x) => { const c = cot(d).find((y) => y.ten === x); if (!c) throw new KhongDoc(`không có cột “${x}”`); return q(c.so); }),
   },
   "T4-14": {
+    tuLuanTien: (d, t) => { can(d, /giá .+ và .+ giá .+ phải trả bao nhiêu/); return haiTich(d, t); },
+    // tổng đi trước hoặc đi sau số phần tuỳ câu chữ: số lớn hơn trong hai số đầu là tổng
+    tuLuanRut: (d, t) => { can(d, /như nhau|Cứ như thế|như vậy/); const [p, r, c] = so(d, 3), [tong, n] = soSanh(p, r) > 0 ? [p, r] : [r, p], x = t`${tong} : ${n}`; return t`${x} × ${c}`; },
     truChia: (d, t) => { can(d, /Sau khi bán|tặng/, /còn lại (đóng|chia) đều/); const [a, b, c] = so(d, 3), x = t`${a} − ${b}`; return t`${x} : ${c}`; },
     gapBot: (d, t) => { can(d, /gấp .+ lần .+ ít hơn/); const [a, b, c] = so(d, 3), x = t`${a} × ${b}`; return t`${x} − ${c}`; },
     haiTich: (d, t) => { can(d, /mỗi .+ và .+ mỗi .+ Có tất cả/); return haiTich(d, t); },

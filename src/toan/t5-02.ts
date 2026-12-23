@@ -35,7 +35,7 @@ export default boSinh("T5-02", 100000, {
       const n = r.lap(() => r.so(101, 9999), (x) => x % 10 !== 0 && x % 100 < 95 && x % 100 > 10), xuong = Math.floor(n / 10), kq = n % 10 >= 5 ? xuong + 1 : xuong;
       return raSo(r, `Làm tròn số ${tp(n, 2)} đến hàng phần mười.`, tp(kq, 1),
         [[tp(kq === xuong ? xuong + 1 : xuong, 1), "Con xem chữ số hàng phần trăm: từ 5 trở lên thì làm tròn lên."], [tp(Math.round(n / 100), 0), "Con vừa làm tròn đến số tự nhiên."]],
-        [`Chữ số hàng phần trăm là ${n % 10}. ${n % 10 >= 5 ? "Từ 5 trở lên thì làm tròn lên." : "Bé hơn 5 thì làm tròn xuống."}`, `${tp(n, 2)} làm tròn thành ${tp(kq, 1)}`]);
+        ["Làm tròn đến hàng phần mười thì con cần nhìn chữ số ở hàng nào?", `Chữ số hàng phần trăm là ${n % 10}. ${n % 10 >= 5 ? "Từ 5 trở lên thì làm tròn lên." : "Bé hơn 5 thì làm tròn xuống."}`, `${tp(n, 2)} làm tròn thành ${tp(kq, 1)}`]);
     },
     bangNhau: (r) => {
       const n = soLe(r, 1, 1, 60), s = tp(n, 1), ng = Math.floor(n / 10), le = n % 10;
@@ -54,7 +54,7 @@ export default boSinh("T5-02", 100000, {
       const n = r.lap(() => r.so(201, 9999), (x) => x % 10 !== 0), dv = Math.floor(n / 100), pm = Math.floor(n / 10) % 10, kq = pm >= 5 ? dv + 1 : dv;
       return raSo(r, `Làm tròn số ${tp(n, 2)} đến số tự nhiên gần nhất.`, kq,
         [[kq === dv ? dv + 1 : dv, "Con xem chữ số hàng phần mười nhé."], [tp(Math.round(n / 10), 1), "Con vừa làm tròn đến hàng phần mười."]],
-        [`Nhìn chữ số hàng phần mười: ${pm}. ${pm >= 5 ? "Từ 5 trở lên thì làm tròn lên." : "Bé hơn 5 thì làm tròn xuống."}`, `${tp(n, 2)} làm tròn thành ${kq}`]);
+        ["Làm tròn đến số tự nhiên thì con cần nhìn chữ số ở hàng nào?", `Nhìn chữ số hàng phần mười: ${pm}. ${pm >= 5 ? "Từ 5 trở lên thì làm tròn lên." : "Bé hơn 5 thì làm tròn xuống."}`, `${tp(n, 2)} làm tròn thành ${kq}`]);
     },
     noiPhanSo: (r) => {
       const t = r.so(1, 9), cap = [[`{${t}/10}`, tp(t, 1)], [`{${t}/100}`, tp(t, 2)], [`{${t}/1000}`, tp(t, 3)]] as const;

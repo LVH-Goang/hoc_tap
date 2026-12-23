@@ -1,3 +1,4 @@
+import { ketLuan } from "./buoc-tinh";
 import { vs, chon, dien, raSo, dienDau, boSinh, ten } from "./cong-cu";
 import { docChu } from "./doc-so";
 
@@ -20,8 +21,8 @@ export default boSinh("T3-11", 100000, {
   },
   3: {
     khoangGio: (r) => { const g = r.so(6, 10), p = r.so(1, 5) * 5, k = r.so(2, 6) * 5; return raSo(r, `Bạn ${ten(r)} bắt đầu học lúc ${g} giờ ${p} phút và học trong ${k} phút. Bạn học xong lúc ${g} giờ mấy phút?`, p + k, [[k, "Con cộng thêm số phút lúc bắt đầu."], [p, "Đó là lúc bắt đầu."]], ["Lấy số phút lúc bắt đầu cộng với thời gian học.", `${p} + ${k} = ${p + k}. Bạn học xong lúc ${g} giờ ${p + k} phút.`], { donVi: "phút" }); },
-    soSanh: (r) => { const [a, b, h] = r.chon(DOI), n = r.so(1, 9), x = n * h, y = r.lap(() => r.chon([x, x + (h === 10 ? 1 : 10), x - (h === 10 ? 1 : 100), n * 100]), (k) => k > 0); return dienDau(`${n} ${a}`, `${vs(y)} ${b}`, x - y, ["Đổi về cùng một đơn vị rồi mới so sánh.", `${n} ${a} = ${vs(x)} ${b}. So sánh với ${vs(y)} ${b}.`]); },
+    soSanh: (r) => { const [a, b, h] = r.chon(DOI), n = r.so(1, 9), x = n * h, y = r.lap(() => r.chon([x, x + (h === 10 ? 1 : 10), x - (h === 10 ? 1 : 100), n * 100]), (k) => k > 0); return dienDau(`${n} ${a}`, `${vs(y)} ${b}`, x - y, ["Đổi về cùng một đơn vị rồi mới so sánh.", `${n} ${a} = ${vs(x)} ${b}. So sánh với ${vs(y)} ${b}.`, ketLuan(x, y, `${n} ${a}`, `${vs(y)} ${b}`, `${vs(x)} ${b}`, `${vs(y)} ${b}`)]); },
     nhietDo: (r) => { const a = r.so(18, 28), k = r.so(2, 9), n = r.co(); return raSo(r, `Buổi sáng nhiệt độ là ${a} °C. Buổi ${n ? "trưa tăng thêm" : "tối giảm đi"} ${k} °C. Nhiệt độ buổi ${n ? "trưa" : "tối"} là bao nhiêu?`, n ? a + k : a - k, [[n ? a - k : a + k, n ? "Tăng thêm thì làm phép cộng." : "Giảm đi thì làm phép trừ."]], [`Buổi ${n ? "trưa" : "tối"} nóng hơn hay mát hơn buổi sáng?`, n ? "Tăng thêm thì làm phép cộng." : "Giảm đi thì làm phép trừ.", `${a} ${n ? "+" : "−"} ${k} = ${n ? a + k : a - k} (°C)`], { donVi: "°C" }); },
-    tongNang: (r) => { const a = r.so(2, 8) * 100, b = r.so(1, 9 - a / 100 || 1) * 100, [t, v] = r.chon([["Túi", "đường"], ["Hộp", "sữa bột"], ["Túi", "đỗ xanh"], ["Rổ", "nấm"]] as const); return raSo(r, `${t} có ${a} g ${v}. Cần thêm bao nhiêu gam ${v} nữa để được 1 kg?`, 1000 - a, [[a, "Đó là số đã có."], [1000 - a + b, "1 kg = 1 000 g nhé."], [900 - a], [1200 - a]], [`1 kg = ${vs(1000)} g.`, `${vs(1000)} − ${a} = ${1000 - a} (g)`], { donVi: "g" }); },
+    tongNang: (r) => { const a = r.so(2, 8) * 100, [t, v] = r.chon([["Túi", "đường"], ["Hộp", "sữa bột"], ["Túi", "đỗ xanh"], ["Rổ", "nấm"]] as const); return raSo(r, `${t} có ${a} g ${v}. Cần thêm bao nhiêu gam ${v} nữa để được 1 kg?`, 1000 - a, [[a, "Đó là số đã có."], [900 - a], [1200 - a]], [`1 kg = ${vs(1000)} g.`, `${vs(1000)} − ${a} = ${1000 - a} (g)`], { donVi: "g" }); },
   },
 });

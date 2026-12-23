@@ -1,5 +1,6 @@
 import { ghiSoDo } from "./buoc-tinh";
 import { vs, ps, ucln, type May, chon, raSo, boSinh } from "./cong-cu";
+import { giaiToan } from "./giai-toan";
 
 const tiLe = (r: May) => r.lap(() => { const b = r.so(2, 7); return [r.so(1, b - 1), b]; }, ([a, b]) => ucln(a, b) === 1);
 const giai = (r: May, de: string, a: number, b: number, k: number, tong: boolean, lon: boolean, donVi?: string, nhan: [string, string] = ["Số bé", "Số lớn"], vat?: string) => {
@@ -16,10 +17,21 @@ export default boSinh("T5-05", 100000, {
   },
   2: {
     tongTi: (r) => { const [a, b] = tiLe(r), k = phan(r, 3, 25, a + b), lon = r.co(); return giai(r, `Tổng hai số là ${(a + b) * k}. Tỉ số của số bé và số lớn là ${ps(a, b)}. Số ${lon ? "lớn" : "bé"} là bao nhiêu?`, a, b, k, true, lon); },
-    hieuTi: (r) => { const [a, b] = tiLe(r), k = phan(r, 3, 25, b - a), lon = r.co(); return giai(r, `Hiệu hai số là ${(b - a) * k}. Tỉ số của số bé và số lớn là ${ps(a, b)}. Số ${lon ? "lớn" : "bé"} là bao nhiêu?`, a, b, k, false, lon); },
+    hieuTi: (r) => { const lon = r.co(), [a, b] = r.lap(() => tiLe(r), ([x, y]) => lon || y !== 2 * x), k = phan(r, 3, 25, b - a); return giai(r, `Hiệu hai số là ${(b - a) * k}. Tỉ số của số bé và số lớn là ${ps(a, b)}. Số ${lon ? "lớn" : "bé"} là bao nhiêu?`, a, b, k, false, lon); },
   },
   3: {
+    tuLuanTongTi: (r) => {
+      const [a, b] = tiLe(r), k = phan(r, 4, 12, a + b), lon = r.co(), t = (a + b) * k, f = ps(a, b), p = a + b;
+      const [de, dv] = r.chon([
+        [`Đoàn tham quan có ${t} bạn. Số bạn nam bằng ${f} số bạn nữ. Có bao nhiêu bạn ${lon ? "nữ" : "nam"}?`, "bạn"],
+        [`Một cửa hàng có ${t} kg gạo nếp và gạo tẻ. Số gạo nếp bằng ${f} số gạo tẻ. Cửa hàng có bao nhiêu ki-lô-gam gạo ${lon ? "tẻ" : "nếp"}?`, "kg"],
+        [`Khu vườn có ${t} cây cam và cây chanh. Số cây cam bằng ${f} số cây chanh. Có bao nhiêu cây ${lon ? "chanh" : "cam"}?`, "cây"],
+        [`Hai bể chứa ${t} lít nước. Lượng nước ở bể nhỏ bằng ${f} lượng nước ở bể to. Bể ${lon ? "to" : "nhỏ"} chứa bao nhiêu lít nước?`, "lít"],
+      ] as const);
+      const kq = (lon ? b : a) * k;
+      return giaiToan(de, kq, "Vẽ sơ đồ theo số phần, tìm giá trị một phần rồi tìm số cần hỏi.", [`${a} + ${b} = ${p} (phần)`, ...((lon ? b : a) === 1 ? [`${vs(t)} : ${p} = ${k} (${dv})`] : [`${vs(t)} : ${p} = ${k}`, `${k} × ${lon ? b : a} = ${vs(kq)} (${dv})`])], { donVi: dv, ketQuaCan: [k] });
+    },
     tongVan: (r) => { const [a, b] = tiLe(r), k = phan(r, 4, 12, a + b), lon = r.co(), t = (a + b) * k, f = ps(a, b); const [de, dv, n, vat] = r.chon([[`Đoàn tham quan có ${t} bạn. Số bạn nam bằng ${f} số bạn nữ. Có bao nhiêu bạn ${lon ? "nữ" : "nam"}?`, "bạn", ["Nam", "Nữ"]], [`Hai kho chứa ${t} tấn thóc. Số thóc ở kho A bằng ${f} số thóc ở kho B. Kho ${lon ? "B" : "A"} chứa bao nhiêu thóc?`, "tấn", ["Kho A", "Kho B"], "thóc"], [`Khu vườn có ${t} cây cam và cây chanh. Số cây cam bằng ${f} số cây chanh. Có bao nhiêu cây ${lon ? "chanh" : "cam"}?`, "cây", ["Cam", "Chanh"]]] as [string, string, [string, string], string?][]); return giai(r, de, a, b, k, true, lon, dv, n, vat); },
-    hieuVan: (r) => { const [a, b] = tiLe(r), k = phan(r, 4, 12, b - a), lon = r.co(), h = (b - a) * k, f = ps(a, b); const [de, dv, n, vat] = r.chon([[`Cửa hàng bán gạo nếp ít hơn gạo tẻ ${h} kg. Số gạo nếp bằng ${f} số gạo tẻ. Cửa hàng bán bao nhiêu gạo ${lon ? "tẻ" : "nếp"}?`, "kg", ["Nếp", "Tẻ"], "gạo"], [`Sợi dây xanh ngắn hơn sợi dây đỏ ${h} m. Sợi dây xanh dài bằng ${f} sợi dây đỏ. Sợi dây ${lon ? "đỏ" : "xanh"} dài bao nhiêu?`, "m", ["Xanh", "Đỏ"], "dây"], [`Tổ Một thu ít hơn tổ Hai ${h} kg giấy vụn. Số giấy tổ Một thu bằng ${f} số giấy tổ Hai thu. Tổ ${lon ? "Hai" : "Một"} thu bao nhiêu giấy vụn?`, "kg", ["Tổ Một", "Tổ Hai"], "giấy"]] as [string, string, [string, string], string?][]); return giai(r, de, a, b, k, false, lon, dv, n, vat); },
+    hieuVan: (r) => { const lon = r.co(), [a, b] = r.lap(() => tiLe(r), ([x, y]) => lon || y !== 2 * x), k = phan(r, 4, 12, b - a), h = (b - a) * k, f = ps(a, b); const [de, dv, n, vat] = r.chon([[`Cửa hàng bán gạo nếp ít hơn gạo tẻ ${h} kg. Số gạo nếp bằng ${f} số gạo tẻ. Cửa hàng bán bao nhiêu gạo ${lon ? "tẻ" : "nếp"}?`, "kg", ["Nếp", "Tẻ"], "gạo"], [`Sợi dây xanh ngắn hơn sợi dây đỏ ${h} m. Sợi dây xanh dài bằng ${f} sợi dây đỏ. Sợi dây ${lon ? "đỏ" : "xanh"} dài bao nhiêu?`, "m", ["Xanh", "Đỏ"], "dây"], [`Tổ Một thu ít hơn tổ Hai ${h} kg giấy vụn. Số giấy tổ Một thu bằng ${f} số giấy tổ Hai thu. Tổ ${lon ? "Hai" : "Một"} thu bao nhiêu giấy vụn?`, "kg", ["Tổ Một", "Tổ Hai"], "giấy"]] as [string, string, [string, string], string?][]); return giai(r, de, a, b, k, false, lon, dv, n, vat); },
   },
 });

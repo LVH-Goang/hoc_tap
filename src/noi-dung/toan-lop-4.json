@@ -11,17 +11,17 @@
     "baiGiang": [
       { "tieuDe": "Đặt tính thẳng hàng", "chu": "Viết hàng đơn vị thẳng hàng đơn vị, hàng chục thẳng hàng chục.\nRồi tính từ phải sang trái.", "hinh": { "loai": "dat-tinh", "a": "48 265", "b": "27 518", "phep": "+" } },
       { "tieuDe": "Cộng có nhớ", "chu": "5 cộng 8 bằng 13, viết 3 nhớ 1.\n6 cộng 1 bằng 7, thêm 1 bằng 8. Rồi 2 cộng 5 bằng 7.\n8 cộng 7 bằng 15, viết 5 nhớ 1. 4 cộng 2 bằng 6, thêm 1 bằng 7.\nVậy 48 265 + 27 518 = 75 783.", "hinh": { "loai": "dat-tinh", "a": "48 265", "b": "27 518", "phep": "+" } },
-      { "tieuDe": "Trừ có nhớ", "chu": "2 không trừ được 5. Lấy 12 trừ 5 bằng 7, nhớ 1.\n3 thêm 1 bằng 4. 8 trừ 4 bằng 4.\nLấy 14 trừ 7 bằng 7, nhớ 1. Cứ thế tính tiếp.\nVậy 63 482 − 21 735 = 41 747.", "hinh": { "loai": "dat-tinh", "a": "63 482", "b": "21 735", "phep": "−" } },
+      { "tieuDe": "Trừ có nhớ", "chu": "2 không trừ được 5. Lấy 12 − 5 = 7, viết 7 nhớ 1.\n3 thêm 1 là 4, 8 − 4 = 4, viết 4.\n4 không trừ được 7. Lấy 14 − 7 = 7, viết 7 nhớ 1.\n1 thêm 1 là 2, 3 − 2 = 1, viết 1.\n6 − 2 = 4, viết 4.\nVậy 63 482 − 21 735 = 41 747.", "hinh": { "loai": "dat-tinh", "a": "63 482", "b": "21 735", "phep": "−" } },
       { "tieuDe": "Tìm số chưa biết", "chu": "Tìm số hạng: lấy tổng trừ số hạng kia.\n? + 30 000 = 75 000 thì ? = 75 000 − 30 000 = 45 000.\nTìm số bị trừ: lấy hiệu cộng số trừ.\n? − 20 000 = 50 000 thì ? = 50 000 + 20 000 = 70 000." },
-      { "tieuDe": "Đừng nhầm nhé", "chu": "Khi không đủ trừ, đừng lấy số dưới trừ số trên.\n52 − 38: lấy 12 − 8 = 4, nhớ 1, rồi 5 − 4 = 1. Được 14.\nCon thử lại bằng phép cộng: 14 + 38 = 52." }
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Khi không đủ trừ, đừng lấy số dưới trừ số trên.\n52 − 38: lấy 12 − 8 = 4, viết 4 nhớ 1.\n3 thêm 1 là 4, 5 − 4 = 1, viết 1. Được 14.\nCon thử lại bằng phép cộng: 14 + 38 = 52." }
     ] },
   { "ma": "T4-03", "lop": 4, "mon": "Toán", "chuDe": "Số và phép tính", "ten": "Nhân, chia", "mucTieu": ["Nhân, chia với số có một và hai chữ số", "Tìm được thương và số dư"], "baiTruoc": ["T4-02"], "trangThai": "cho-duyet",
     "baiGiang": [
-      { "tieuDe": "Nhân với số có hai chữ số", "chu": "Tách 23 thành 3 và 20.\n124 × 3 = 372\n124 × 20 = 2 480\nCộng lại: 372 + 2 480 = 2 852.", "hinh": { "loai": "dat-tinh", "a": "124", "b": "23", "phep": "×" } },
+      { "tieuDe": "Nhân với số có hai chữ số", "chu": "Tách 23 thành 3 và 20.\nTích riêng thứ nhất: 124 × 3 = 372.\nTích riêng thứ hai: 124 × 2 = 248. Số 2 ở hàng chục nên đây là 248 chục, tức là 2 480.\nCộng lại: 372 + 2 480 = 2 852.", "hinh": { "loai": "dat-tinh", "a": "124", "b": "23", "phep": "×" } },
       { "tieuDe": "Nhân, chia với số tròn chục", "chu": "Nhân với 10 thì viết thêm một chữ số 0: 36 × 10 = 360.\n36 × 20: lấy 36 × 2 = 72, rồi viết thêm một chữ số 0 được 720.\n4 500 : 10 = 450; 720 : 20 = 72 : 2 = 36." },
       { "tieuDe": "Chia cho số có hai chữ số", "chu": "Tính 672 : 21.\n67 chia 21 được 3, vì 21 × 3 = 63, còn 4.\nHạ 2 xuống được 42. 42 chia 21 được 2, còn 0.\nVậy 672 : 21 = 32." },
       { "tieuDe": "Phép chia có dư", "chu": "100 : 12 được 8, vì 12 × 8 = 96.\nCòn dư 100 − 96 = 4. Ta viết: 100 : 12 = 8 dư 4.\nSố dư luôn bé hơn số chia." },
-      { "tieuDe": "Đừng nhầm nhé", "chu": "Khi nhân với chữ số hàng chục, tích riêng thứ hai lùi sang trái một hàng.\n124 × 23: 248 ở đây là 248 chục, tức là 2 480.\nQuên lùi thì được 372 + 248 = 620, sai mất rồi." }
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Tích riêng thứ hai phải viết lùi sang trái một hàng so với tích riêng thứ nhất.\n124 × 23: số 248 là 248 chục, nên chữ số 8 đứng thẳng hàng chục.\nViết đúng: 372 + 2 480 = 2 852.\nQuên lùi thì được 372 + 248 = 620, sai mất rồi." }
     ] },
   { "ma": "T4-04", "lop": 4, "mon": "Toán", "chuDe": "Số và phép tính", "ten": "Tính chất phép tính, biểu thức chữ", "mucTieu": ["Dùng tính chất phép tính để tính nhanh", "Tính giá trị của biểu thức có chứa chữ"], "baiTruoc": ["T4-03"], "trangThai": "cho-duyet",
     "baiGiang": [
@@ -62,7 +62,7 @@
       { "tieuDe": "So sánh với 1", "chu": "Tử số bé hơn mẫu số: phân số bé hơn 1, như {3/4}.\nTử số bằng mẫu số: phân số bằng 1, như {4/4}.\nTử số lớn hơn mẫu số: phân số lớn hơn 1, như {5/4}." },
       { "tieuDe": "Đừng nhầm nhé", "chu": "Mẫu số lớn hơn chưa chắc phân số lớn hơn.\n{1/8} < {1/4}, vì chia càng nhiều phần thì mỗi phần càng nhỏ.", "hinh": { "loai": "hai-phan-so", "a": [1, 8], "b": [1, 4] } }
     ] },
-  { "ma": "T4-08", "lop": 4, "mon": "Toán", "chuDe": "Phân số", "ten": "Cộng, trừ phân số", "mucTieu": ["Cộng, trừ hai phân số cùng mẫu số", "Quy đồng rồi cộng, trừ hai phân số khác mẫu số"], "baiTruoc": ["T4-07"], "trangThai": "cho-duyet",
+  { "ma": "T4-08", "lop": 4, "mon": "Toán", "chuDe": "Phân số", "ten": "Cộng, trừ phân số", "mucTieu": ["Cộng, trừ các phân số cùng mẫu số", "Quy đồng rồi cộng, trừ các phân số khác mẫu số"], "baiTruoc": ["T4-07"], "trangThai": "cho-duyet",
     "baiGiang": [
       { "tieuDe": "Cùng mẫu số", "chu": "Tô 2 phần rồi tô thêm 3 phần, được 5 phần trong 7 phần.\n{2/7} + {3/7} = {5/7}\nTrừ cũng vậy: {5/7} − {3/7} = {2/7}.\nChỉ tính tử số, giữ nguyên mẫu số.", "hinh": { "loai": "phan-so", "tu": 5, "mau": 7, "kieu": "thanh" } },
       { "tieuDe": "Khác mẫu số thì quy đồng", "chu": "{1/2} + {1/4}: các phần chưa bằng nhau nên chưa cộng được.\nVì 4 chia hết cho 2, ta đổi {1/2} = {2/4}.\n{2/4} + {1/4} = {3/4}", "hinh": { "loai": "hai-phan-so", "a": [1, 2], "b": [1, 4] } },
@@ -90,7 +90,7 @@
       { "tieuDe": "Hình bình hành", "chu": "Hình bình hành có hai cặp cạnh đối diện song song.\nCác cạnh đối diện bằng nhau.", "hinh": { "loai": "cac-hinh", "hinh": ["binh-hanh"] } },
       { "tieuDe": "Hình thoi", "chu": "Hình thoi có hai cặp cạnh đối diện song song.\nCả bốn cạnh đều bằng nhau.", "hinh": { "loai": "cac-hinh", "hinh": ["thoi"] } },
       { "tieuDe": "Tính tổng độ dài các cạnh", "chu": "Hình thoi cạnh 7 cm: 7 × 4 = 28 (cm).\nHình bình hành có hai cạnh liền nhau 8 cm và 5 cm:\n(8 + 5) × 2 = 26 (cm)." },
-      { "tieuDe": "Đừng nhầm nhé", "chu": "Hình bình hành không bắt buộc có bốn cạnh bằng nhau.\nHình thoi không bắt buộc có góc vuông.\nTrong hình bình hành ABCD, AB đối diện CD nên AB = CD.", "hinh": { "loai": "cac-hinh", "hinh": ["binh-hanh", "thoi"] } }
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Hình bình hành không bắt buộc có bốn cạnh bằng nhau.\nHình thoi không bắt buộc có góc vuông.\nTrong hình bình hành, hai cạnh đối diện bằng nhau.", "hinh": { "loai": "cac-hinh", "hinh": ["binh-hanh", "thoi"] } }
     ] },
   { "ma": "T4-12", "lop": 4, "mon": "Toán", "chuDe": "Đo lường và biểu đồ", "ten": "Đơn vị đo", "mucTieu": ["Đổi yến, tạ, tấn và mm², dm², m²", "Đổi giây, phút, thế kỉ"], "baiTruoc": ["T4-03"], "trangThai": "cho-duyet",
     "baiGiang": [

@@ -1,7 +1,7 @@
 import { type May, dien, raSo, noi, dienDau, boSinh } from "./cong-cu";
 
 const nhan = (r: May, tu = 2) => [r.so(tu, 9), r.so(tu === 2 ? 1 : 3, 10)];
-const N = (r: May, tu: number) => { const [a, b] = nhan(r, tu); return raSo(r, `Tính:\n${a} × ${b} = ?`, a * b, [[a + b, "Dấu × là phép nhân, không phải cộng."], [a * (b + 1), "Con thừa một lần rồi."], [a * (b - 1), "Con thiếu một lần rồi."]], [b > 1 ? `Nhớ ${a} × ${b - 1} = ${a * (b - 1)}, thêm ${a} nữa.` : "Số nào nhân với 1 cũng bằng chính nó.", `${a} × ${b} = ${a * b}`]); };
+const N = (r: May, tu: number) => { const [a, b] = nhan(r, tu); return raSo(r, `Tính:\n${a} × ${b} = ?`, a * b, [[a + b, "Dấu × là phép nhân, không phải cộng."], [a * (b + 1), "Con thừa một lần rồi."], [a * (b - 1), "Con thiếu một lần rồi."]], b > 1 ? [`${a} × ${b} là ${a} × ${b - 1} thêm mấy?`, `${a} × ${b - 1} = ${a * (b - 1)}, thêm ${a} nữa.`, `${a} × ${b} = ${a * b}`] : ["Số nào nhân với 1 thì được kết quả thế nào?", "Số nào nhân với 1 cũng bằng chính nó.", `${a} × ${b} = ${a * b}`]); };
 const Ch = (r: May, tu: number) => { const [a, b] = nhan(r, tu); return raSo(r, `Tính:\n${a * b} : ${a} = ?`, b, [[b + 1, `Con thử lại: ${a} × ${b + 1} = ${a * (b + 1)}.`], [b - 1, "Con đọc lại bảng nhân nhé."], [a * b - a, "Dấu : là phép chia."]], [`${a} nhân mấy bằng ${a * b}?`, `${a * b} : ${a} = ${b}`]); };
 // Bảng nhân, bảng chia từ 2 đến 9
 export default boSinh("T3-04", 90, {

@@ -1,0 +1,13 @@
+/* Ôn tập: một nút lớn ở đầu, bên dưới chia theo môn */
+.on-tap.san { max-width: min(var(--rong), 100%); }
+.on-tap .ot-dau, .on-tap .ot-het { width: min(100%, 680px); margin-inline: auto; display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 22px var(--c2); border: 2.5px solid var(--vien); border-radius: 28px; background: var(--nen); text-align: center; }
+.on-tap .ot-hinh { display: flex; align-items: flex-end; justify-content: center; gap: 12px; }
+.on-tap h1 { font-size: 1.5em; line-height: 1.25; text-wrap: balance; }
+.on-tap .ot-het h1 { font-size: 1.6em; }
+.on-tap .ot-nut { width: 100%; max-width: 420px; display: inline-flex; align-items: center; justify-content: center; gap: 10px; }
+.on-tap .ot-het .nut { width: 100%; max-width: 320px; display: flex; align-items: center; justify-content: center; text-decoration: none; }
+.on-tap .ot-mon { width: min(100%, 680px); margin-inline: auto; display: flex; flex-direction: column; gap: 10px; }
+.on-tap .ot-mon h2 { font-size: 1.1em; }
+.on-tap .ot-mon ul { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.on-tap .ot-mon .nut { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--nen); }
+.on-tap .ot-mon .nut b { color: var(--la-dam); }

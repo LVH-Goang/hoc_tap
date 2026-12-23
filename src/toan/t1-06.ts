@@ -23,7 +23,7 @@ export default boSinh("T1-06", 10, {
       const h = r.chon(PHANG), khac = PHANG.filter((x) => x !== h && x !== XUNG[h]), n = r.so(1, 4), ds = r.xao([...Array<string>(n).fill(h), ...Array.from({ length: 6 - n }, () => r.chon(khac))]);
       return raSo(r, `Có mấy ${T[h]}?`, n, [[6, "Con chỉ đếm đúng loại hình được hỏi nhé."]], [`Tìm từng ${T[h]}. ${DD[h]}`, `Có ${n} ${T[h]}.`], { hinh: { loai: "cac-hinh", hinh: ds } });
     },
-    demKhoi: (r) => { const h = r.chon(KHOI), o = KHOI.find((x) => x !== h)!, n = r.so(1, 5), ds = r.xao([...Array<string>(n).fill(h), ...Array<string>(6 - n).fill(o)]); return raSo(r, `Có mấy ${T[h]}?`, n, [[6 - n, "Con đếm nhầm sang khối kia rồi."], [6, "Con chỉ đếm đúng loại khối được hỏi nhé."]], [`Tìm từng ${T[h]}. ${DD[h]}`, `Có ${n} ${T[h]}.`], { hinh: { loai: "cac-hinh", hinh: ds } }); },
+    demKhoi: (r) => { const h = r.chon(KHOI), o = h === "hop" ? r.chon(["tru", "cau"]) : "hop", n = r.so(1, 5), ds = r.xao([...Array<string>(n).fill(h), ...Array<string>(6 - n).fill(o)]); return raSo(r, `Có mấy ${T[h]}?`, n, [[6 - n, "Con đếm nhầm sang khối kia rồi."], [6, "Con chỉ đếm đúng loại khối được hỏi nhé."]], [`Tìm từng ${T[h]}. ${DD[h]}`, `Có ${n} ${T[h]}.`], { hinh: { loai: "cac-hinh", hinh: ds } }); },
   },
   3: {
     doVat: (r) => {

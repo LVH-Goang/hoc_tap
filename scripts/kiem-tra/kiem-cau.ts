@@ -1,5 +1,6 @@
 import { type BaiHoc, type CauHoi, sCauHoi } from "../../src/kieu";
 import { KhongDoc, PhepHong, type Phep, type Q, bang, cacSo, docGiaTri, giaTri, laDonViDo, laQ, menhDe, nguyen, q, tinh, viet } from "./dai-so";
+import { chamGiaiToan, tinhBieuThuc } from "../../src/luyen-tap/cham-tu-luan";
 import { khopHinh } from "./khop-hinh";
 import { type De, type KetQua, type LoiGiai, type May, chieuXep, chonMot, taoDe, taoMay, xepTheo } from "./loi-giai";
 import { LOP_1 } from "./lop-1";
@@ -53,6 +54,14 @@ function kiemDapAn(c: CauHoi, d: De, t: May): string {
     }
     case "dien-so": {
       if (kq === undefined) return theVao(d, c.dapAn, t.phep) ? "" : `thế ${c.dapAn} vào “${d.cuoi}” thì sai`;
+      if (typeof kq !== "number" && !laQ(kq)) throw new KhongDoc("lời giải không ra số");
+      return khop(c.dapAn, kq) ? "" : `máy tính ra ${laQ(kq) ? viet(kq) : kq}, câu ghi ${c.dapAn}`;
+    }
+    case "dien-tu": throw new KhongDoc("Toán không có dạng điền từ");
+    case "viet-cau": throw new KhongDoc("Toán không có dạng viết câu");
+    case "giai-toan": {
+      // Đáp số tính lại bằng chính phép giải của mẫu. Không có lời giải riêng thì máy không có gì để tính: coi là lỗi, không bỏ qua.
+      if (kq === undefined) throw new KhongDoc(`mẫu giai-toan “${c.mau}” chưa có lời giải riêng trong scripts/kiem-tra/lop-${c.maBai[1]}.ts`);
       if (typeof kq !== "number" && !laQ(kq)) throw new KhongDoc("lời giải không ra số");
       return khop(c.dapAn, kq) ? "" : `máy tính ra ${laQ(kq) ? viet(kq) : kq}, câu ghi ${c.dapAn}`;
     }
@@ -132,6 +141,45 @@ function kiemCauTruc(c: CauHoi): string[] {
   return loi;
 }
 
+
+/**
+ * Dòng phép tính mẫu của câu giải toán, rút từ lời giải thích: "Số cây: 12 + 5 = 17." cho "12 + 5 = 17".
+ */
+export function dongMauGiaiToan(giaiThich: string[]): string[] {
+  const ra: string[] = [];
+  // dấu hai chấm dính vào chữ là của câu văn ("Bước 1: …"), phép chia viết cách hai bên
+  for (const s of giaiThich.flatMap((x) => x.split(/(?<=\S):\s/))) for (const k of s.matchAll(/[\d(][\d\s,+−×:()=]*=[\d\s,+−×:()=]*/g)) {
+    const d = k[0].replace(/[\s,:(]+$/, "").trim();
+    if (/\d\s*$/.test(d) && d.split("=").length >= 2 && !d.split("=").some((x) => !x.trim())) ra.push(d);
+  }
+  return ra;
+}
+
+/** Câu giải toán: lời giải thích có phép tính đọc được và đúng, bước cần có nằm trong lời giải mẫu, lời giải mẫu tự được chấm đúng */
+export function kiemGiaiToan(c: CauHoi): string[] {
+  if (c.dang !== "giai-toan") return [];
+  const loi: string[] = [], dong = dongMauGiaiToan(c.giaiThich);
+  if (!dong.length) loi.push("giải thích không có dòng phép tính nào đọc được (dạng 12 + 5 = 17)");
+  for (const d of dong) {
+    const ve = d.split("=").map((x) => tinhBieuThuc(x));
+    if (ve.some((x) => x === null)) { loi.push(`dòng mẫu “${d}” máy không đọc được hoặc chia cho 0`); continue; }
+    const v = ve as NonNullable<(typeof ve)[number]>[];
+    if (v.some((x) => x.t !== v[0].t || x.m !== v[0].m)) loi.push(`dòng mẫu sai số học: “${d}”`);
+  }
+  const rutRa = dong;
+  for (const can of c.ketQuaCan ?? []) {
+    const cv = tinhBieuThuc(can);
+    if (!cv) { loi.push(`ketQuaCan “${can}” không phải số`); continue; }
+    const co = rutRa.some((d) => { const k = tinhBieuThuc(d.split("=").at(-1) ?? ""); return !!k && k.t === cv.t && k.m === cv.m; });
+    if (!co) loi.push(`ketQuaCan “${can}” không có ở dòng mẫu nào: ${rutRa.join(" ; ") || "(không có dòng)"}`);
+  }
+  const kq = chamGiaiToan(c, [...rutRa, c.dapAn]);
+  if (!kq.dung) loi.push(`lời giải mẫu tự chấm vẫn SAI: ${kq.nhanXet.filter((x) => !x.ok).map((x) => x.chu).join(" / ")}`);
+  const sai = chamGiaiToan(c, [...rutRa, `${c.dapAn.replace(/[^\d,]/g, "") || "0"}1`]);
+  if (sai.dung) loi.push("đáp số sai mà máy vẫn chấm đúng");
+  return loi;
+}
+
 /** Trường của hình chỉ để vẽ, bé không đọc thành chữ */
 const KHONG_PHAI_CHU = ["loai", "vat", "kieu", "hinh", "danhDau", "mat"];
 const chuHinh = (x: unknown): string[] => (typeof x === "string" ? [x] : Array.isArray(x) ? x.flatMap(chuHinh) : x && typeof x === "object" ? Object.entries(x).filter(([k]) => !KHONG_PHAI_CHU.includes(k)).flatMap(([, v]) => chuHinh(v)) : []);
@@ -179,7 +227,7 @@ const CACH_GOI: Record<string, RegExp> = {
 /** Đơn vị của đáp án phải là đơn vị đề nhắc tới; diện tích phải có ², thể tích phải có ³ */
 function kiemDonVi(c: CauHoi): string[] {
   const dapAn = typeof c.dapAn === "string" ? c.dapAn : "", v = docGiaTri(dapAn);
-  const dv = c.dang === "dien-so" ? c.donVi : c.dang === "chon" && v ? dapAn.replace(/^[\d ,]*(\{.*?\})?/, "").trim() : "";
+  const dv = c.dang === "dien-so" || c.dang === "giai-toan" ? c.donVi : c.dang === "chon" && v ? dapAn.replace(/^[\d ,]*(\{.*?\})?/, "").trim() : "";
   if (!dv || !v) return [];
   const loi: string[] = [], thay = [c.de, ...chuHinh(c.hinh), c.hinh?.loai === "tien" ? "đồng" : ""].join(" "), goc = dv.replace(/[²³]$/, "");
   if (!new RegExp(`(?<!\\p{L})${goc}(?!\\p{L})`, "u").test(thay) && !CACH_GOI[goc]?.test(thay)) loi.push(`đơn vị “${dv}” không có trong đề`);
@@ -210,7 +258,7 @@ export function kiemTraCau(tho: unknown): string[] {
   const p = sCauHoi.safeParse(tho);
   if (!p.success) return [`sai cấu trúc: ${p.error.issues.map((x) => `${x.path.join(".")} ${x.message}`).join("; ")}`];
   const c = p.data, d = taoDe(c), t = taoMay();
-  const loi = [...kiemCauTruc(c), ...kiemCachViet(c), ...kiemGiaiThich(c), ...kiemDonVi(c), ...khopHinh(d)];
+  const loi = [...kiemCauTruc(c), ...kiemCachViet(c), ...kiemGiaiThich(c), ...kiemDonVi(c), ...kiemGiaiToan(c), ...khopHinh(d)];
   try {
     const x = kiemDapAn(c, d, t);
     if (x) loi.push(`SAI ĐÁP ÁN: ${x}`);
