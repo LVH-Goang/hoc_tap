@@ -3,7 +3,7 @@ import { moCong } from "../e2e/chung";
 import { test } from "@playwright/test";
 import { mkdirSync } from "node:fs";
 import { MAN_HINH, mayMoi, taoNguon, donXacMinh, emailXacMinh, type Nguon } from "./man-hinh";
-import { dangNhapUI, lamMotLuot, taoBeCoDuLieu, taoNguoiDung } from "./chung";
+import { dangNhapUI, lamMotLuot, taoBeCoDuLieu, taoNguoiDung, quaCong } from "./chung";
 
 test.skip(!process.env.CHUP, "Chỉ chụp ảnh khi đặt CHUP=1");
 
@@ -71,10 +71,10 @@ for (const [rong, cao] of [[390, 844], [1280, 800]] as const) {
         await taoBeCoDuLieu(b.phien, "Na", 1, 2);
         await dangNhapUI(m2.page, b.email);
         await m2.page.getByRole("heading", { name: "Ai vào vườn hôm nay?" }).waitFor({ timeout: 20_000 });
-        await m2.page.getByRole("button", { name: /Na/ }).click(); await m2.page.waitForURL(/#\/vuon/);
+        await m2.page.getByRole("button", { name: /Na/ }).click(); await m2.page.waitForURL(/\/vuon/);
         await m2.ctx.setOffline(true);
         await lamMotLuot(m2.page, "T2-01");
-        await m2.page.evaluate(() => { location.hash = "#/tai-khoan"; });
+        await m2.page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(m2.page);
         await m2.page.getByRole("button", { name: "Đăng xuất" }).click();
         await m2.page.getByRole("button", { name: "Đăng xuất và xoá dữ liệu trên máy" }).click();
         await m2.page.getByRole("dialog", { name: "Còn phần chưa gửi lên tài khoản" }).waitFor({ timeout: 20_000 }); await m2.page.waitForTimeout(300);

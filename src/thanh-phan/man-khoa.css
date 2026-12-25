@@ -1,0 +1,9 @@
+.tt-khoa { min-height: 100dvh; }
+.tt-khoa section { display: grid; justify-items: center; gap: 14px; width: min(100%, 480px); padding: 32px 24px 20px; text-align: center; }
+.tt-khoa p { text-wrap: balance; }
+.tt-khoa-hinh { position: relative; }
+.tt-khoa-hinh span { position: absolute; right: -18px; bottom: 4px; display: grid; place-items: center; width: 60px; height: 60px; border: 4px solid var(--the); border-radius: 50%; background: var(--sao); color: var(--muc); }
+.tt-khoa-ten { font-weight: 700; }
+.tt-khoa .nut { width: 100%; }
+.tt-khoa-bm { display: flex; align-items: center; min-height: 48px; padding-inline: 12px; color: var(--muc); font-size: 16px; }
+.tt-khoa-loi { display: grid; gap: 10px; width: 100%; padding: 14px; border-radius: 18px; background: var(--nen); }

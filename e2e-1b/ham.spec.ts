@@ -30,7 +30,9 @@ test.describe("xuat-du-lieu", () => {
       const r = await goiHam("xuat-du-lieu", { token: a.phien.access_token, origin: ORIGIN_OK });
       expect(r.status).toBe(200);
       const j = r.json as Record<string, any>; // eslint-disable-line
-      expect(Object.keys(j).sort()).toEqual(["be", "dong_y", "gia_dinh", "khu_vuon", "luot_hoc", "tien_do", "tra_loi"]);
+      // Bản xuất có thêm đơn hàng, quyền dùng (chặng 6), tên tài khoản và thưởng tháng (24/12/2026) của nhà mình
+      expect(Object.keys(j).sort()).toEqual(["bao_cau", "be", "don_hang", "dong_y", "gia_dinh", "khu_vuon", "luot_hoc", "quyen_dung", "tai_khoan", "thuong_tham_gia", "thuong_thang", "tien_do", "tra_loi"]);
+      expect(j.don_hang).toEqual([]);
       expect(j.gia_dinh.chu_id).toBe(a.phien.user.id);
       expect(j.be.map((x: any) => x.id)).toEqual([beA]); // eslint-disable-line
       expect(j.be[0]).toMatchObject({ biet_danh: "BeA", lop: 3 });

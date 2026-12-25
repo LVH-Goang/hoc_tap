@@ -14,7 +14,7 @@ test("(j1) chưa đăng nhập: đi qua mọi màn hình công khai, không mộ
     await page.goto("/");
     await expect(page.locator("main h1").first()).toBeVisible();
     for (const [h, t] of [["/gioi-thieu", /./], ["/dang-ky", "Tạo tài khoản phụ huynh"], ["/dang-nhap", "Phụ huynh đăng nhập"], ["/quen-mat-khau", "Quên mật khẩu"], ["/be-moi", /./]] as const) {
-      await page.evaluate((x) => { location.hash = `#${x}`; }, h);
+      await page.evaluate((x) => { history.pushState(null, "", x); dispatchEvent(new PopStateEvent("popstate")); }, h);
       await expect(page.locator("main h1").first()).toBeVisible();
       if (typeof t === "string") await expect(page.getByRole("heading", { name: t, level: 1 })).toBeVisible({ timeout: 10_000 }).catch(() => {});
     }
@@ -56,7 +56,7 @@ test("(j3) Supabase không tới được: chưa đăng nhập vẫn học trọ
     await expect(page.locator("main h1").first()).toBeVisible();
     await taoBeThu(page, 2, "Na");
     await lamMotLuot(page, "T2-01");
-    await expect(page).toHaveURL(/#\/ket-qua/);
+    await expect(page).toHaveURL(/\/ket-qua/);
     expect(chan, "bé chưa đăng nhập không được gọi Supabase").toBe(0);
   } finally { await ctx.close(); }
 });

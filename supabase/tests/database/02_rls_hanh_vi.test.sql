@@ -4,7 +4,7 @@ begin;
 -- Cô lập khỏi dữ liệu có sẵn trong máy (chạy trong giao dịch, cuối file rollback nên không mất gì)
 delete from auth.users;
 create extension if not exists pgtap with schema extensions;
-select plan(90);
+select plan(92);
 
 create schema tests;
 create function tests.nguoi(p uuid) returns void language plpgsql as $$
@@ -151,16 +151,25 @@ select is((select gia_dinh_id from public.be where id = '10000000-0000-4000-8000
 select is((select count(*)::int from public.be where gia_dinh_id = (select id from public.gia_dinh where chu_id = '00000000-0000-4000-8000-0000000000b1')), 1, 'nhà B vẫn đúng 1 bé');
 select tests.nguoi('00000000-0000-4000-8000-0000000000a1');
 select lives_ok($$update public.be set biet_danh = 'BeA-moi', lop = 4 where id = '10000000-0000-4000-8000-000000000001'$$, 'A: sửa bé của mình');
-select lives_ok($$insert into public.be (id, biet_danh, con_vat, lop) select gen_random_uuid(), 'n' || g, 'meo', 1 from generate_series(1, 8) g$$, 'A: thêm đến 10 bé');
-select throws_ok($$insert into public.be (id, biet_danh, con_vat, lop) values (gen_random_uuid(), 'thu11', 'meo', 1)$$, 'PT400', null, 'A: bé thứ 11 bị chặn');
--- V1: nhà đủ 10 bé vẫn sửa được bé có sẵn bằng upsert (INSERT ... ON CONFLICT DO UPDATE chạy trigger BEFORE INSERT), bé thứ 11 thì không
-select is((select count(*)::int from public.be), 10, 'A: đang đủ 10 bé');
+select lives_ok($$insert into public.be (id, biet_danh, con_vat, lop) select gen_random_uuid(), 'n' || g, 'meo', 1 from generate_series(1, 1) g$$, 'A: thêm đến 3 bé');
+select throws_ok($$insert into public.be (id, biet_danh, con_vat, lop) values (gen_random_uuid(), 'thu4', 'meo', 1)$$, 'PT400', null, 'A: bé thứ 4 bị chặn');
+-- V1: nhà đủ 3 bé vẫn sửa được bé có sẵn bằng upsert (INSERT ... ON CONFLICT DO UPDATE chạy trigger BEFORE INSERT), bé thứ 4 thì không
+select is((select count(*)::int from public.be), 3, 'A: đang đủ 3 bé');
 select lives_ok($$insert into public.be (id, biet_danh, con_vat, lop) values ('10000000-0000-4000-8000-000000000001', 'BeA-upsert', 'gau', 5)
-  on conflict (id) do update set biet_danh = excluded.biet_danh, con_vat = excluded.con_vat, lop = excluded.lop$$, 'A đủ 10 bé: sửa bé có sẵn bằng upsert được');
+  on conflict (id) do update set biet_danh = excluded.biet_danh, con_vat = excluded.con_vat, lop = excluded.lop$$, 'A đủ 3 bé: sửa bé có sẵn bằng upsert được');
 select is((select biet_danh || '/' || lop from public.be where id = '10000000-0000-4000-8000-000000000001'), 'BeA-upsert/5', 'A: upsert đã sửa đúng bé');
-select throws_ok($$insert into public.be (id, biet_danh, con_vat, lop) values ('10000000-0000-4000-8000-0000000000ff', 'thu11', 'meo', 1)
-  on conflict (id) do update set biet_danh = excluded.biet_danh$$, 'PT400', null, 'A: bé thứ 11 bằng upsert (mã mới) vẫn bị chặn');
-select is((select count(*)::int from public.be), 10, 'A: vẫn đúng 10 bé sau thử thêm bé thứ 11');
+select throws_ok($$insert into public.be (id, biet_danh, con_vat, lop) values ('10000000-0000-4000-8000-0000000000ff', 'thu4', 'meo', 1)
+  on conflict (id) do update set biet_danh = excluded.biet_danh$$, 'PT400', null, 'A: bé thứ 4 bằng upsert (mã mới) vẫn bị chặn');
+select is((select count(*)::int from public.be), 3, 'A: vẫn đúng 3 bé sau thử thêm bé thứ 4');
+-- Nhà có từ trước khi giảm giới hạn: đang có 4 bé thì vẫn sửa và đồng bộ được bé cũ
+reset role;
+alter table public.be disable trigger user;
+insert into public.be (id, gia_dinh_id, biet_danh, con_vat, lop) values ('10000000-0000-4000-8000-0000000000f4', (select id from public.gia_dinh where chu_id = '00000000-0000-4000-8000-0000000000a1'), 'cu4', 'meo', 1);
+alter table public.be enable trigger user;
+select tests.nguoi('00000000-0000-4000-8000-0000000000a1');
+select lives_ok($$insert into public.be (id, biet_danh, con_vat, lop) values ('10000000-0000-4000-8000-0000000000f4', 'cu4-sua', 'gau', 2)
+  on conflict (id) do update set biet_danh = excluded.biet_danh$$, 'A có sẵn 4 bé từ trước: vẫn sửa được bé cũ bằng upsert');
+select lives_ok($$delete from public.be where id = '10000000-0000-4000-8000-0000000000f4'$$, 'A: xoá được bé thừa');
 
 -- xoá bé của mình: dữ liệu học cascade, dữ liệu nhà B còn nguyên
 select lives_ok($$delete from public.be where id = '10000000-0000-4000-8000-000000000001'$$, 'A: xoá bé của mình');

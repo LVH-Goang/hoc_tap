@@ -1,20 +1,20 @@
 /** Trò chơi "Siêu thị mini" (C9b): 5 lượt khách. Lấy hàng, rồi trả đủ tiền hoặc thối tiền. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
 import { maMoi } from "../luu-tru/kieu-luu";
 import { ngayCua } from "../luyen-tap/lich-on";
 import { hetGio } from "../luyen-tap/luot";
 import { May, vs } from "../toan/cong-cu";
 import { tiengDung, useDocTo } from "../thanh-phan/am-thanh";
-import { HetGio } from "../thanh-phan/TrangThai";
-import { BieuTuong, ConVat, DenGoiY, MAU, Sao, VatG } from "../thanh-phan/Ve";
+import { BieuTuong, ConVat, DenGoiY, Sao, VatG } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
 import { congGioTroChoi } from "./ghi-on-logic";
 import { CAP, HANG, lopSieuThi, SO_DON, taoDon, taoGia, type Don, type Gia, type LopSieuThi, type MaHang } from "./sieu-thi-logic";
-import { dauMan, useGhiTroChoi } from "./useGhiTroChoi";
+import { DauTro, ManKet, ManMo } from "./KhungTro";
+import { MAU, net } from "./mau";
+import { TRANH } from "./tranh";
+import { useGhiTroChoi } from "./useGhiTroChoi";
 import "./SieuThi.css";
 
-const net = { stroke: MAU.muc, strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 /** Đồ chưa có trong bộ hình chung, cùng kiểu nét */
 const VE_RIENG: Partial<Record<MaHang, ReactNode>> = {
   sua: <><path d="M13 17l5-9h12l5 9v27H13z" fill={MAU.nen} /><path d="M13 17h22M18 8l-1 9" fill="none" /><path d="M13 26h22v10H13z" fill={MAU.troi} /></>,
@@ -35,7 +35,7 @@ function taoVan(lop: LopSieuThi): Van {
 /** Mái hiên sọc của cửa hàng */
 const MaiHien = () => (
   <svg className="st-mai" viewBox="0 0 320 34" preserveAspectRatio="none" aria-hidden="true">
-    {Array.from({ length: 10 }, (_, k) => <path key={k} d={`M${k * 32} 0h32v20a16 13 0 01-32 0z`} fill={k % 2 ? MAU.nen : MAU.qua} stroke={MAU.muc} strokeWidth="2" vectorEffect="non-scaling-stroke" />)}
+    {Array.from({ length: 10 }, (_, k) => <path key={k} d={`M${k * 32} 0h32v20a16 13 0 01-32 0z`} fill={k % 2 ? MAU.nen : MAU.qua} stroke={MAU.muc} strokeWidth="3" vectorEffect="non-scaling-stroke" />)}
   </svg>
 );
 
@@ -51,46 +51,32 @@ export function SieuThi() {
   const batDau = () => { saoDau.current = td.sao; datVan(taoVan(lop)); datI(0); datDung([]); datXong(false); };
 
   if (!van) return (
-    <section className="van st-mo">
-      <div className="van-khung">
-        <MaiHien />
-        <div className="st-chu-quay"><ConVat ma={be.conVat} co={96} /><span className="st-ke">{(["tao", "sua", "banh"] as const).map((m) => <Hang key={m} ma={m} />)}</span></div>
-        <h2>Con bán hàng cho {SO_DON} lượt khách nhé!</h2>
-        <ol className="st-cach">
-          <li><Hang ma="tao" co={52} /><span>Lấy hàng</span></li>
-          <li><span className="st-to" data-co={lop === 1 ? "xu" : "to"}>{lop === 1 ? "2" : lop === 2 ? "200" : vs(2000)}</span><span>Đếm tiền</span></li>
-          <li><Sao co={52} /><span>Nhận sao</span></li>
-        </ol>
-        <button className="nut chinh to" onClick={batDau}>Mở cửa hàng</button>
-      </div>
-    </section>
+    <ManMo ten="Siêu thị mini" tranh={<svg viewBox="0 0 240 130" {...net} aria-hidden="true">{TRANH["sieu-thi"]}</svg>} tieuDe={<>Con bán hàng cho {SO_DON} lượt khách nhé!</>}>
+      <ol className="tro-cach">
+        <li><Hang ma="tao" co={56} /><span>Lấy hàng</span></li>
+        <li><span className="st-to" data-co={lop === 1 ? "xu" : "to"}>{lop === 1 ? "2" : lop === 2 ? "200" : vs(2000)}</span><span>Đếm tiền</span></li>
+        <li><Sao co={56} /><span>Nhận sao</span></li>
+      </ol>
+      <button className="nut chinh to" onClick={batDau}>Mở cửa hàng</button>
+    </ManMo>
   );
   if (xong) {
     const tot = dung.filter(Boolean).length;
     return (
-      <section className="van st-mo" aria-live="polite">
-        <div className="van-khung">
-          <MaiHien />
-          <div className="st-chu-quay"><ConVat ma={be.conVat} co={110} /></div>
-          <h2 ref={dauMan} tabIndex={-1}>Đóng cửa hàng rồi!</h2>
-          <p className="st-diem">Con tính đúng ngay <b>{tot}/{dung.length}</b> lượt khách</p>
-          <p className="st-diem st-sao"><Sao />Thêm <b>{td.sao - saoDau.current}</b> sao</p>
-          {tot < dung.length && <p>Vườn sẽ nhắc con ôn phép tính chưa đúng.</p>}
-          {hetGio(be.phutMoiNgay, td, ngayCua(new Date())) ? <HetGio veVuon /> : <>
-            <button className="nut chinh to" onClick={batDau}>Bán thêm một ván</button>
-            <Link className="nut phu" to="/tro-choi">Trò khác</Link>
-          </>}
-        </div>
-      </section>
+      <ManKet ten="Siêu thị mini" kq={dung} tong={SO_DON} tieuDe="Đóng cửa hàng rồi!"
+        tranh={<><ConVat ma={be.conVat} co={110} /><span className="st-ke">{(["tao", "sua", "banh"] as const).map((m) => <Hang key={m} ma={m} co={64} />)}</span></>}
+        diem={<>Con tính đúng ngay <b>{tot}/{dung.length}</b> lượt khách</>} sao={td.sao - saoDau.current} nghi={hetGio(be.phutMoiNgay, td, ngayCua(new Date()))} nut="Bán thêm một ván" choiLai={batDau}>
+        {tot < dung.length && <p>Vườn sẽ nhắc con ôn phép tính chưa đúng.</p>}
+      </ManKet>
     );
   }
-  return <Khach key={`${van.id}-${i}`} so={i} van={van} lop={lop} doc={doc} tiep={(ok, dungSom) => {
+  return <Khach key={`${van.id}-${i}`} so={i} van={van} kq={dung} lop={lop} doc={doc} tiep={(ok, dungSom) => {
     datDung((d) => [...d, ok]);
     if (dungSom || i + 1 >= SO_DON) datXong(true); else datI(i + 1);
   }} />;
 }
 
-function Khach({ so, van, lop, doc, tiep }: { so: number; van: Van; lop: LopSieuThi; doc: ((s: string) => void) | null; tiep: (dung: boolean, dungSom: boolean) => void }) {
+function Khach({ so, van, kq, lop, doc, tiep }: { so: number; van: Van; kq: boolean[]; lop: LopSieuThi; doc: ((s: string) => void) | null; tiep: (dung: boolean, dungSom: boolean) => void }) {
   const { be, capNhat } = useBe();
   const ghi = useGhiTroChoi();
   const don = van.don[so], cap = CAP[lop], tien = (n: number) => `${vs(n)} ${cap.donVi}`;
@@ -98,10 +84,12 @@ function Khach({ so, van, lop, doc, tiep }: { so: number; van: Van; lop: LopSieu
   const [buoc, datBuoc] = useState<"chon" | "tien">("chon");
   const [khay, datKhay] = useState<number[]>([]);
   const [soSai, datSoSai] = useState(0);
+  /** Lần sai vừa rồi khay thừa tiền hay thiếu tiền: ghi lại lúc chấm, vì bé còn sửa khay khi đang đọc gợi ý */
+  const [thua, datThua] = useState(false);
   const [xong, datXong] = useState(false);
   const [nhac, datNhac] = useState("");
   const tu = useRef(0), moKq = useRef(0), dungSom = useRef(false);
-  const khayRef = useRef<HTMLDivElement>(null), viRef = useRef<HTMLDivElement>(null);
+  const khayRef = useRef<HTMLDivElement>(null), viRef = useRef<HTMLDivElement>(null), phanHoi = useRef<HTMLDivElement>(null);
   const dau = useRef<HTMLHeadingElement>(null), nutTiep = useRef<HTMLButtonElement>(null);
   const tongKhay = khay.reduce((a, b) => a + b, 0);
   const du = don.mon.every((m) => gio.includes(m));
@@ -111,6 +99,8 @@ function Khach({ so, van, lop, doc, tiep }: { so: number; van: Van; lop: LopSieu
   useEffect(() => { tu.current = performance.now(); dau.current?.focus({ preventScroll: true }); window.scrollTo(0, 0); }, [buoc]);
   useEffect(() => { if (be.lop === 1 && be.amThanh) doc?.(loi); }, [buoc, !!doc]); // eslint-disable-line
   useEffect(() => { if (xong) nutTiep.current?.focus(); }, [xong]);
+  // Điện thoại: lời gợi ý hiện dưới ví tiền, cuộn tới cho bé thấy
+  useEffect(() => { if (soSai) phanHoi.current?.scrollIntoView({ block: "nearest" }); }, [soSai]);
 
   const lay = (m: MaHang) => {
     if (!don.mon.includes(m)) return datNhac(`Khách không mua ${tenHang(m).toLowerCase()}. Con xem lại nhé.`);
@@ -124,7 +114,7 @@ function Khach({ so, van, lop, doc, tiep }: { so: number; van: Van; lop: LopSieu
     tu.current = performance.now();
     dungSom.current = hetGio(be.phutMoiNgay, td, ngayCua(new Date()));
     if (dung) { if (be.amThanh) tiengDung(); moKq.current = performance.now(); return datXong(true); }
-    datSoSai(soSai + 1);
+    datSoSai(soSai + 1); datThua(tongKhay > don.dapAn);
   };
   const raQuay = () => {
     const giay = (performance.now() - tu.current) / 1000;
@@ -137,28 +127,29 @@ function Khach({ so, van, lop, doc, tiep }: { so: number; van: Van; lop: LopSieu
     requestAnimationFrame(() => (khayRef.current?.querySelector<HTMLButtonElement>("ul button") ?? viRef.current?.querySelector<HTMLButtonElement>("button"))?.focus({ preventScroll: true }));
   };
   const phep = don.kieu === "thoi" ? `${vs(don.dua)} − ${vs(don.tong)} = ${vs(don.dapAn)}` : `${don.mon.map((m) => vs(van.gia[m])).join(" + ")} = ${vs(don.tong)}`;
-  const goiY = `${don.kieu === "thoi" ? "Lấy tiền khách đưa trừ tiền hàng." : "Con cộng giá các món trong túi."} Trong khay ${tongKhay > don.dapAn ? "đang nhiều hơn" : "còn thiếu"}.`;
+  const goiY = `${don.kieu === "thoi" ? "Lấy tiền khách đưa trừ tiền hàng." : "Con cộng giá các món trong túi."} ${thua ? "Khay đang thừa, con bấm tiền trong khay để lấy ra." : "Khay còn thiếu tiền."}`;
   const loaiTo = lop === 1 ? "xu" : "to";
 
   return (
-    <section className="van st" data-dang-choi>
+    <>
+    <DauTro ten="Siêu thị mini" buoc={<>Khách {so + 1}/{SO_DON}</>} kq={kq} tong={SO_DON} />
+    <section className="van hai-cot-tro st" data-dang-choi data-buoc={buoc}>
       <div className="van-khung st-quay">
         <MaiHien />
         <div className="st-khach">
-          <ConVat ma={KHACH[so % KHACH.length]} co={72} />
+          <ConVat ma={KHACH[so % KHACH.length]} co={92} />
           <div className="st-noi">
-            <p><b>Khách {so + 1}/{SO_DON}</b></p>
             <p>{buoc === "chon" ? "Cho tôi mua:" : don.kieu === "thoi" ? <>Tôi đưa <b>{tien(don.dua)}</b></> : "Hết bao nhiêu tiền?"}</p>
           </div>
           {doc && <button type="button" className="nut-tron" aria-label="Đọc to" onClick={() => doc(loi)}><BieuTuong ten="loa" /></button>}
         </div>
+        {buoc === "tien" && don.kieu === "thoi" && <p>Tiền hàng: <b>{tien(don.tong)}</b></p>}
         <ul className="st-phieu" aria-label={buoc === "chon" ? "Khách muốn mua" : "Hàng trong túi"}>
           {don.mon.map((m) => <li key={m} data-co={(buoc === "chon" && gio.includes(m)) || undefined}>
-            <Hang ma={m} co={44} /><span>{tenHang(m)}</span>
+            <Hang ma={m} co={52} /><span>{tenHang(m)}</span>
             {buoc === "tien" ? <b>{vs(van.gia[m])}</b> : gio.includes(m) && <span className="st-tich"><BieuTuong ten="dung" co={20} /><span className="an">đã lấy</span></span>}
           </li>)}
         </ul>
-        {buoc === "tien" && don.kieu === "thoi" && <p>Tiền hàng: <b>{tien(don.tong)}</b></p>}
       </div>
 
       {buoc === "chon" ? (
@@ -184,9 +175,9 @@ function Khach({ so, van, lop, doc, tiep }: { so: number; van: Van; lop: LopSieu
             <div className="st-vi" ref={viRef} role="group" aria-label="Ví tiền, bấm để bỏ vào khay">
               {cap.to.map((n, k) => <button type="button" key={n} className="st-to" data-co={loaiTo} data-to={k} disabled={khay.length >= 20} onClick={() => datKhay([...khay, n])} aria-label={`Thêm ${tien(n)}`}>{vs(n)}</button>)}
             </div>
-            <p className="ghi-chu">Bấm tiền trong khay để lấy ra.</p>
+            {soSai !== 1 && <p className="ghi-chu">Bấm tiền trong khay để lấy ra.</p>}
           </>}
-          <div aria-live="polite" className="st-phan-hoi">
+          <div aria-live="polite" className="st-phan-hoi" ref={phanHoi}>
             {!xong && soSai > 0 && <div className="loi goi-y"><DenGoiY /><div><b>Thử lại nhé</b><p>{soSai > 1 ? `Cùng tính: ${phep}` : goiY}</p></div></div>}
             {xong && <div className="loi dung"><Sao co={40} /><div><b><BieuTuong ten="dung" /> Đúng rồi!</b><p>{phep}</p></div></div>}
           </div>
@@ -195,5 +186,6 @@ function Khach({ so, van, lop, doc, tiep }: { so: number; van: Van; lop: LopSieu
         </div>
       )}
     </section>
+    </>
   );
 }

@@ -1,6 +1,6 @@
 ---
 name: lam-man-hinh
-description: Làm màn hình mới, sửa bố cục hoặc làm đẹp giao diện theo phong cách "Khu vườn của em", rồi chụp ảnh và tự chấm. Dùng khi được yêu cầu thêm hoặc sửa màn hình, thành phần giao diện, hình SVG, hay chấm bảng C8b.
+description: Làm màn hình mới, sửa bố cục hoặc làm đẹp giao diện theo phong cách trong PHONG_CACH.md, rồi chụp ảnh và tự chấm. Dùng khi được yêu cầu thêm hoặc sửa màn hình, thành phần giao diện, hình SVG, hay chấm bảng C8b.
 ---
 
 # Làm màn hình

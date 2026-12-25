@@ -2,11 +2,14 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, Navigate, useLocation } from "react-router";
 import { useTaiKhoan } from "../tai-khoan";
 import { DongLoi, DongThanhCong, KhungPhuHuynh, ONhapChu, cauLoiDangNhap, denOLoi, useDangXuLy, useDiSauKhiCoPhien } from "../thanh-phan/PhuHuynh";
+import { DauTrang } from "../thanh-phan/DauTrang";
+import { moCongSauDangNhap, useGiuCong } from "./GocPhuHuynh";
 
 const GIAY_CHO = 60;
 
-/** Màn hình 4 (C13b): nhập mã số gửi qua email. Web dùng HashRouter nên không có link xác minh trong thư. */
+/** Màn hình 4 (C13b): nhập mã số gửi qua email. Thư chỉ có mã số, không có link xác minh. */
 export function XacMinh() {
+  useGiuCong();
   const { dv } = useTaiKhoan();
   const trang = useLocation().state as { email?: string; guiMa?: boolean } | null;
   const email = trang?.email ?? "";
@@ -48,6 +51,7 @@ export function XacMinh() {
         if (r.loi === "SAI_THONG_TIN") datLoiMa(cauLoiDangNhap(r.loi, "ma")); else datLoiChung(cauLoiDangNhap(r.loi, "ma"));
         return; // giữ lại mã đã gõ
       }
+      moCongSauDangNhap();
       diSauPhien("/dong-y");
     });
   }
@@ -64,7 +68,8 @@ export function XacMinh() {
   }
 
   return (
-    <KhungPhuHuynh tieuDe="Nhập mã xác minh" moTa={<>Mã số đã gửi tới <b className="email-hien">{email}</b>. Nếu chưa thấy, xem cả mục thư rác nhé.</>}>
+    <><DauTrang ve="/dang-ky" />
+    <KhungPhuHuynh tieuDe="Nhập mã xác minh" lop="ph-vao" moTa={<>Mã số đã gửi tới <b className="email-hien">{email}</b>. Nếu chưa thấy, xem cả mục thư rác nhé.</>}>
       <form className="khung-ph" onSubmit={gui} noValidate aria-busy={dang}>
         {loiChung && <DongLoi>{loiChung}</DongLoi>}
         {daGuiGanDay && !daGui && <p className="dong-bo" data-kieu="cho">{conLai > 0 ? `Mã đã được gửi cách đây chưa lâu. Kiểm tra hộp thư, hoặc gửi lại sau ${conLai} giây.` : "Chưa thấy mã? Bấm Gửi lại mã bên dưới."}</p>}
@@ -77,6 +82,6 @@ export function XacMinh() {
         </button>
         <Link className="nut phu" to="/dang-ky">Đổi email</Link>
       </form>
-    </KhungPhuHuynh>
+    </KhungPhuHuynh></>
   );
 }

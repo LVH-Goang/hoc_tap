@@ -721,7 +721,18 @@ export function taoDongCo(pt: PhuThuoc): DongCo {
         await hoanGhi(async (k) => { if (await chuCua(k, be.id)) await k.luuCaiDat(`beCho:${be.id}`, "1"); });
         return { ok: true, gt: undefined };
       }
+      // Bé vừa tạo thì ghi chủ NGAY, trước khi hỏi điều kiện: mất mạng thì câu hỏi ấy mất vài giây, tải lại trang giữa chừng là bé thành bé học thử
+      // và bị xoá cùng phần chưa gửi khi phụ huynh bấm "Không chuyển". Chưa rõ điều kiện thì không gửi gì; hỏi ra là chưa đồng ý thì rút lại.
+      let vuaNhan = false;
+      if (moi) await hoanGhi(async (k) => {
+        if ((await chuCua(k, be.id)) !== "") return;
+        await datChu(k, be.id, uid); await k.luuCaiDat(`beCho:${be.id}`, "1"); vuaNhan = true;
+      });
       const dk = await pt.dieuKien().catch((): DieuKien => "chua-ro");
+      if (moi && dk === "chua-dong-y") await hoanGhi(async (k) => {
+        if (!vuaNhan || (await chuCua(k, be.id)) !== uid) return;
+        await datChu(k, be.id, ""); await k.luuCaiDat(`beCho:${be.id}`, "");
+      });
       // Bé của tài khoản này thì luôn đặt cờ chờ gửi (kể cả đang chưa đồng ý: bản sửa không được mất). Bé vừa tạo thì nhận chủ ngay, để đổi tài khoản
       // trên máy dùng chung không đẩy bé sang nhà khác; trừ khi chưa đồng ý: khi đó vẫn là bé học thử. Bé học thử có sẵn mà chỉ sửa thì không nhận chủ.
       await hoanGhi(async (k) => {

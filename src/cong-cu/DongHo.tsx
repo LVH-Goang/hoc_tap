@@ -1,8 +1,8 @@
-import { useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from "react";
 import { BieuTuong, MAU } from "../thanh-phan/Ve";
 import { CanhHoa, net, PhanHoi, useGiuTay, type ThuocTinhCongCu } from "./chung";
 import { buocPhut, datGio, docGio, gio12, gioDo, keoPhut, lamTronGio, phutCua, quayVong } from "./tinh";
-import "./vua-man.css";
+import "./cong-cu.css";
 
 export function DongHo({ lop, doc }: ThuocTinhCongCu) {
   const [t, datT] = useState(3 * 60);
@@ -12,6 +12,9 @@ export function DongHo({ lop, doc }: ThuocTinhCongCu) {
   const tho = useRef(t); // giờ thô theo ngón tay khi kéo kim phút
   const chamNgoai = useRef(false); // chạm vào mặt đồng hồ (ngoài kim): chỉ xoay khi là một cái chạm, không phải vuốt cuộn
   const [dangOKim, datDangOKim] = useState(false);
+  const nhac = useRef<HTMLDivElement>(null);
+  // Màn hình rất thấp: lời nhắc có thể nằm dưới hàng nút chính, cuộn vừa đủ để bé thấy
+  useEffect(() => { if (cham !== null) nhac.current?.scrollIntoView({ block: "nearest" }); }, [cham]);
   const mat = useGiuTay();
   const gocGio = t / 2, gocPhut = phutCua(t) * 6;
   const doi = (f: (t: number) => number) => { datT(f); datCham(null); };
@@ -53,44 +56,46 @@ export function DongHo({ lop, doc }: ThuocTinhCongCu) {
   };
   const diem = (g: number, r: number) => [150 + r * Math.sin((g * Math.PI) / 180), 150 - r * Math.cos((g * Math.PI) / 180)];
 
-  return <>
+  return <div className="cc-lam">
     <div className="cc-khung cc-dong-ho">
       {do_ !== null
         ? <p className="cc-de">Em xoay kim đến <b>{docGio(do_)}</b></p>
         : <p className="cc-de" aria-live={dangOKim ? "off" : "polite"}>{docGio(t)}</p>}
-      <svg ref={mat} onFocus={() => datDangOKim(true)} onBlur={() => datDangOKim(false)} className="cc-mat" viewBox="0 0 300 300" {...net} role="group" aria-label="Đồng hồ xoay kim"
+      <svg ref={mat} onFocus={() => datDangOKim(true)} onBlur={() => datDangOKim(false)} className="cc-mat" viewBox="0 0 300 300" {...net} strokeWidth="2" role="group" aria-label="Đồng hồ xoay kim"
         onClick={(e) => { if (chamNgoai.current) { batDau(e); keo.current = null; chamNgoai.current = false; } }}
         onPointerDown={nhan} onPointerMove={(e) => keo.current && xoay(viTri(e).goc)} onPointerUp={() => (keo.current = null)} onPointerCancel={() => (keo.current = null)}>
         <CanhHoa cx={150} cy={150} r={126} so={24} />
-        <circle cx="150" cy="150" r="128" fill={MAU.nen} strokeWidth="3.500" />
+        <circle cx="150" cy="150" r="128" fill={MAU.nen} strokeWidth="2.500" />
         {Array.from({ length: 60 }, (_, i) => { const [x1, y1] = diem(i * 6, 120), [x2, y2] = diem(i * 6, i % 5 ? 116 : 112); return <path key={i} d={`M${x1} ${y1}L${x2} ${y2}`} strokeWidth={i % 5 ? 1.200 : 3} />; })}
         {Array.from({ length: 12 }, (_, i) => { const [x, y] = diem((i + 1) * 30, 95); return <text key={i} x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="23" fontWeight="800" fill={MAU.muc} stroke="none">{i + 1}</text>; })}
+        {/* Màu kim giống MatDongHo ở câu hỏi và bài giảng: kim ngắn (giờ) đỏ, kim dài (phút) xanh */}
         <g className="cc-kim" tabIndex={0} role="slider" aria-label="Kim giờ" aria-valuemin={1} aria-valuemax={12} aria-valuenow={gio12(t)} aria-valuetext={docGio(t)} onKeyDown={phim("gio")} transform={`rotate(${gocGio} 150 150)`}>
           <path d="M150 162V104" stroke={MAU.muc} strokeWidth="11" />
-          <path d="M150 162V104" stroke={MAU.la} strokeWidth="6" />
+          <path d="M150 162V104" stroke={MAU.qua} strokeWidth="6" />
           <path data-cam d="M150 162V104" stroke="transparent" strokeWidth="40" />
         </g>
         {lop === 1
-          ? <path d="M150 150V76" stroke={MAU.qua} strokeWidth="6" />
+          ? <path d="M150 150V76" stroke={MAU.la} strokeWidth="6" />
           : <g className="cc-kim" tabIndex={0} role="slider" aria-label="Kim phút" aria-valuemin={0} aria-valuemax={59} aria-valuenow={phutCua(t)} aria-valuetext={docGio(t)} onKeyDown={phim("phut")} transform={`rotate(${gocPhut} 150 150)`}>
               <path d="M150 164V76" stroke={MAU.muc} strokeWidth="8" />
-              <path d="M150 164V76" stroke={MAU.qua} strokeWidth="4" />
+              <path d="M150 164V76" stroke={MAU.la} strokeWidth="4" />
               <path data-cam d="M150 130V76" stroke="transparent" strokeWidth="40" />
             </g>}
         <circle cx="150" cy="150" r="9" fill={MAU.sao} pointerEvents="none" />
       </svg>
-      {cham !== null && <PhanHoi dung={cham}>{cham ? "Đúng rồi! Em xem giờ giỏi quá." : `Thử lại nhé. Kim đang chỉ ${docGio(t)}.`}</PhanHoi>}
-      <div className="cc-kim-nut">
-        <Buoc nhan="Kim giờ" mau="la" lui={() => doi((t) => quayVong(t - 60))} toi={() => doi((t) => quayVong(t + 60))} />
-        {lop > 1 && <Buoc nhan="Kim phút" mau="qua" lui={() => doi((t) => buocPhut(t, -1, lop))} toi={() => doi((t) => buocPhut(t, 1, lop))} />}
-      </div>
     </div>
+    <div className="cc-dk cc-kim-nut">
+        <Buoc nhan="Kim giờ" mau="qua" lui={() => doi((t) => quayVong(t - 60))} toi={() => doi((t) => quayVong(t + 60))} />
+        {lop > 1 && <Buoc nhan="Kim phút" mau="la" lui={() => doi((t) => buocPhut(t, -1, lop))} toi={() => doi((t) => buocPhut(t, 1, lop))} />}
+    </div>
+    {/* Chỗ nhắc có sẵn từ lúc ra câu đố, nằm dưới các nút xoay kim: hiện đúng, sai không làm nút nhảy chỗ */}
+    {do_ !== null && <div ref={nhac} className="cc-cho-nhac">{cham === null ? <p>Xoay xong, em bấm nút Xong rồi.</p> : <PhanHoi dung={cham}>{cham ? "Đúng rồi! Em xem giờ giỏi quá." : `Thử lại nhé. Kim đang chỉ ${docGio(t)}.`}</PhanHoi>}</div>}
     <div className="cc-chan">
       {do_ !== null && <button className="nut phu" onClick={() => { datDo(null); datCham(null); }}>Xoay tự do</button>}
       {doc && <button className="nut-tron" aria-label="Đọc to" onClick={() => doc(do_ !== null ? `Em xoay kim đến ${docGio(do_)}.` : `Đồng hồ chỉ ${docGio(t)}.`)}><BieuTuong ten="loa" /></button>}
       <button className="nut chinh" onClick={nutChinh}>{do_ === null ? "Đố em" : cham === true ? "Câu khác" : "Xong rồi"}</button>
     </div>
-  </>;
+  </div>;
 }
 
 function Buoc({ nhan, mau, lui, toi }: { nhan: string; mau: "la" | "qua"; lui: () => void; toi: () => void }) {

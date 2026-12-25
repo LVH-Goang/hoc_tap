@@ -3,6 +3,7 @@ import { khoTam, moKho, type KhoDuLieu } from "./luu-tru/kho";
 import { nhapSaoLuu, xuatSaoLuu, type TepSaoLuu } from "./luu-tru/sao-luu";
 import type { Be, LuotHoc, TienDo, TraLoiLuu } from "./luu-tru/kieu-luu";
 import { maMoi, tienDoMoi } from "./luu-tru/kieu-luu";
+import { quenBe } from "./luu-tru/ke-hoach-ngay";
 import { ghiOnXong } from "./luyen-tap/gop";
 import { ngayCua } from "./luyen-tap/lich-on";
 import { useTaiKhoan } from "./tai-khoan";
@@ -29,6 +30,8 @@ interface Vuon {
   kho: () => KhoDuLieu;
   /** Sửa hồ sơ một bé mà không đổi bé đang chọn (góc phụ huynh) */
   luuBeGiuChon: (be: Be) => Promise<void>;
+  /** Tiến độ của một bé, không nạp lịch sử trả lời */
+  docTienDoBe: (id: string) => Promise<TienDo>;
   docDuLieuBe: (id: string) => Promise<TepSaoLuu["be"][number] | undefined>;
   xuatDuLieu: (beIds: string[]) => Promise<TepSaoLuu>;
   nhapDuLieu: (tep: TepSaoLuu) => ReturnType<typeof nhapSaoLuu>;
@@ -139,6 +142,7 @@ export function NguonVuon({ children, dangTai }: { children: ReactNode; dangTai:
         datDsBe((ds) => ds.map((x) => (x.id === b.id ? b : x)));
         if (be?.id === b.id) datBe(b);
       },
+      docTienDoBe: (id) => kho.current.docTienDo(id),
       docDuLieuBe: async (id) => (await xuatSaoLuu(kho.current, [id])).be[0],
       xuatDuLieu: (beIds) => xuatSaoLuu(kho.current, beIds),
       async nhapDuLieu(tep) {
@@ -151,13 +155,14 @@ export function NguonVuon({ children, dangTai }: { children: ReactNode; dangTai:
         const cu = dsBe.find((x) => x.id === id);
         if (!cu) return;
         const moi = { ...cu, id: maMoi() };
-        await ghiChac(kho.current.thayBe(id, moi)); // một giao dịch: hỏng thì vẫn còn đúng bé cũ
+        await ghiChac(kho.current.thayBe(id, moi)); quenBe(id); // một giao dịch: hỏng thì vẫn còn đúng bé cũ
         datDsBe((ds) => ds.map((x) => (x.id === id ? moi : x)));
         if (be?.id === id) { const t = tienDoMoi(moi.id); tdRef.current = t; datTd(t); datBe(moi); void thu(kho.current.luuCaiDat("beDangHoc", moi.id)); }
       },
       async xoaDuLieuMay(giuBe) {
         let conLai: Be[] = [];
         await ghiChac(kho.current.xoaTatCa(giuBe));
+        dsBe.filter((x) => !giuBe.includes(x.id)).forEach((x) => quenBe(x.id));
         try { conLai = await kho.current.dsBe(); } catch { /* đã xoá xong, chỉ không đọc lại được */ }
         tdRef.current = null; datTd(null); datBe(null); datDsBe(conLai);
       },
@@ -167,6 +172,7 @@ export function NguonVuon({ children, dangTai }: { children: ReactNode; dangTai:
         await ghiChac((async () => { huy = await dv.xepXoaBe(kho.current, id); })());
         try { await ghiChac(kho.current.xoaBe(id)); } // máy không xoá được thì không đụng tới tài khoản
         catch (e) { await huy().catch(() => {}); throw e; }
+        quenBe(id);
         void thu(dv.xoaBe(id) as Promise<unknown>);
         datDsBe((ds) => ds.filter((x) => x.id !== id));
         if (be?.id === id) { tdRef.current = null; datTd(null); datBe(null); void thu(kho.current.luuCaiDat("beDangHoc", "")); }

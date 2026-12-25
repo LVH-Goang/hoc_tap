@@ -88,7 +88,9 @@ describe("chamGiaiToan", () => {
     expect(loiNoi(chamGiaiToan(lan, ["", "14"]))).toContain("viết phép tính");
   });
   it("dòng không đọc được hoặc chia cho 0 thì sai và nói rõ máy chưa đọc được", () => {
-    for (const d of ["mười hai cộng năm", "12 + = 17", "5 : 0 = 5", "= 14", "((12 + 5"]) {
+    // Dòng toàn chữ nay là câu lời giải ("Số cây có tất cả là:"): máy bỏ qua, nhưng chỉ có nó thì vẫn thiếu phép tính
+    expect(loiNoi(chamGiaiToan(lan, ["mười hai cộng năm", "14"]))).toContain("viết phép tính");
+    for (const d of ["12 + = 17", "5 : 0 = 5", "= 14", "((12 + 5"]) {
       const r = chamGiaiToan(lan, [d, "14"]); expect(r.dung, d).toBe(false); expect(loiNoi(r), d).toContain("chưa đọc được");
     }
   });
@@ -297,7 +299,7 @@ function kiemHong(m: Mod): string[] {
   return kiem.filter(([, f]) => { try { return !f(); } catch { return true; } }).map(([t]) => t);
 }
 
-describe("thử đột biến: đổi một luật trong bản sao thì bộ kiểm phải hỏng", () => {
+describe("thử đột biến: đổi một luật trong bản sao thì bộ kiểm phải hỏng", { timeout: 20_000 }, () => { // mỗi ca dịch lại mã nguồn, máy bận có thể quá 5 giây
   const nguon = readFileSync(join(__dirname, "../src/luyen-tap/cham-tu-luan.ts"), "utf8");
   let thuMuc = "";
   afterAll(() => { if (thuMuc) rmSync(thuMuc, { recursive: true, force: true }); });
@@ -311,7 +313,7 @@ describe("thử đột biến: đổi một luật trong bản sao thì bộ ki�
   it.each<[string, string, string, string]>([
     ["bỏ kiểm số học từng dòng", "if (lech > 0)", "if (lech > 99)", "sai số học một dòng"],
     ["bỏ kiểm phép tính dẫn tới đáp số", "!moiGiaTri.some((k) => bangSht(k, mau!))", "false", "phép tính phải dẫn tới đáp số"],
-    ["ketQuaCan lại bắt buộc", "nx.push({ ok: true, chu: \"Con thử viết rõ", "tot = false; nx.push({ ok: true, chu: \"Con thử viết rõ", "gộp bước vẫn đúng"],
+    ["ketQuaCan lại bắt buộc", "nx.push({ ok: true, nhac: true, chu: \"Con thử viết rõ", "tot = false; nx.push({ ok: true, nhac: true, chu: \"Con thử viết rõ", "gộp bước vẫn đúng"],
     ["bỏ kiểm đáp số", "const dapDung = !!bang && !!mau && bangSht(bang, mau);", "const dapDung = true;", "đáp số sai"],
     ["cho phép chia cho 0", "if (y.t === 0n)", "if (y.t === 99n)", "chia cho 0"],
     ["viết hoa chỉ cần một câu", "dau.every((c)", "dau.some((c)", "viết hoa mọi câu"],
@@ -330,4 +332,11 @@ describe("thử đột biến: đổi một luật trong bản sao thì bộ ki�
     const hong = kiemHong(await nap(`dot-${++dem}`, ma));
     expect(hong, `đột biến “${ten}” không làm hỏng kiểm nào`).toContain(kiemPhaiHong);
   });
+});
+
+describe("dòng đổi đơn vị thời gian trong bài giải", () => {
+  const cau = { id: "t", maBai: "T5-17", mau: "tuLuan", mucDo: 3, dang: "giai-toan", de: "Làm một vòng hoa hết 2 phút 15 giây. Làm 3 vòng hết bao nhiêu giây?", dapAn: "405", donVi: "giây", giaiThich: ["a", "b"], trangThai: "cho-duyet" } as never;
+  const cham1 = (d: string) => chamGiaiToan(cau, [d, "135 × 3 = 405", "405"]).dung;
+  it.each(["2 phút 15 giây = 135 giây", "135 giây = 2 phút 15 giây", "2 × 60 + 15 = 135", "2 phút = 120 giây"])("nhận %s", (d) => expect(cham1(d)).toBe(true));
+  it.each(["2 phút 15 giây = 215 giây", "2 phút 15 giây = 125 giây", "2 phút = 2 giây", "2 giờ 15 phút = 135 giây"])("không nhận %s", (d) => expect(cham1(d)).toBe(false));
 });

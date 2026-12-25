@@ -1,7 +1,7 @@
 // Vòng bảy: H1 (đăng xuất và xoá máy không được làm mất bé học thử trong im lặng), M1 (chưa từng đồng ý thì phải qua màn chính sách),
 // M2 ("Để sau, giữ trên máy"), M3 (mục Đồng bộ nói rõ bé đang học thử).
 import { expect, test, type BrowserContext, type Page, type Route } from "@playwright/test";
-import { ORIGIN_SB, dangNhapUI, dem, docKho, lamMotLuot, rest, taoBeCoDuLieu, taoNguoiDung } from "./chung";
+import { ORIGIN_SB, dangNhapUI, dem, docKho, lamMotLuot, rest, taoBeCoDuLieu, taoNguoiDung, quaCong } from "./chung";
 
 const CHUYEN = "Chuyển tiến độ học thử vào tài khoản?";
 const chanSupabase = async (ctx: BrowserContext) => {
@@ -10,18 +10,18 @@ const chanSupabase = async (ctx: BrowserContext) => {
   await ctx.route(khop, h);
   return () => ctx.unroute(khop, h);
 };
-const toi = async (page: Page, hash: string, tieuDe: string) => {
-  await page.evaluate((h) => { location.hash = h; }, hash);
+const toi = async (page: Page, duong: string, tieuDe: string) => {
+  await page.evaluate((h) => { history.pushState(null, "", h); dispatchEvent(new PopStateEvent("popstate")); }, duong); await quaCong(page);
   await expect(page.getByRole("heading", { name: tieuDe, exact: true, level: 1 })).toBeVisible({ timeout: 20_000 });
 };
-const taiKhoan = (page: Page) => toi(page, "#/tai-khoan", "Tài khoản");
+const taiKhoan = (page: Page) => toi(page, "/tai-khoan", "Tài khoản");
 async function hocThu(page: Page) {
   await page.goto("/");
   await page.getByRole("link", { name: "Học thử ngay" }).click();
   await page.getByRole("radio", { name: "Lớp 1" }).check({ force: true });
   await page.getByLabel(/Biệt danh/).fill("Thu");
   await page.getByRole("button", { name: "Vào vườn" }).click();
-  await page.waitForURL(/#\/vuon/);
+  await page.waitForURL(/\/vuon/);
   await lamMotLuot(page, "T1-01");
 }
 const tenBe = async (page: Page) => (await docKho(page, "be")).map((b) => b.bietDanh).sort();
@@ -108,7 +108,7 @@ test("(H1b) vừa còn phần chưa gửi của bé tài khoản vừa còn bé 
     await taoBeCoDuLieu(u.phien, "Na", 1, 2);
     await hocThuDangNhapDeSau(page, u.email);
     const bo = await chanSupabase(context);
-    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/#\/vuon/);
+    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/\/vuon/);
     await lamMotLuot(page, "T2-01");
     await taiKhoan(page);
     await moDangXuatXoa(page);
@@ -140,7 +140,7 @@ test("(M1) tài khoản chưa từng đồng ý: mục Đồng bộ dẫn tới 
     await expect(muc.getByRole("button", { name: "Bật lại đồng bộ" })).toHaveCount(0);
     await expect(muc.getByRole("button", { name: "Dừng đồng bộ" })).toHaveCount(0);
     // M3 khi chưa đồng ý: link chuyển đi qua màn chính sách
-    await expect(muc.getByRole("link", { name: "Chuyển vào tài khoản" })).toHaveAttribute("href", /#\/dong-y$/);
+    await expect(muc.getByRole("link", { name: "Chuyển vào tài khoản" })).toHaveAttribute("href", /\/dong-y$/);
     // H1 khi chưa đồng ý: "Chuyển vào tài khoản" đi màn chính sách, không xoá gì
     await moDangXuatXoa(page);
     await hopHocThu(page).getByRole("button", { name: "Chuyển vào tài khoản" }).click();

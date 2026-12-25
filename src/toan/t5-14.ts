@@ -1,4 +1,5 @@
 import { vs, tp, raSo, boSinh, haiTen } from "./cong-cu";
+import { nguoiNha } from "./buoc-tinh";
 import { giaiToan } from "./giai-toan";
 
 // Toán có lời văn, không quá bốn bước tính
@@ -14,8 +15,8 @@ export default boSinh("T5-14", 10000000, {
   3: {
     tuLuanGiamGia: (r) => {
       const vat = r.chon(["chiếc áo khoác", "đôi giày thể thao", "chiếc cặp sách", "bộ đồ chơi xếp hình"] as const);
-      const g = r.so(8, 30) * 10000, p = r.chon([10, 15, 20, 25, 30]), n = r.so(2, 5), [t] = haiTen(r), bot = (g * p) / 100, moi = g - bot;
-      return giaiToan(`Một cửa hàng bán mỗi ${vat} với giá ${vs(g)} đồng. Hôm nay cửa hàng giảm giá ${p}% cho mỗi ${vat.split(" ")[0]}. ${t} mua ${n} ${vat}. ${t} phải trả bao nhiêu tiền?`, moi * n, "Tìm số tiền được giảm, tìm giá sau khi giảm, rồi tính tiền cho cả số lượng đã mua.", [`${vs(g)} : 100 × ${p} = ${vs(bot)} (đồng)`, `${vs(g)} − ${vs(bot)} = ${vs(moi)} (đồng)`, `${vs(moi)} × ${n} = ${vs(moi * n)} (đồng)`], { donVi: "đồng" });
+      const g = r.so(8, 30) * 10000, p = r.chon([10, 15, 20, 25, 30]), n = r.so(2, 3), [t] = haiTen(r), nguoi = `${nguoiNha(r)} của ${t}`, bot = (g * p) / 100, moi = g - bot;
+      return giaiToan(`Một cửa hàng bán mỗi ${vat} với giá ${vs(g)} đồng. Hôm nay cửa hàng giảm giá ${p}% cho mỗi ${vat.split(" ")[0]}. ${nguoi} mua ${n} ${vat}. ${nguoi} phải trả bao nhiêu tiền?`, moi * n, "Tìm số tiền được giảm, tìm giá sau khi giảm, rồi tính tiền cho cả số lượng đã mua.", [`${vs(g)} : 100 × ${p} = ${vs(bot)} (đồng)`, `${vs(g)} − ${vs(bot)} = ${vs(moi)} (đồng)`, `${vs(moi)} × ${n} = ${vs(moi * n)} (đồng)`], { donVi: "đồng" });
     },
     haiChang: (r) => { const a = r.so(30, 50), b = r.so(35, 60), t = r.so(1, 3), u = r.so(1, 3); return raSo(r, `Một xe đi ${t} giờ với vận tốc ${a} km/giờ, sau đó đi ${u} giờ với vận tốc ${b} km/giờ. Cả quãng đường dài bao nhiêu?`, a * t + b * u, [[a * t, "Con còn chặng thứ hai."], [(a + b) * (t + u), "Con tính từng chặng riêng."]], ["Tính từng chặng rồi cộng lại.", `${a} × ${t} = ${a * t} (km); ${b} × ${u} = ${b * u} (km)`, `${a * t} + ${b * u} = ${a * t + b * u} (km)`], { donVi: "km" }); },
     latNen: (r) => { const c = r.chon([20, 40, 50]), [d, w] = r.lap(() => { const d = r.so(4, 10); return [d, r.so(3, d - 1)]; }, (x) => x.every((y) => (y * 100) % c === 0)), n = (d * w * 10000) / (c * c); return raSo(r, `Nền phòng hình chữ nhật dài ${d} m, rộng ${w} m, được lát kín bằng gạch hình vuông cạnh ${c} cm. Cần bao nhiêu viên gạch?`, n, [[(d * w * 100) / c, "Diện tích viên gạch là cạnh nhân cạnh."], [d * w, "Đó là diện tích nền phòng."]], ["Đổi diện tích nền ra xăng-ti-mét vuông, chia cho diện tích một viên gạch.", `${d} × ${w} = ${d * w} (m²) = ${vs(d * w * 10000)} (cm²)`, `${c} × ${c} = ${vs(c * c)} (cm²)`, `${vs(d * w * 10000)} : ${vs(c * c)} = ${vs(n)} (viên)`], { donVi: "viên" }); },

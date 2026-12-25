@@ -1,9 +1,10 @@
-import { KhongDoc, type Q, bang, chia, docLaMa, donViTrong, q, soSanh, tinh } from "./dai-so";
+import { KhongDoc, type Q, bang, chia, docLaMa, nhan, donViTrong, q, soSanh, tinh } from "./dai-so";
 import { DAC_DIEM } from "./kien-thuc";
 import { type De, type Giai, type LoiGiai, type May, can, cauHoi, chonMot, docSo, gt, hinh, hoiBen, mot, so, tach, vietSo, xepTheo } from "./loi-giai";
 import { demHinh, tenHinh } from "./lop-1";
 import { nhacTen, nhieuNhat } from "./lop-2";
 import { lamTronSo, sau, thuocHang } from "./lop-3";
+import { T4_17 } from "./thong-ke";
 
 /** "biểu thức 3 × a + 5 với a = 4": thay chữ bằng số rồi tính */
 const bieuThucChu: Giai = (d, t) => {
@@ -29,6 +30,37 @@ const cot = (d: De) => hinh(d, "bieu-do-cot").muc;
 const rut: Giai = (d, t) => { can(d, /như nhau .+ như thế|^Trong .+ giờ, một máy .+ Cứ như thế, trong .+ giờ máy/); const [b, a, c] = so(d, 3), x = t`${a} : ${b}`; return t`${x} × ${c}`; };
 /** hai nhóm a × b và c × d */
 const haiTich: Giai = (d, t) => { const [a, b, c, e] = so(d, 4), x = t`${b} × ${a}`, y = t`${e} × ${c}`; return t`${x} + ${y}`; };
+
+// ---------- T4-15: tìm phân số của một số ----------
+/** Chia cho mẫu rồi nhân với tử, đúng thứ tự bé làm */
+const phanCua = (t: May, f: Q, n: Q) => (f.t === 1n ? t`${n} : ${f.m}` : t`${n} : ${f.m} × ${f.t}`);
+/** "{2/3} của 12" */
+const cuaSo = (s: string, t: May) => { const [f, n] = tach(s, /^(\{\d+\/\d+\}) của (.+)$/); return phanCua(t, gt(f), gt(n)); };
+/** Câu hỏi phải hỏi đúng phần mà phân số nói tới, không phải phần còn lại */
+const DUNG_PHAN = [
+  /, trong đó \{\S+\} số (?:bạn|cây) là (.+?)\. .+ có bao nhiêu (?:bạn )?\1\?/, / đã (dùng|đi được|đọc) \{\S+\} .+\. .+ đã \1 bao nhiêu/, /, đã (bán) \{\S+\} số .+\. .+ đã \1 bao nhiêu/,
+  /Lượng nước trong bể bằng \{\S+\} sức chứa của bể\. Trong bể có bao nhiêu lít nước\?/, /, \{\S+\} số tem đó là tem (.+?)\. .+ có bao nhiêu chiếc tem \1\?/,
+];
+const phanVan: Giai = (d, t) => { can(d, new RegExp(DUNG_PHAN.map((r, i) => r.source.replaceAll("\\1", `\\k<p${i}>`).replace(/\((?!\?)/, `(?<p${i}>`)).join("|"))); const [n, f] = so(d, 2); return phanCua(t, f, n); };
+const TEN_DV: Record<string, string> = { "ki-lô-gam": "kg", gam: "g", "mét": "m", "xăng-ti-mét": "cm" };
+
+// ---------- T4-16: rút về đơn vị ----------
+interface Rut { b: Q; T: Q; x: Q; xuoi: boolean; phan: string; gia: string }
+/** Ba số kèm danh từ: "3 hộp … 36 chiếc. 5 hộp …" hỏi xuôi, "3 hộp … 36 chiếc. 60 chiếc …" hỏi ngược */
+function docRut(d: De): Rut {
+  const de = d.de.split("?")[0], ds = [...de.matchAll(/(\d{1,3}(?:\u00a0\d{3})+|\d+) (\p{L}+)/gu)].map((k) => [gt(k[1]), k[2]] as const);
+  can(d, /như nhau|bằng nhau|cùng loại|cùng cỡ|chảy đều/);
+  if (ds.length !== 3 || ds[0][1] === ds[1][1]) throw new KhongDoc(`không tách được ba số đo trong “${de}”`);
+  const [[b, phan], [T, gia], [x, z]] = ds;
+  if (z !== phan && z !== gia) throw new KhongDoc(`số thứ ba đi với “${z}”, không phải “${phan}” hay “${gia}”`);
+  const hoi = z === phan ? `bao nhiêu (?:${gia}|${({ m: "mét", kg: "ki-lô-gam", "đồng": "tiền" } as Record<string, string>)[gia] ?? gia})(?!\\p{L})` : `mấy ${phan}(?!\\p{L})`;
+  if (!new RegExp(hoi, "u").test(de)) throw new KhongDoc(`câu hỏi không hỏi “${hoi}”`);
+  return { b, T, x, xuoi: z === phan, phan, gia };
+}
+const rutVe: Giai = (d, t) => { const r = docRut(d), k = t`${r.T} : ${r.b}`; return r.xuoi ? t`${k} × ${r.x}` : t`${r.x} : ${k}`; };
+const rutXuoi: Giai = (d, t) => { if (!docRut(d).xuoi) throw new KhongDoc("cần câu hỏi giá trị của nhiều phần"); return rutVe(d, t); };
+const rutNguoc: Giai = (d, t) => { if (docRut(d).xuoi) throw new KhongDoc("cần câu hỏi số phần"); return rutVe(d, t); };
+const giaRut = (r: Rut) => { const k = chia(r.T, r.b); return r.xuoi ? nhan(k, r.x) : chia(r.x, k); };
 
 export const LOP_4: Record<string, LoiGiai> = {
   "T4-01": {
@@ -135,4 +167,67 @@ export const LOP_4: Record<string, LoiGiai> = {
     baBuoc: (d, t) => { can(d, /Ngày đầu .+ Ngày thứ hai .+ nhiều hơn ngày đầu .+ Ngày thứ ba .+ Trung bình mỗi ngày/); const [a, h, g] = so(d, 3), x = t`${a} + ${h}`, y = t`${a} + ${x} + ${g}`; return t`${y} : 3`; },
     vuon: (d, t) => { can(d, /hình chữ nhật .+ Cứ 1 m² thu được .+ Cả thửa ruộng/); const [, , , k] = so(d, 4), x = t`${sau(d, "chiều dài")} × ${sau(d, "chiều rộng")}`; return t`${x} × ${k}`; },
   },
+  "T4-15": {
+    tinh: (d, t) => cuaSo(tach(d.de, /^(.+) là bao nhiêu\?$/)[0], t),
+    hinhThanh: (d, t) => { can(d, /^Cả thanh dài .+ chia thành .+ phần bằng nhau\. Phần tô màu dài bao nhiêu\?$/); const [n, m] = so(d, 2), h = hinh(d, "phan-so"); if (m.t !== BigInt(h.mau)) throw new Error(`đề nói ${m.t} phần, hình có ${h.mau} phần`); return t`${n} : ${m} × ${h.tu}`; },
+    motPhan: phanVan, loiVan: phanVan, tuLuan: phanVan, tuLuanLon: phanVan,
+    // Chỉ chọn cách tính nên không ghi phép vào máy
+    phepTinh: (d) => { can(d, /^Muốn tìm .+ của .+, con tính thế nào\?$/); const [f, n] = so(d, 2); return chonMot(d, (x) => bang(tinh(x).v, nhan(n, f))); },
+    dungSaiCach: (d) => { const [f, n, trai, phai] = tach(d.de, / tìm (\{\S+\}) của (.+?) như sau: (.+) = (.+)\. .+ làm đúng\. Đúng hay sai\?$/), v = nhan(gt(n), gt(f)); return bang(tinh(trai).v, v) && bang(gt(phai), v); },
+    doiDonVi: (d, t) => { const [f, a, b] = tach(d.de, /^(\{\S+\}) (.+) bằng bao nhiêu (.+)\?$/), dv = (x: string) => tinh(`1 ${TEN_DV[x] ?? x}`), x = dv(a), y = dv(b); if (x.chieu !== y.chieu) throw new Error("hai đơn vị khác loại"); return phanCua(t, gt(f), chia(x.v, y.v)); },
+    soSanh: (d, t) => { const [a, b] = tach(d.de, /^Chọn dấu thích hợp:\n(.+) \? (.+)$/).map((x) => cuaSo(x, t)); return ["<", "=", ">"][soSanh(a, b) + 1]; },
+    noiKetQua: (d, t) => { can(d, /^Nối mỗi phần với giá trị đúng/); return d.veTrai.map((x) => cuaSo(x, t)); },
+    aiNhieuHon: (d, t) => {
+      const [a, , l1, f1, b, , l2, f2, l3] = tach(d.de, /^(.+?) có (\d+ .+?), đã (.+?) (\{\S+\}) số đó\. (.+?) có (\d+ .+?), đã (.+?) (\{\S+\}) số đó\. Bạn nào đã (.+?) nhiều .+ hơn\?$/), [n1, , n2] = so(d, 4);
+      if (l1 !== l2 || l1 !== l3) throw new KhongDoc("ba chỗ nói ba việc khác nhau");
+      const k = soSanh(phanCua(t, gt(f1), n1), phanCua(t, gt(f2), n2));
+      return k > 0 ? a : k < 0 ? b : "Hai bạn bằng nhau";
+    },
+  },
+  "T4-16": {
+    /**
+     * Phép đầu tiên đúng là phép mà lấy kết quả làm tiếp một phép với số còn lại thì ra đáp số.
+     * Đề nói rõ "rút về đơn vị" hay "giá trị của 1 …" thì chỉ phép tìm một phần là đúng.
+     */
+    buocDau: (d) => {
+      can(d, /Bước đầu tiên .+ phép tính nào\?$/);
+      const r = docRut(d), ds = [r.b, r.T, r.x], kq = giaRut(r), roMotPhan = /rút về đơn vị|giá trị của (1|một) /.test(d.de);
+      return chonMot(d, (x) => {
+        const [a, p, b] = tach(x, /^([\d\u00a0]+) ([+−×:]) ([\d\u00a0]+)$/), v = tinh(x).v, con = [...ds];
+        for (const y of [a, b]) { const i = con.findIndex((z) => bang(z, gt(y))); if (i < 0) throw new KhongDoc(`“${x}” có số không ở trong đề`); con.splice(i, 1); }
+        if (roMotPhan) return bang(v, chia(r.T, r.b));
+        // cộng, trừ số hộp với số chiếc thì vô nghĩa, dù có lúc tình cờ ra đúng số
+        return (p === "×" || p === ":") && [nhan(v, con[0]), chia(v, con[0]), chia(con[0], v)].some((y) => bang(y, kq));
+      });
+    },
+    motPhan: (d, t) => { const r = docRut(d); if (!r.xuoi || !bang(r.x, q(1))) throw new KhongDoc("cần câu hỏi giá trị của 1 phần"); return t`${r.T} : ${r.b}`; },
+    xuoiNho: rutXuoi, xuoi: rutXuoi, tuLuanXuoi: rutXuoi,
+    nguocNho: rutNguoc, nguoc: rutNguoc, tuLuanNguoc: rutNguoc,
+    xepBuoc: (d, t) => {
+      can(d, /Xếp các bước giải theo thứ tự\.$/);
+      const r = docRut(d), kq = rutXuoi(d, t) as Q, k = chia(r.T, r.b);
+      return xepTheo(d, (x) => {
+        if (x === `Viết đáp số: ${x.slice(13)}`) { if (!bang(gt(x.slice(13)), kq)) throw new Error(`“${x}” sai đáp số`); return q(3); }
+        // "Tìm số bút chì màu trong 1 hộp: 36 : 3 = 12", "Tìm giá tiền 5 quyển vở: …"
+        const [c, phan, trai, phai] = tach(x, /^Tìm (?:số|giá tiền)(?: [^\d:]+)? (\d+) (\p{L}+)[^\d:]*: (.+) = (.+)$/u), mot = bang(gt(c), q(1));
+        if (phan !== r.phan) throw new KhongDoc(`“${x}” nói về ${phan}, đề nói về ${r.phan}`);
+        if (!mot && !bang(gt(c), r.x)) throw new Error(`“${x}” tìm số phần đề không hỏi`);
+        if (!bang(tinh(trai).v, mot ? k : kq) || !bang(gt(phai), mot ? k : kq)) throw new Error(`“${x}” tính sai`);
+        return q(mot ? 1 : 2);
+      }, true);
+    },
+    dungSaiCach: (d, t) => { const [x] = tach(d.de, /\? .+? tính: (.+)\. Cách tính của .+ đúng\. Đúng hay sai\?$/); return bang(tinh(x).v, rutVe(d, t) as Q); },
+    noiBang: (d, t) => {
+      const [de, p, ten] = tach(d.de, /^(.+)\. Nối số (\p{L}+) với đúng số ([\p{L} -]+)\.$/u), ds = [...de.matchAll(/(\d{1,3}(?:\u00a0\d{3})+|\d+) (\p{L}+)/gu)];
+      can(d, /như nhau|bằng nhau|cùng loại|cùng cỡ|chảy đều/);
+      const g = ds[1]?.[2], goi = ({ m: "mét", kg: "ki-lô-gam", "đồng": "tiền" } as Record<string, string>)[g] ?? g;
+      // "số mét vải" đi với 36 m, "số ghế" đi với 36 chiếc ghế: tên phải bắt đầu bằng đơn vị, hoặc là đồ vật đếm bằng chiếc có trong đề
+      const khopTen = ten === goi || ten.startsWith(`${goi} `) || (g === "chiếc" && de.includes(ten));
+      if (ds.length !== 2 || ds[0][2] !== p || !khopTen) throw new KhongDoc(`không đọc được “${de}”`);
+      const k = t`${gt(ds[1][1])} : ${gt(ds[0][1])}`;
+      if (d.luaChon.some((x) => !x.endsWith(` ${g}`))) throw new Error(`vế phải không theo đơn vị ${g}`);
+      return d.veTrai.map((v) => t`${k} × ${tach(v, new RegExp(`^(\\d+) ${p}$`))[0]}`);
+    },
+  },
+  "T4-17": T4_17,
 };

@@ -1,6 +1,5 @@
 /** Trò "Bắt chữ tiếng Anh": xem hình, chạm vào con bướm mang đúng từ, bướm bay vào lọ. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
 import { maMoi } from "../luu-tru/kieu-luu";
 import { ngayCua } from "../luyen-tap/lich-on";
 import { hetGio } from "../luyen-tap/luot";
@@ -9,11 +8,12 @@ import { HetGio } from "../thanh-phan/TrangThai";
 import { BieuTuong, DenGoiY } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
 import { taoVanBat, type CauBat } from "./bat-chu-logic";
+import { DauTro, ManKet } from "./KhungTro";
+import { MAU, net } from "./mau";
 import { useGhiTroChoi } from "./useGhiTroChoi";
 import "./BatChu.css";
 
-const net = { stroke: "var(--muc)", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
-const NEN = "var(--nen)", SAO = "var(--sao)", QUA = "var(--qua)", LA = "var(--la)", DAT = "var(--dat)", TROI = "var(--troi)", MUC = "var(--muc)";
+const NEN = MAU.nen, SAO = MAU.sao, QUA = "#E4523F", LA = MAU.la, DAT = "#A9714B", TROI = MAU.troi, MUC = MAU.muc;
 
 /* Hình của từng từ, vẽ trong ô 96×96, cùng một kiểu nét */
 const cham = (x: number, y: number, r = 2.6) => <circle cx={x} cy={y} r={r} fill={MUC} stroke="none" />;
@@ -76,14 +76,14 @@ const Buom = ({ mau }: { mau: string }) => <svg className="bc-buom" viewBox="-30
 function Lo({ kq, tong }: { kq: boolean[]; tong: number }) {
   return <div className="bc-lo" role="img" aria-label={`Trong lọ có ${kq.filter(Boolean).length} con bướm trên ${tong} câu`}>
     <ol aria-hidden="true">{Array.from({ length: tong }, (_, i) => <li key={i} data-tt={i < kq.length ? (kq[i] ? "buom" : "la") : undefined} data-dang={i === kq.length || undefined}>
-      {i < kq.length && (kq[i] ? <Buom mau={[SAO, QUA, LA][i % 3]} /> : <svg viewBox="0 0 24 24" {...net}><path d="M4 20C2 9 10 3 21 4c1 11-6 19-17 16zM4 20L14 10" fill="var(--la-nhat)" /></svg>)}
+      {i < kq.length && (kq[i] ? <Buom mau={[SAO, QUA, LA][i % 3]} /> : <svg viewBox="0 0 24 24" {...net}><path d="M4 20C2 9 10 3 21 4c1 11-6 19-17 16zM4 20L14 10" fill={MAU["la-non"]} /></svg>)}
     </li>)}</ol>
   </div>;
 }
 
 /** Tranh ở thẻ trò chơi, vẽ trong ô 240×130 */
 export const tranhBatChu: ReactNode = <>
-  <path d="M0 108c60-14 150 8 240-6v28H0z" fill={LA} />
+  <path d="M-360 108h360c60-14 150 8 240-6h360v400H-360z" fill={MAU["la-non"]} />
   {([[58, 44, SAO, "cat", -8], [178, 38, QUA, "hat", 7], [118, 92, LA, "red", -4]] as const).map(([x, y, m, t, g]) => <g key={t} transform={`translate(${x} ${y}) rotate(${g})`}>
     <path d="M0 0C-16-42-58-32-48-6c-14 26 26 40 48 6zM0 0C16-42 58-32 48-6c14 26-26 40-48 6z" fill={m} />
     <rect x="-26" y="-12" width="52" height="28" rx="12" fill={NEN} />
@@ -111,6 +111,7 @@ function useNoiAnh() {
   });
 }
 
+const TEN = "Bắt chữ tiếng Anh";
 export function BatChu() {
   const [van, datVan] = useState(0);
   const { be } = useBe();
@@ -124,7 +125,7 @@ function Van({ choiLai, vanMoi }: { choiLai: () => void; vanMoi: boolean }) {
   const [vi, datVi] = useState(0);
   const [kq, datKq] = useState<boolean[]>([]);
 
-  if (nghi) return <HetGio veVuon />;
+  if (nghi) return <><DauTro ten={TEN} /><HetGio veVuon /></>;
   if (vi >= cau.length) return <Xong kq={kq} choiLai={choiLai} />;
   return <Cau key={vi} nhanTieuDiem={vi > 0 || vanMoi} c={cau[vi]} vi={vi} tong={cau.length} kq={kq} luotId={luotId}
     ghiKq={(d) => datKq((k) => [...k, d])}
@@ -165,18 +166,19 @@ function Cau({ nhanTieuDiem, c, vi, tong, kq, luotId, ghiKq, sang }: PropCau) {
   const sangTiep = () => { if (performance.now() - moKq.current >= 350) sang(); }; // bấm đúp không được bỏ qua đáp án
 
   return (
+    <>
+    <DauTro ten={TEN} buoc={`Câu ${vi + 1}/${tong}`} kq={kq} tong={tong} vach={false} />
     <section className="van bc" data-dang-choi>
       <Lo kq={kq} tong={tong} />
       <div className="bc-ban">
         <div className="bc-hinh">
           <h2 ref={dau} tabIndex={-1}>Hình này là từ nào?</h2>
-          <p>Câu {vi + 1}/{tong}</p>
           {/* Trình đọc màn hình nghe mô tả bằng nghĩa tiếng Việt để bé vẫn chơi được */}
           <svg viewBox="-4 -4 104 104" role="img" aria-label={`Hình: ${c.nghia}`} {...net}>{HINH_TU[c.tu]}</svg>
           {khoa && <div className="bc-nghia"><p><b lang="en">{c.tu}</b> là {c.nghia}</p>
             {noi && <button type="button" className="nut-tron" aria-label={`Nghe từ ${c.tu}`} onClick={() => noi(c.tu)}><BieuTuong ten="loa" /></button>}</div>}
         </div>
-        <div className="bc-phai">
+        <div className="bc-ben">
           <ul className="bc-chon" aria-label="Chọn từ">
             {c.luaChon.map((x, i) => {
               const dung = khoa && x === c.tu, sai = daSai.includes(x);
@@ -195,23 +197,17 @@ function Cau({ nhanTieuDiem, c, vi, tong, kq, luotId, ghiKq, sang }: PropCau) {
         </div>
       </div>
     </section>
+    </>
   );
 }
 
 function Xong({ kq, choiLai }: { kq: boolean[]; choiLai: () => void }) {
-  const dau = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { dau.current?.focus({ preventScroll: true }); }, []);
+  const { be, td } = useBe();
   const dung = kq.filter(Boolean).length;
   return (
-    <section className="van bc">
-      <div className="van-khung bc-ket">
-        <Lo kq={kq} tong={kq.length} />
-        <h2 ref={dau} tabIndex={-1}>{dung ? "Bướm đã vào lọ!" : "Xong một ván rồi!"}</h2>
-        <p className="bc-diem"><b>{dung} / {kq.length}</b> từ bắt đúng ngay lần đầu</p>
-        <p>Thả bướm ra vườn, nghỉ mắt một chút nhé.</p>
-        <button type="button" className="nut chinh" onClick={choiLai}>Chơi ván mới</button>
-        <Link className="nut phu" to="/tro-choi">Chọn trò khác</Link>
-      </div>
-    </section>
+    <ManKet ten={TEN} dat={false} tieuDe={dung ? "Bướm đã vào lọ!" : "Xong một ván rồi!"} tranh={<div className="bc-ket"><svg viewBox="0 0 240 130" {...net} aria-hidden="true">{tranhBatChu}</svg><Lo kq={kq} tong={kq.length} /></div>}
+      diem={<><b>{dung} / {kq.length}</b> từ bắt đúng ngay lần đầu</>} nghi={hetGio(be.phutMoiNgay, td, ngayCua(new Date()))} nut="Chơi ván mới" choiLai={choiLai} khac="Chọn trò khác">
+      <p>Thả bướm ra vườn, nghỉ mắt một chút nhé.</p>
+    </ManKet>
   );
 }

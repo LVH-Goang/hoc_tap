@@ -1,25 +1,24 @@
 /** Trò chơi "Hái quả" (C9b): 10 phép tính, mỗi lần hái quả mang đáp án đúng bỏ vào giỏ. */
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { Link } from "react-router";
 import { maMoi } from "../luu-tru/kieu-luu";
 import { ngayCua } from "../luyen-tap/lich-on";
 import { hetGio } from "../luyen-tap/luot";
 import { vs } from "../toan/cong-cu";
 import { tiengDung, useDocTo } from "../thanh-phan/am-thanh";
-import { HetGio } from "../thanh-phan/TrangThai";
-import { BieuTuong, ConVat, DenGoiY, MAU, Sao } from "../thanh-phan/Ve";
+import { BieuTuong, ConVat, DenGoiY, Sao } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
 import { lopHaiQua, SO_CAU_HAI, taoVanQua, type CauQua } from "./hai-qua-logic";
-import { dauMan, useGhiTroChoi } from "./useGhiTroChoi";
+import { DauTro, ManKet, ManMo } from "./KhungTro";
+import { MAU, net } from "./mau";
+import { useGhiTroChoi } from "./useGhiTroChoi";
 import "./HaiQua.css";
 
-const net = { stroke: MAU.muc, strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 type LoaiQua = "tao" | "cam";
 
 /** Một quả trong ô 100×100: cuống, lá, thân quả */
 const Qua = ({ loai }: { loai: LoaiQua }) => <>
   <path d="M50 24c0-9 3-15 8-19" fill="none" />
-  <path d="M55 14c9-12 22-9 27-6-4 10-16 15-27 6z" fill="#cfe3da" />
+  <path d="M55 14c9-12 22-9 27-6-4 10-16 15-27 6z" fill={MAU["la-non"]} />
   {loai === "tao"
     ? <path d="M50 25C38 13 4 19 4 52c0 26 18 45 31 45 7 0 9-4 15-4s8 4 15 4c13 0 31-19 31-45 0-33-34-39-46-27z" fill={MAU.qua} />
     : <><ellipse cx="50" cy="59" rx="46" ry="38" fill={MAU.sao} /><path d="M42 22h16l-8 8z" fill={MAU.la} /></>}
@@ -29,8 +28,8 @@ const Qua = ({ loai }: { loai: LoaiQua }) => <>
 /** Tán cây: viền bồng bềnh */
 const TanCay = () => (
   <svg className="hq-tan" viewBox="0 0 300 220" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M40 40C40 12 82 2 108 17c14-18 68-21 86-1 27-16 70-3 68 27 30 5 44 45 22 65 22 24 9 65-24 66-3 30-45 45-70 29-18 21-62 21-80 1-26 17-70 6-72-24C8 179-4 137 18 114-5 91 7 46 40 40z" fill={MAU.la} stroke={MAU.muc} strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-    {[[60, 48], [150, 30], [238, 52], [28, 128], [272, 130], [100, 112], [200, 108], [70, 182], [228, 184], [150, 190]].map(([x, y]) => <path key={`${x}-${y}`} d={`M${x} ${y}q8-9 17 0q-9 9-17 0z`} fill="#cfe3da" opacity="0.55" />)}
+    <path d="M40 40C40 12 82 2 108 17c14-18 68-21 86-1 27-16 70-3 68 27 30 5 44 45 22 65 22 24 9 65-24 66-3 30-45 45-70 29-18 21-62 21-80 1-26 17-70 6-72-24C8 179-4 137 18 114-5 91 7 46 40 40z" fill={MAU.la} stroke={MAU.muc} strokeWidth="3" vectorEffect="non-scaling-stroke" />
+    {[[60, 48], [150, 30], [238, 52], [28, 128], [272, 130], [100, 112], [200, 108], [70, 182], [228, 184], [150, 190]].map(([x, y]) => <path key={`${x}-${y}`} d={`M${x} ${y}q8-9 17 0q-9 9-17 0z`} fill={MAU["la-non"]} opacity="0.7" />)}
   </svg>
 );
 
@@ -51,7 +50,7 @@ function Gio({ qua }: { qua: LoaiQua[] }) {
 
 /** Tranh ở thẻ trò chơi, vẽ trong ô 240×130 */
 export const tranhHaiQua: ReactNode = <>
-  <path d="M0 112h240v18H0z" fill="#cfe3da" />
+  <path d="M-400 112h1040v400H-400z" fill={MAU["la-non"]} />
   <path d="M82 70h24l6 46H76z" fill={MAU.dat} />
   <path d="M44 36c-2-20 30-28 46-15 12-18 56-14 58 10 24 2 26 36 4 42 0 20-30 24-44 12-12 14-44 12-48-4-30 4-40-36-16-45z" fill={MAU.la} />
   {[[52, 36, "tao"], [88, 22, "cam"], [116, 46, "tao"], [70, 56, "cam"]].map(([x, y, l]) => <svg key={`${x}`} x={x as number} y={y as number} width="28" height="28" viewBox="0 0 100 100" overflow="visible" strokeWidth="8"><Qua loai={l as LoaiQua} /></svg>)}
@@ -76,44 +75,32 @@ export function HaiQua() {
   const nghi = () => hetGio(be.phutMoiNgay, td, ngayCua(new Date()));
 
   if (!van) return (
-    <section className="van hq-mo">
-      <div className="van-khung">
-        <svg className="hq-tranh-mo" viewBox="0 0 240 130" {...net} aria-hidden="true">{tranhHaiQua}</svg>
-        <h2>Vườn có {SO_CAU_HAI} phép&nbsp;tính đợi con!</h2>
-        <ol className="hq-cach">
-          <li><b className="hq-bien-nho">2 + 3</b><span>Tính</span></li>
-          <li><span className="hq-qua-nho"><svg viewBox="0 0 100 100" {...net} aria-hidden="true"><Qua loai="tao" /></svg><b>5</b></span><span>Hái quả đúng</span></li>
-          <li><Sao co={52} /><span>Nhận sao</span></li>
-        </ol>
-        <button className="nut chinh to" onClick={batDau}>Ra vườn hái quả</button>
-      </div>
-    </section>
+    <ManMo ten="Hái quả" tranh={<svg viewBox="0 0 240 130" {...net} aria-hidden="true">{tranhHaiQua}</svg>} tieuDe={<>Vườn có {SO_CAU_HAI} phép&nbsp;tính đợi con!</>}>
+      <ol className="tro-cach">
+        <li><b className="hq-bien-nho">2 + 3</b><span>Tính</span></li>
+        <li><span className="hq-qua-nho"><svg viewBox="0 0 100 100" {...net} aria-hidden="true"><Qua loai="tao" /></svg><b>5</b></span><span>Hái quả đúng</span></li>
+        <li><Sao co={56} /><span>Nhận sao</span></li>
+      </ol>
+      <button className="nut chinh to" onClick={batDau}>Ra vườn hái quả</button>
+    </ManMo>
   );
   if (xong) {
     const tot = dung.filter(Boolean).length;
     return (
-      <section className="van hq-mo" aria-live="polite">
-        <div className="van-khung">
-          <div className="hq-ket"><ConVat ma={be.conVat} co={104} /><Gio qua={dung.map((_, k) => (k % 2 ? "cam" : "tao"))} /></div>
-          <h2 ref={dauMan} tabIndex={-1}>{dung.length < SO_CAU_HAI ? "Mình dừng ở đây nhé!" : "Giỏ quả đầy rồi!"}</h2>
-          <p className="hq-diem">Con hái đúng ngay <b>{tot}/{dung.length}</b> quả</p>
-          <p className="hq-diem hq-sao"><Sao />Thêm <b>{td.sao - saoDau.current}</b> sao</p>
-          {tot < dung.length && <p>Vườn sẽ nhắc con ôn phép tính chưa đúng.</p>}
-          {nghi() ? <HetGio veVuon /> : <>
-            <button className="nut chinh to" onClick={batDau}>Hái thêm một ván</button>
-            <Link className="nut phu" to="/tro-choi">Trò khác</Link>
-          </>}
-        </div>
-      </section>
+      <ManKet ten="Hái quả" kq={dung} tong={SO_CAU_HAI} tieuDe={dung.length < SO_CAU_HAI ? "Mình dừng ở đây nhé!" : "Giỏ quả đầy rồi!"}
+        tranh={<><ConVat ma={be.conVat} co={104} /><Gio qua={dung.map((_, k) => (k % 2 ? "cam" : "tao"))} /></>}
+        diem={<>Con hái đúng ngay <b>{tot}/{dung.length}</b> quả</>} sao={td.sao - saoDau.current} nghi={nghi()} nut="Hái thêm một ván" choiLai={batDau}>
+        {tot < dung.length && <p>Vườn sẽ nhắc con ôn phép tính chưa đúng.</p>}
+      </ManKet>
     );
   }
-  return <Cau key={`${van.id}-${i}`} so={i} van={van} doc={doc} nghi={nghi} tiep={(ok) => {
+  return <Cau key={`${van.id}-${i}`} so={i} van={van} kq={dung} doc={doc} nghi={nghi} tiep={(ok) => {
     datDung((d) => [...d, ok]);
     if (nghi() || i + 1 >= SO_CAU_HAI) datXong(true); else datI(i + 1);
   }} />;
 }
 
-function Cau({ so, van, doc, nghi, tiep }: { so: number; van: Van; doc: ((s: string) => void) | null; nghi: () => boolean; tiep: (dung: boolean) => void }) {
+function Cau({ so, van, kq, doc, nghi, tiep }: { so: number; van: Van; kq: boolean[]; doc: ((s: string) => void) | null; nghi: () => boolean; tiep: (dung: boolean) => void }) {
   const { be } = useBe();
   const ghi = useGhiTroChoi();
   const c = van.cau[so], loai: LoaiQua = so % 2 ? "cam" : "tao";
@@ -137,9 +124,10 @@ function Cau({ so, van, doc, nghi, tiep }: { so: number; van: Van; doc: ((s: str
   const soQua = so + (xong ? 1 : 0);
 
   return (
-    <section className="van hq" data-dang-choi>
+    <>
+    <DauTro ten="Hái quả" buoc={<>Quả {so + 1}/{SO_CAU_HAI}</>} kq={kq} tong={SO_CAU_HAI} />
+    <section className="van hai-cot-tro hq" data-dang-choi>
       <div className="van-khung hq-bang">
-        <p className="hq-dem">Quả <b>{so + 1}/{SO_CAU_HAI}</b></p>
         <div className="hq-hoi">
           <h2 ref={dau} tabIndex={-1} className="hq-phep">{c.phep} = {xong ? <b className="hq-dap">{vs(c.dapAn)}</b> : <b className="hq-dap" data-trong><span className="an">mấy</span>?</b>}</h2>
           {doc && <button type="button" className="nut-tron" aria-label="Đọc to" onClick={() => doc(loiDoc)}><BieuTuong ten="loa" /></button>}
@@ -170,11 +158,12 @@ function Cau({ so, van, doc, nghi, tiep }: { so: number; van: Van; doc: ((s: str
           </ul>
         </div>
         <div className="hq-goc">
-          <svg className="hq-than" viewBox="0 0 80 100" preserveAspectRatio="none" aria-hidden="true"><path d="M22 0h36c-4 40 0 72 18 96H4C22 72 26 40 22 0z" fill={MAU.dat} stroke={MAU.muc} strokeWidth="2.5" vectorEffect="non-scaling-stroke" /></svg>
-          <ConVat ma={be.conVat} co={64} />
+          <svg className="hq-than" viewBox="0 0 80 100" preserveAspectRatio="none" aria-hidden="true"><path d="M22 0h36c-4 40 0 72 18 96H4C22 72 26 40 22 0z" fill={MAU.dat} stroke={MAU.muc} strokeWidth="3" vectorEffect="non-scaling-stroke" /></svg>
+          <ConVat ma={be.conVat} co={76} />
           <Gio key={soQua} qua={Array.from({ length: soQua }, (_, k) => (k % 2 ? "cam" : "tao"))} />
         </div>
       </div>
     </section>
+    </>
   );
 }

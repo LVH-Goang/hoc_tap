@@ -3,9 +3,13 @@ import { Link } from "react-router";
 import type { BaiHoc } from "../kieu";
 import { NGUON } from "../luyen-tap/nguon";
 import { useDocTo } from "../thanh-phan/am-thanh";
+import { monCuaBai } from "../noi-dung";
 import { ChuToan } from "../thanh-phan/ChuToan";
+import { DauHoc } from "../thanh-phan/DauHoc";
 import { BieuTuong } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
+import { TEN_NGAN } from "./mon";
+import "./hoc.css";
 
 /** Viết văn: không chấm và không lưu. Bé viết vào vở rồi cùng phụ huynh đánh dấu bảng tự kiểm tra. */
 export function VietVan({ bai, veBaiGiang }: { bai: BaiHoc & { vietVan: NonNullable<BaiHoc["vietVan"]> }; veBaiGiang: () => void }) {
@@ -15,26 +19,28 @@ export function VietVan({ bai, veBaiGiang }: { bai: BaiHoc & { vietVan: NonNulla
   const tieuDe = useRef<HTMLHeadingElement>(null);
   const v = bai.vietVan;
   useEffect(() => { scrollTo(0, 0); tieuDe.current?.focus({ preventScroll: true }); }, []);
+  const mon = monCuaBai(bai.ma), soTich = v.tuKiemTra.filter((_, i) => tich[i]).length;
   return (
-    <main className="trang hoc viet-van" data-lop={be.lop}>
-      <header className="dau-trang">
-        <Link className="nut-tron" to="/vuon" aria-label="Về vườn"><BieuTuong ten="dong" /></Link>
-        <p className="ten-bai">{bai.ten}</p>
+    <main className="trang khung-rong hoc viet-van" data-lop={be.lop} data-mon={mon}>
+      <DauHoc mon={TEN_NGAN[mon]} ten={bai.ten}>
         {doc && <button className="nut-tron" aria-label="Đọc to" onClick={() => doc(`${v.deBai}\n${v.danY.join("\n")}`)}><BieuTuong ten="loa" /></button>}
-      </header>
-      <article className="khung-bai">
+      </DauHoc>
+      <div className="khu-hoc" data-phu>
+      <article className="vv-chinh">
         <div className="de-viet">
           <h1 ref={tieuDe} tabIndex={-1}>Viết văn</h1>
           <p><ChuToan>{v.deBai}</ChuToan></p>
         </div>
-        <section>
+        <section className="the-khoi">
           <h2>Dàn ý</h2>
           <ol className="dan-y">{v.danY.map((d, i) => <li key={i}><ChuToan>{d}</ChuToan></li>)}</ol>
         </section>
-        <section>
+        <section className="the-khoi">
           <h2>Câu gợi ý</h2>
           <ul className="goi-y-viet">{v.goiY.map((d, i) => <li key={i}><ChuToan>{d}</ChuToan></li>)}</ul>
         </section>
+      </article>
+      <aside className="the-khoi gon vv-phu">
         <fieldset className="tu-kiem-tra">
           <legend>Viết xong, cùng bố mẹ xem lại</legend>
           {v.tuKiemTra.map((d, i) => (
@@ -44,12 +50,14 @@ export function VietVan({ bai, veBaiGiang }: { bai: BaiHoc & { vietVan: NonNulla
             </label>
           ))}
         </fieldset>
-      </article>
-      <footer className="chan">
-        <button className="nut phu" onClick={veBaiGiang}>Xem lại bài giảng</button>
-        {NGUON[bai.ma] ? <Link className="nut chinh" to={`/bai/${bai.ma}/lam`}>Luyện câu</Link>
-          : <Link className="nut chinh" to="/vuon">Về vườn</Link>}
-      </footer>
+        <p className="vv-dem" role="status">{soTich === v.tuKiemTra.length ? "Đủ cả rồi, con giỏi lắm!" : `Đã xem ${soTich}/${v.tuKiemTra.length} ý`}</p>
+        <footer className="chan">
+          <button className="nut phu" onClick={veBaiGiang}>Xem lại bài giảng</button>
+          {NGUON[bai.ma] ? <Link className="nut chinh" to={`/bai/${bai.ma}/lam`}>Luyện câu</Link>
+            : <Link className="nut chinh" to="/vuon">Về vườn</Link>}
+        </footer>
+      </aside>
+      </div>
     </main>
   );
 }

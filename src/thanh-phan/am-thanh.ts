@@ -24,7 +24,7 @@ const giongViet = () => (typeof speechSynthesis === "undefined" ? undefined : sp
  * Bài dạy âm, vần (C8): máy không được đọc. Chỗ để sẵn cho file thu giọng người (chưa có file nào):
  * khi có thì đặt ở public/am-thanh/<mã bài>/ và phát ở đây.
  */
-const CAN_GIONG_NGUOI = ["V1-01", "V1-02"];
+const CAN_GIONG_NGUOI = ["V1-01", "V1-02", "V1-07", "V1-08"];
 
 /**
  * Trả hàm đọc, hoặc null khi không được đọc: máy không có giọng Việt, hay bài cần giọng người

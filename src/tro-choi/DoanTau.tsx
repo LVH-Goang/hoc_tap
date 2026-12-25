@@ -1,19 +1,18 @@
 /** Trò chơi "Đoàn tàu số": 5 chuyến tàu, nối các toa theo đúng thứ tự rồi cho tàu chạy. */
-import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { maMoi } from "../luu-tru/kieu-luu";
 import { ngayCua } from "../luyen-tap/lich-on";
 import { hetGio } from "../luyen-tap/luot";
 import { tiengDung, useDocTo } from "../thanh-phan/am-thanh";
 import { ChuToan } from "../thanh-phan/ChuToan";
-import { HetGio } from "../thanh-phan/TrangThai";
-import { BieuTuong, CON_VAT, DenGoiY, MAU, Sao } from "../thanh-phan/Ve";
+import { BieuTuong, CON_VAT, DenGoiY, Sao } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
 import { SO_CHUYEN, taoVanTau, type Chuyen } from "./doan-tau-logic";
-import { dauMan, useGhiTroChoi } from "./useGhiTroChoi";
+import { DauTro, ManKet, ManMo } from "./KhungTro";
+import { MAU, net } from "./mau";
+import { useGhiTroChoi } from "./useGhiTroChoi";
 import "./DoanTau.css";
 
-const net = { stroke: MAU.muc, strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 const banh = (x: number, y: number, r: number) => <><circle cx={x} cy={y} r={r} fill={MAU.muc} /><circle cx={x} cy={y} r={r / 3} fill={MAU.nen} stroke="none" /></>;
 
@@ -42,16 +41,18 @@ const Toa = ({ so, x, y, mau }: { so: string; x: number; y: number; mau: string 
   </g>
 );
 
-export const tranhDoanTau: ReactNode = <>
-  <path d="M0 96q60-30 120-8t120-10v52H0z" fill={MAU.la} />
-  <path d="M0 108h240v22H0z" fill={MAU.dat} />
-  <g transform="translate(14 36)"><DauMay lai={CON_VAT[2].ve} /><Khoi /></g>
-  <Toa so="1" x={116} y={61} mau={MAU.sao} /><Toa so="2" x={158} y={61} mau={MAU.troi} /><Toa so="3" x={200} y={61} mau={MAU.nen} />
+/** Cảnh tàu chạy, ô 240×130, dùng cho thẻ trò chơi, màn mở và màn kết */
+const CanhTau = ({ lai, toa }: { lai: ReactNode; toa: string[] }) => <>
+  <path d="M-360 92q60-30 120-8t120-8t120 8t120-8t120 8t120-8t120 8v400H-360z" fill={MAU["la-non"]} />
+  <path d="M-400 110h1040v400H-400z" fill={MAU.dat} />
+  <g transform="translate(14 36)"><DauMay lai={lai} /><Khoi /></g>
+  {toa.map((t, k) => <Toa key={t} so={t} x={116 + k * 42} y={61} mau={[MAU.sao, MAU.troi, MAU.nen][k]} />)}
 </>;
+export const tranhDoanTau: ReactNode = <CanhTau lai={CON_VAT[2].ve} toa={["1", "2", "3"]} />;
 
 const Doi = () => (
   <svg className="dt-doi" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 62C60 20 120 24 180 56s130 0 220-24v58H0z" fill="#cfe3da" />
+    <path d="M0 62C60 20 120 24 180 56s130 0 220-24v58H0z" fill={MAU["la-non"]} />
     <path d="M0 80c70-24 130-24 200-6s130 4 200-12v28H0z" fill={MAU.la} />
   </svg>
 );
@@ -79,41 +80,28 @@ export function DoanTau() {
   const lai = CON_VAT.find((c) => c.ma === be.conVat)?.ve ?? CON_VAT[0].ve;
 
   if (!van) return (
-    <section className="van dt-mo">
-      <div className="van-khung">
-        <div className="dt-canh"><Doi /><svg viewBox="-4 -22 250 102" {...net} aria-hidden="true"><DauMay lai={lai} /><Khoi /><Toa so="3" x={104} y={27} mau={MAU.sao} /><Toa so="1" x={152} y={27} mau={MAU.troi} /><Toa so="2" x={200} y={27} mau={MAU.nen} /></svg></div>
-        <h2>Con lái tàu {SO_CHUYEN} chuyến nhé!</h2>
-        <p>Nối các toa theo đúng thứ tự.</p>
-        <button className="nut chinh to" onClick={batDau}>Lên tàu</button>
-      </div>
-    </section>
+    <ManMo ten="Đoàn tàu số" tranh={<svg viewBox="0 0 240 130" {...net} aria-hidden="true"><CanhTau lai={lai} toa={["3", "1", "2"]} /></svg>} tieuDe={<>Con lái tàu {SO_CHUYEN} chuyến nhé!</>}>
+      <p>Nối các toa theo đúng thứ tự.</p>
+      <button className="nut chinh to" onClick={batDau}>Lên tàu</button>
+    </ManMo>
   );
   if (xong) {
     const tot = dung.filter(Boolean).length;
     return (
-      <section className="van dt-mo" aria-live="polite">
-        <div className="van-khung">
-          <div className="dt-canh"><Doi /><svg viewBox="-4 -22 108 102" {...net} aria-hidden="true"><DauMay lai={lai} /><Khoi /></svg></div>
-          <h2 ref={dauMan} tabIndex={-1}>Tàu về ga rồi!</h2>
-          <p className="dt-diem">Con xếp đúng ngay <b>{tot}/{dung.length}</b> chuyến</p>
-          <p className="dt-diem dt-sao"><Sao />Thêm <b>{td.sao - saoDau.current}</b> sao</p>
-          {tot < dung.length && <p>Vườn sẽ nhắc con ôn lại chỗ chưa đúng.</p>}
-          {het() ? <HetGio veVuon /> : <>
-            <button className="nut chinh to" onClick={batDau}>Lái thêm một ván</button>
-            <Link className="nut phu" to="/tro-choi">Trò khác</Link>
-          </>}
-        </div>
-      </section>
+      <ManKet ten="Đoàn tàu số" kq={dung} tong={SO_CHUYEN} dat={false} tieuDe="Tàu về ga rồi!" tranh={<svg viewBox="0 0 240 130" {...net} aria-hidden="true"><CanhTau lai={lai} toa={["1", "2", "3"]} /></svg>}
+        diem={<>Con xếp đúng ngay <b>{tot}/{dung.length}</b> chuyến</>} sao={td.sao - saoDau.current} nghi={het()} nut="Lái thêm một ván" choiLai={batDau}>
+        {tot < dung.length && <p>Vườn sẽ nhắc con ôn lại chỗ chưa đúng.</p>}
+      </ManKet>
     );
   }
   const cuoi = i + 1 >= SO_CHUYEN || het();
-  return <Ga key={`${van.id}-${i}`} so={i} van={van} lai={lai} doc={doc} cuoi={cuoi} tiep={(ok) => {
+  return <Ga key={`${van.id}-${i}`} so={i} van={van} kq={dung} lai={lai} doc={doc} cuoi={cuoi} tiep={(ok) => {
     datDung((d) => [...d, ok]);
     if (cuoi) datXong(true); else datI(i + 1);
   }} />;
 }
 
-function Ga({ so, van, lai, doc, cuoi, tiep }: { so: number; van: Van; lai: ReactNode; doc: ((s: string) => void) | null; cuoi: boolean; tiep: (dung: boolean) => void }) {
+function Ga({ so, van, kq, lai, doc, cuoi, tiep }: { so: number; van: Van; kq: boolean[]; lai: ReactNode; doc: ((s: string) => void) | null; cuoi: boolean; tiep: (dung: boolean) => void }) {
   const { be } = useBe();
   const ghi = useGhiTroChoi();
   const c = van.chuyen[so], n = c.toa.length;
@@ -131,8 +119,14 @@ function Ga({ so, van, lai, doc, cuoi, tiep }: { so: number; van: Van; lai: Reac
   // Sai thì nút "Cho tàu chạy" khoá lại: đưa bàn phím sang toa đứng nhầm
   useEffect(() => { if (soSai) goc.current?.querySelector<HTMLButtonElement>('.dt-toa[data-tt="sai"]')?.focus({ preventScroll: true }); }, [soSai]);
 
-  /** Nút vừa bấm biến mất: đưa bàn phím sang toa còn lại, hết toa thì sang nút cho chạy */
-  const theoSau = () => requestAnimationFrame(() => (goc.current?.querySelector<HTMLButtonElement>(".dt-ga button") ?? nutChay.current)?.focus({ preventScroll: true }));
+  /** Nút vừa bấm biến mất: đưa bàn phím sang toa còn lại, hết toa thì sang nút cho chạy. Làm ngay lúc vẽ xong, không đợi khung hình sau: bấm phím nhanh sẽ trúng nhầm toa */
+  const canTheo = useRef(false);
+  const theoSau = () => { canTheo.current = true; };
+  useLayoutEffect(() => {
+    if (!canTheo.current) return;
+    canTheo.current = false;
+    (goc.current?.querySelector<HTMLButtonElement>(".dt-ga button") ?? nutChay.current)?.focus({ preventScroll: true });
+  }, [noi]);
   const them = (t: string) => { datCham(false); datNoi((d) => (d.includes(t) ? d : [...d, t])); theoSau(); };
   const bo = (t: string) => { datCham(false); datNoi((d) => d.filter((x) => x !== t)); theoSau(); };
   const chay = () => {
@@ -147,11 +141,13 @@ function Ga({ so, van, lai, doc, cuoi, tiep }: { so: number; van: Van; lai: Reac
   const dai = Math.max(...c.toa.map((t) => t.length));
 
   return (
+    <>
+    <DauTro ten="Đoàn tàu số" buoc={<>Chuyến {so + 1}/{SO_CHUYEN}</>} kq={kq} tong={SO_CHUYEN} />
     <section className="van dt" data-dang-choi ref={goc}>
       <div className="van-khung dt-bang">
         <BacThang tang={c.tang} />
         <div className="dt-lenh">
-          <p>Chuyến {so + 1}/{SO_CHUYEN}</p>
+          <p>Xếp toa tàu</p>
           <h2 ref={dau} tabIndex={-1}>{chieu(c.tang)}</h2>
         </div>
         {doc && <button type="button" className="nut-tron" aria-label="Đọc to" onClick={() => doc(loi)}><BieuTuong ten="loa" /></button>}
@@ -187,5 +183,6 @@ function Ga({ so, van, lai, doc, cuoi, tiep }: { so: number; van: Van; lai: Reac
       {xong ? <button type="button" ref={nutTiep} className="nut chinh to" onClick={() => tiep(soSai === 0)}>{cuoi ? "Về ga" : "Chuyến tiếp theo"}</button>
         : <button type="button" ref={nutChay} className="nut chinh to" disabled={noi.length < n || cham} onClick={chay}>Cho tàu chạy</button>}
     </section>
+    </>
   );
 }

@@ -3,7 +3,7 @@
 import { moCong } from "../e2e/chung";
 import { expect, test, type Page } from "@playwright/test";
 import {
-  MAT_KHAU, demThu, dem, docCaiDat, docKho, docMa, dangNhapUI, donDep, emailMoi, lamMotLuot, rest, taoBeCoDuLieu, taoNguoiDung, thuDangNhapApi,
+  MAT_KHAU, demThu, dem, docCaiDat, docKho, docMa, dangNhapUI, donDep, emailMoi, lamMotLuot, rest, taoBeCoDuLieu, taoNguoiDung, thuDangNhapApi, quaCong,
 } from "./chung";
 
 const vaoChonBe = (page: Page) => expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?", level: 1 })).toBeVisible({ timeout: 20_000 });
@@ -82,7 +82,7 @@ test("(N3) xoá bé lúc mất mạng: nói đúng là sẽ xoá trong tài kho�
     expect(await idCuaBe(page, "Mít")).toBeUndefined();
     expect(await docCaiDat(page, "beXoaCho") ?? "").toBe("");
     // Tải lại trang rồi đồng bộ lại: vẫn không về
-    await page.reload(); await expect(page.getByRole("heading", { name: "Tài khoản", exact: true, level: 1 })).toBeVisible({ timeout: 15_000 });
+    await page.reload(); await quaCong(page); await expect(page.getByRole("heading", { name: "Tài khoản", exact: true, level: 1 })).toBeVisible({ timeout: 15_000 });
     await dongBoNgay(page);
     expect(await idCuaBe(page, "Mít")).toBeUndefined();
     expect(await dem(u.phien, "be")).toBe(1);
@@ -100,7 +100,7 @@ async function mayConDuLieuCuaA(page: Page) {
   await vaoTaiKhoanTuChonBe(page);
   await page.getByRole("button", { name: "Đăng xuất" }).click();
   await page.getByRole("button", { name: "Đăng xuất, giữ dữ liệu trên máy" }).click();
-  await expect(page).toHaveURL(/#\/(gioi-thieu|)$|#\/$/);
+  await expect(page).toHaveURL(/\/(gioi-thieu|)$|\/$/);
   expect(await idCuaBe(page, "NaCuaA"), "bé của A còn trên máy sau khi giữ dữ liệu").toBeTruthy();
   return { a, b };
 }
@@ -122,10 +122,10 @@ test("(N2) máy dùng chung: B đăng nhập thấy hộp hỏi, nút mặc đ�
     await dongBoNgay(page);
     // và học thêm một lượt bằng bé của A trong lúc B đăng nhập
     await page.getByRole("link", { name: "Về chọn bé" }).click(); await vaoChonBe(page);
-    await page.getByRole("button", { name: /NaCuaA/ }).click(); await page.waitForURL(/#\/vuon/);
+    await page.getByRole("button", { name: /NaCuaA/ }).click(); await page.waitForURL(/\/vuon/);
     await lamMotLuot(page, "T2-01");
     await page.waitForTimeout(6000);
-    await page.evaluate(() => { location.hash = "#/tai-khoan"; });
+    await page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(page);
     await expect(page.getByRole("heading", { name: "Tài khoản", exact: true, level: 1 })).toBeVisible();
     await dongBoNgay(page);
     expect(await dem(b.phien, "be"), "tài khoản B không được có bé của A").toBe(0);
@@ -161,12 +161,12 @@ test("(V3) đăng xuất và xoá dữ liệu máy khi còn phần chưa gửi: 
     const truoc = await dem(u.phien, "tra_loi");
     await dangNhapUI(page, u.email);
     await vaoChonBe(page);
-    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/#\/vuon/);
+    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/\/vuon/);
     await context.setOffline(true);
     await lamMotLuot(page, "T2-01");
     const chua = (await docKho(page, "traLoi")).filter((x) => x.daGui !== true).length;
     expect(chua).toBeGreaterThanOrEqual(10);
-    await page.evaluate(() => { location.hash = "#/tai-khoan"; });
+    await page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(page);
     await expect(page.getByRole("heading", { name: "Tài khoản", exact: true, level: 1 })).toBeVisible();
     await page.getByRole("button", { name: "Đăng xuất" }).click();
     await page.getByRole("button", { name: "Đăng xuất và xoá dữ liệu trên máy" }).click();
@@ -190,7 +190,7 @@ test("(V3) đăng xuất và xoá dữ liệu máy khi còn phần chưa gửi: 
     await page.getByRole("button", { name: "Đăng xuất" }).click();
     await page.getByRole("button", { name: "Đăng xuất và xoá dữ liệu trên máy" }).click();
     await expect(page.getByRole("dialog", { name: "Còn phần chưa gửi lên tài khoản" })).toHaveCount(0);
-    await expect(page).toHaveURL(/#\/(gioi-thieu)?$|#\/$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/(gioi-thieu)?$|\/$/, { timeout: 15_000 });
     expect(await idCuaBe(page, "Na")).toBeUndefined();
     expect(await dem(u.phien, "tra_loi"), "đủ mọi câu đã học lên máy chủ trước khi xoá").toBe(truoc + chua);
   } finally { await u.don(); }
@@ -204,15 +204,15 @@ test("(V3) chọn 'Vẫn xoá, bỏ N phần chưa gửi': phần chưa gửi m�
     const truoc = await dem(u.phien, "tra_loi");
     await dangNhapUI(page, u.email);
     await vaoChonBe(page);
-    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/#\/vuon/);
+    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/\/vuon/);
     await context.setOffline(true);
     await lamMotLuot(page, "T2-01");
-    await page.evaluate(() => { location.hash = "#/tai-khoan"; });
+    await page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(page);
     await page.getByRole("button", { name: "Đăng xuất" }).click();
     await page.getByRole("button", { name: "Đăng xuất và xoá dữ liệu trên máy" }).click();
     await expect(page.getByRole("dialog", { name: "Còn phần chưa gửi lên tài khoản" })).toBeVisible({ timeout: 20_000 });
     await page.getByRole("button", { name: /Vẫn xoá, bỏ \d+ phần chưa gửi/ }).click();
-    await expect(page).toHaveURL(/#\/(gioi-thieu)?$|#\/$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/(gioi-thieu)?$|\/$/, { timeout: 15_000 });
     await context.setOffline(false);
     expect(await idCuaBe(page, "Na")).toBeUndefined();
     expect(await dem(u.phien, "tra_loi"), "câu chưa gửi không lên được máy chủ sau khi đã chọn bỏ").toBe(truoc);

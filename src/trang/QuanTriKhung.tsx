@@ -1,10 +1,12 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { NavLink, Navigate, useNavigate } from "react-router";
+import { Link, NavLink, Navigate, useLocation, useNavigate } from "react-router";
 import type { VaiTroQuanTri } from "../luu-tru/thanh-toan";
+import { BAT_THANH_TOAN } from "../luu-tru/bat-thanh-toan";
 import { useQuanTri } from "../thanh-toan";
 import { DangTaiKhung } from "../thanh-phan/GoiHoc";
 import { Bt, KhungPhuHuynh, useDangXuLy } from "../thanh-phan/PhuHuynh";
 import "./thanh-toan.css";
+import "./quan-tri.css";
 
 /**
  * Khung chung của trang quản trị (màn hình 16, 17): thanh việc, vai trò, đăng xuất.
@@ -15,7 +17,7 @@ export const TEN_VAI_TRO: Record<VaiTroQuanTri, string> = { "quan-tri": "Quản 
 
 export function KhungQuanTri({ tieuDe, moTa, chiQuanTri, children }: { tieuDe: string; moTa?: string; chiQuanTri?: boolean; children: (vaiTro: VaiTroQuanTri) => ReactNode }) {
   const qt = useQuanTri();
-  const di = useNavigate();
+  const di = useNavigate(), { pathname } = useLocation();
   const [vaiTro, datVaiTro] = useState<VaiTroQuanTri | null | undefined>(undefined);
   const { dang, chay } = useDangXuLy();
 
@@ -33,13 +35,26 @@ export function KhungQuanTri({ tieuDe, moTa, chiQuanTri, children }: { tieuDe: s
     <KhungPhuHuynh tieuDe={tieuDe} moTa={moTa} lop="tt tt-qt">
       <nav className="khung-ph tt-qt-thanh" aria-label="Khu quản trị">
         <span className="tt-vai-tro"><Bt ten="may-khac" co={20} />{TEN_VAI_TRO[vaiTro]}</span>
+        {vaiTro === "quan-tri" && <>
+          <NavLink className="tt-tab" to="/quan-tri/tong-quan">Tổng quan</NavLink>
+          <Link className="tt-tab" to="/quan-tri/tai-khoan" aria-current={/^\/quan-tri\/(tai-khoan|nha\/)/.test(pathname) ? "page" : undefined}>Tài khoản</Link>
+          <NavLink className="tt-tab" to="/quan-tri/don">Đơn hàng và gói</NavLink>
+          {BAT_THANH_TOAN && <NavLink className="tt-tab" to="/quan-tri/goi">Giá gói học</NavLink>}
+          {BAT_THANH_TOAN && <NavLink className="tt-tab" to="/quan-tri/thuong">Thưởng tháng</NavLink>}
+        </>}
         <NavLink className="tt-tab" to="/quan-tri/noi-dung">Nội dung</NavLink>
-        {vaiTro === "quan-tri" && <NavLink className="tt-tab" to="/quan-tri/don">Đơn hàng và gói</NavLink>}
+        <NavLink className="tt-tab" to="/quan-tri/cau-bao">Câu bị báo</NavLink>
+        {vaiTro === "quan-tri" && <>
+          <NavLink className="tt-tab" to="/quan-tri/thong-bao">Thông báo</NavLink>
+          <NavLink className="tt-tab" to="/quan-tri/bao-cao">Báo cáo</NavLink>
+          <NavLink className="tt-tab" to="/quan-tri/nhat-ky">Nhật ký</NavLink>
+        </>}
+        <NavLink className="tt-tab" to="/quan-tri/ma-xac-thuc">Mã xác thực</NavLink>
         <button type="button" className="nut nho tt-thoat" disabled={dang} onClick={() => void chay(async () => { await qt.dangXuat(); di("/quan-tri", { replace: true }); })}>
           {dang ? "Đang thoát…" : "Đăng xuất"}
         </button>
       </nav>
-      {children(vaiTro)}
+      <div className="tt-qt-noi">{children(vaiTro)}</div>
     </KhungPhuHuynh>
   );
 }

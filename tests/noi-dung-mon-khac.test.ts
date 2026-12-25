@@ -32,8 +32,10 @@ const MON_CUA_LOP: Record<Lop, Mon[]> = {
   5: ["toan", "tieng-viet", "tieng-anh", "khoa-hoc", "tin-hoc"],
 };
 const CHU: Partial<Record<Mon, string>> = { "tieng-anh": "A", "tu-nhien-xa-hoi": "X", "khoa-hoc": "K", "tin-hoc": "C" };
-/** Mã hai bài mẫu mỗi môn mỗi lớp */
-const BAI_MAU = LOP.flatMap((lop) => MON_CUA_LOP[lop].filter((m) => CHU[m]).flatMap((mon) => ["01", "02"].map((so) => ({ lop, mon, ma: `${CHU[mon]}${lop}-${so}` }))));
+/** Số bài cuối của từng môn từng lớp ở B3b (24/12/2026), chép từ tài liệu. Tiếng Anh theo B4 nên chỉ xét hai bài đầu ở đây. */
+const BAI_CUOI: Record<string, number> = { X1: 8, X2: 8, X3: 9, K4: 10, K5: 10, C3: 8, C4: 9, C5: 8 };
+/** Hai bài mẫu của B3 và phần mở rộng B3b */
+const BAI_MAU = LOP.flatMap((lop) => MON_CUA_LOP[lop].filter((m) => CHU[m]).flatMap((mon) => Array.from({ length: BAI_CUOI[`${CHU[mon]}${lop}`] ?? 2 }, (_, i) => String(i + 1).padStart(2, "0")).map((so) => ({ lop, mon, ma: `${CHU[mon]}${lop}-${so}` }))));
 const cauCua = (ma: string) => CAU_KHAC.filter((c) => c.maBai === ma);
 const HOM_NAY = "2026-12-18";
 
@@ -45,8 +47,8 @@ describe("môn theo lớp (B3)", () => {
     expect(monCuaBai(ma)).toBe(mon);
     expect(baiCuaLop(lop, mon).map((b) => b.ma)).toContain(ma);
   });
-  // Chặng 3 chỉ có hai bài mẫu mỗi môn. Từ chặng 5 Tiếng Anh soạn đủ B4 (đủ hay thiếu do kiem-tra-noi-dung xét).
-  it("môn khác ngoài Tiếng Anh không có bài thừa ngoài hai bài mẫu", () => {
+  // Chặng 3 chỉ có hai bài mẫu mỗi môn; ngày 24/12/2026 chủ dự án duyệt mở rộng theo B3b. Từ chặng 5 Tiếng Anh soạn đủ B4 (đủ hay thiếu do kiem-tra-noi-dung xét).
+  it("môn khác ngoài Tiếng Anh có đúng các bài của B3 và B3b, không thừa không thiếu", () => {
     const co = LOP.flatMap((l) => MON_CUA_LOP[l].filter((m) => CHU[m] && m !== "tieng-anh").flatMap((m) => baiCuaLop(l, m).map((b) => b.ma)));
     expect(co.sort()).toEqual(BAI_MAU.filter((b) => b.mon !== "tieng-anh").map((b) => b.ma).sort());
   });

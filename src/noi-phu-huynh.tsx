@@ -1,4 +1,5 @@
 /** Nối các màn góc phụ huynh (chặng 3) với dữ liệu thật. Đọc ghi đều qua useVuon và src/luu-tru. */
+import { useLocation, useNavigate } from "react-router";
 import { useEffect, useState } from "react";
 import { BAI } from "./noi-dung";
 import { NGUON } from "./luyen-tap/nguon";
@@ -6,9 +7,11 @@ import { lapBaoCao, type LoiGap } from "./luyen-tap/bao-cao";
 import { ngayCua } from "./luyen-tap/lich-on";
 import type { Be } from "./luu-tru/kieu-luu";
 import { docSaoLuu, type TepSaoLuu } from "./luu-tru/sao-luu";
+import type { DichVuThanhToan } from "./luu-tru/thanh-toan";
 import { useTaiKhoan } from "./tai-khoan";
 import { useVuon } from "./vuon";
 import { BaoCao } from "./trang/BaoCao";
+import { BaoCauSai } from "./trang/BaoCauSai";
 import { DuLieu } from "./trang/DuLieu";
 import { CongPhuHuynh, GocPhuHuynh } from "./trang/GocPhuHuynh";
 import { PhieuBaiTap } from "./trang/PhieuBaiTap";
@@ -55,7 +58,7 @@ function NoiBaoCao() {
   }, [be?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!nha) return <DangTai />;
   return (
-    <KhungPhuHuynh tieuDe="Báo cáo học tập">
+    <KhungPhuHuynh tieuDe="Báo cáo học tập" moTa="Bé học bao lâu, vững bài nào và cần luyện thêm bài nào.">
       <BiAn so={nha.soBiAn} />
       {!be ? <p>Máy này chưa có hồ sơ bé nào để xem.</p> : <>
         {nha.ds.length > 1 ? <NhomChon nhan="Chọn bé" giaTri={be.id} muc={nha.ds.map((b) => ({ giaTri: b.id, noiDung: tenKemLop(b) }))} onChon={datChon} /> : <p><b>{tenKemLop(be)}</b></p>}
@@ -75,18 +78,23 @@ function NoiDuLieu() {
     await viec(id);
   };
   return (
-    <KhungPhuHuynh tieuDe="Sao lưu và xoá dữ liệu">
+    <KhungPhuHuynh tieuDe="Sao lưu và xoá dữ liệu" moTa="Tải tiến độ về máy, khôi phục khi cần, hoặc xoá hẳn.">
       <BiAn so={nha.soBiAn} />
       <DuLieu dsBe={nha.ds} beTaiKhoan={nha.trongTaiKhoan} xuat={() => xuatDuLieu(nha.ds.map((b) => b.id))} kiemTep={docSaoLuu} nhap={(tep) => nhapDuLieu({ ...tep, be: tep.be.filter((b) => !nha.khac.includes(b.hoSo.id)) })} xoaBe={chiBeTrenMay(xoaBe)} datLaiTienDo={chiBeTrenMay(datLaiTienDo)} />
     </KhungPhuHuynh>
   );
 }
 
-export function TrangPhuHuynh() {
+export function TrangPhuHuynh({ thanhToan, nguonTin }: { thanhToan?: DichVuThanhToan; nguonTin?: DichVuThanhToan }) {
   const { luuBeGiuChon } = useVuon();
-  return <><DauTrang ve="/" /><GocPhuHuynh luuBeGiuChon={luuBeGiuChon} /></>;
+  return <><DauTrang ve="/" /><GocPhuHuynh luuBeGiuChon={luuBeGiuChon} thanhToan={thanhToan} nguonTin={nguonTin} /></>;
 }
 export const TrangBaoCao = () => <><DauTrang ve="/phu-huynh" /><CongPhuHuynh><NoiBaoCao /></CongPhuHuynh></>;
+/** Lối vào nằm ngay chỗ bé đang học, nên bé bấm nhầm phải quay lại được đúng câu đang làm */
+export function TrangBaoCau({ nguon }: { nguon: DichVuThanhToan }) {
+  const tuBai = !!useLocation().state, di = useNavigate();
+  return <><DauTrang ve="/phu-huynh" lui={tuBai} /><CongPhuHuynh loiVe={tuBai ? () => void di(-1) : undefined}><BaoCauSai nguon={nguon} /></CongPhuHuynh></>;
+}
 export const TrangDuLieu = () => <><DauTrang ve="/phu-huynh" /><CongPhuHuynh><NoiDuLieu /></CongPhuHuynh></>;
 export function TrangPhieu() {
   const { be } = useVuon();

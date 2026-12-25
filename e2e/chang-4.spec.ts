@@ -373,6 +373,19 @@ test("Sổ tay: lọc theo lớp, loại và tìm chữ không dấu", async ({ 
 });
 
 /* ---------- Đề kiểm tra ---------- */
+test("mở đề từ vườn môn nào thì ra đề môn đó, đổi môn rồi tải lại vẫn giữ", async ({ page }) => {
+  await taoBe(page, 5);
+  for (const [chon, ten] of [["Tiếng Việt", "Tiếng Việt"], ["Khoa học", "Khoa học"], ["Toán", "Toán"]]) {
+    await page.goto("/vuon");
+    await page.getByRole("group", { name: "Chọn môn" }).getByRole("button", { name: chon }).click();
+    await page.getByRole("link", { name: /^Đề kiểm tra/ }).click();
+    await expect(page.locator(".dai-td")).toContainText(`Lớp 5 · ${ten}`);
+  }
+  await page.getByRole("group", { name: "Chọn môn" }).getByRole("button", { name: "Tin học" }).click();
+  await page.reload();
+  await expect(page.locator(".dai-td")).toContainText("Lớp 5 · Tin học");
+});
+
 /** Câu thứ i của đề đang làm, dựng lại từ bản nháp của thẻ trình duyệt */
 async function cauTrongDe(page: Page, i: number): Promise<CauHoi> {
   const beId = (await docCaiDat(page))[0].beId;
@@ -383,7 +396,7 @@ const chiChu = (s: string) => s.replace(/\{\d+\/\d+\}/g, "").replace(/[^\p{L}]/g
 
 async function lamDe(page: Page, lop: number, mon: "Toán" | "Tiếng Việt", sai: number, boTrong: number) {
   await taoBe(page, lop);
-  await page.goto("/#/vuon");
+  await page.goto("/vuon");
   await page.getByRole("link", { name: /^Đề kiểm tra/ }).click();
   await expect(page.getByText("Đề tự luyện, không phải đề chính thức.")).toBeVisible();
   if (mon !== "Toán") await nut(page, mon).click();
@@ -423,6 +436,59 @@ for (const lop of [1, 2, 3, 4, 5]) test(`đề kiểm tra Toán lớp ${lop}: l�
 test("đề kiểm tra Tiếng Việt lớp 2: làm đúng hết thì được trọn điểm", async ({ page }) => {
   test.setTimeout(240_000);
   await lamDe(page, 2, "Tiếng Việt", 0, 0);
+});
+
+test("làm đề trên điện thoại: menu đáy ẩn, bấm × về vườn rồi quay lại vẫn đúng câu đang làm và câu đã chọn", async ({ page }) => {
+  await taoBe(page, 3);
+  await page.goto("/de-kiem-tra");
+  await page.getByRole("button", { name: /^Đề nhanh 10 câu/ }).click();
+  await expect(page.getByText("Câu 1 trên 10", { exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Thanh chính" }), "đang làm đề thì không có menu đáy để bấm nhầm").toHaveCount(0);
+  await dienTraLoi(page, await cauTrongDe(page, 0), true);
+  await nut(page, "Câu sau").click(); await nut(page, "Câu sau").click();
+  await expect(page.getByText("Câu 3 trên 10", { exact: true })).toBeVisible();
+  const beId = (await docCaiDat(page))[0].beId;
+  const docDe = async () => { const d = JSON.parse((await page.evaluate((k) => sessionStorage.getItem(k), `de-kiem-tra:${beId}`))!); return { id: d.id, cau: d.cau, traLoi: d.traLoi, viTri: d.viTri }; };
+  const truoc = await docDe();
+  expect(truoc.traLoi.filter((x: unknown) => x !== null)).toHaveLength(1);
+
+  await page.getByRole("link", { name: "Nghỉ, về vườn" }).click();
+  await expect(page).toHaveURL(/\/vuon/);
+  await expect(page.getByRole("navigation", { name: "Thanh chính" })).toBeVisible();
+  await page.getByRole("link", { name: /^Đề kiểm tra/ }).click();
+  await expect(page.getByText(/đã làm 1\/10 câu/)).toBeVisible();
+  await page.getByRole("link", { name: "Làm tiếp" }).click();
+  await expect(page.getByText("Câu 3 trên 10", { exact: true })).toBeVisible();
+  await expect(nut(page, "Câu 1, đã làm")).toBeVisible();
+  expect(await docDe()).toEqual(truoc);
+  // Tải lại trang giữa chừng cũng vậy
+  await page.reload();
+  await expect(page.getByText("Câu 3 trên 10", { exact: true })).toBeVisible();
+  expect(await docDe()).toEqual(truoc);
+});
+
+/* Từng thấy trang trắng một lần khi nộp đề còn thiếu câu. Đề cuối kì lớp 5 có đủ dạng: hình, bài đọc, tự luận. */
+for (const rong of [390, 1280]) for (const mon of ["Toán", "Tiếng Việt"] as const) test(`còn câu chưa làm, Nộp bài rồi Nộp luôn: hiện kết quả, không trang trắng, không lỗi console (${mon}, ${rong}px)`, async ({ page }) => {
+  const loi: string[] = [];
+  page.on("pageerror", (e) => loi.push(`pageerror: ${e.message}`));
+  page.on("console", (m) => { if (m.type() === "error") loi.push(`console: ${m.text()}`); });
+  await page.setViewportSize({ width: rong, height: rong === 390 ? 844 : 800 });
+  await taoBe(page, 5);
+  await page.goto("/de-kiem-tra");
+  if (mon !== "Toán") await nut(page, mon).click();
+  await page.getByRole("button", { name: /^Đề cuối kì/ }).click();
+  await expect(page.getByText("Câu 1 trên 20", { exact: true })).toBeVisible();
+  await dienTraLoi(page, await cauTrongDe(page, 0), true);
+  await nut(page, "Câu sau").click();
+  await nut(page, "Nộp bài").click();
+  await expect(page.getByRole("heading", { name: "Còn 19 câu chưa làm" })).toBeVisible();
+  await nut(page, "Nộp luôn").click();
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await expect(page.getByText("1/20", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chữa từng câu" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: /^Câu \d+$/ })).toHaveCount(20);
+  await expect(page.getByText("Để trống", { exact: true })).toHaveCount(19);
+  expect(loi).toEqual([]);
 });
 
 /* ---------- Đổi đồ trang trí bằng sao ---------- */
@@ -489,20 +555,20 @@ for (const rong of [360, 390, 768, 1280]) for (const lop of [1, 3, 5] as Lop[]) 
   await nut(page, /^Đồ trang trí$/).click(); await soat("hộp đổi đồ");
   for (const ten of ["Chậu ngôi sao", "Rào trắng", "Bướm", "Ốc sên", "Nhím"]) { await page.getByRole("button", { name: new RegExp(`^${ten}, giá`) }).click(); await xacNhanDoi(page, ten); }
   await nut(page, "Xong").click(); await soat("vườn có đồ");
-  await page.goto("/#/goc-cua-em"); await soat("góc của em");
-  await page.goto("/#/tro-choi"); await soat("danh sách trò chơi");
-  const tro = await page.getByRole("main").getByRole("listitem").getByRole("link").evaluateAll((ds) => ds.map((a) => (a as HTMLAnchorElement).hash));
+  await page.goto("/goc-cua-em"); await soat("góc của em");
+  await page.goto("/tro-choi"); await soat("danh sách trò chơi");
+  const tro = await page.getByRole("main").getByRole("listitem").getByRole("link").evaluateAll((ds) => ds.map((a) => (a as HTMLAnchorElement).pathname));
   expect(tro.length).toBe({ 1: 7, 2: 8, 3: 10, 4: 8, 5: 8 }[lop]);
   for (const h of tro) {
-    await page.goto(`/${h}`); await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible(); await soat(`${h} mở đầu`);
+    await page.goto(h); await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible(); await soat(`${h} mở đầu`);
     const batDau = nut(page, /^(Mở cửa hàng|Bắt đầu đua|Ra vườn hái quả|Chia thẻ|Lên tàu|Thả ong)$/);
     if (await batDau.count()) { await batDau.click(); await page.waitForTimeout(200); await soat(`${h} đang chơi`); }
   }
-  await page.goto("/#/goc-hoc"); await soat("góc học");
-  const cc = await page.getByRole("main").getByRole("listitem").getByRole("link").evaluateAll((ds) => ds.map((a) => (a as HTMLAnchorElement).hash).filter((h) => h.startsWith("#/goc-hoc/")));
+  await page.goto("/goc-hoc"); await soat("góc học");
+  const cc = await page.getByRole("main").getByRole("listitem").getByRole("link").evaluateAll((ds) => ds.map((a) => (a as HTMLAnchorElement).pathname).filter((h) => h.startsWith("/goc-hoc/")));
   expect(cc.length).toBe(lop === 1 ? 4 : 5);
-  for (const h of cc) { await page.goto(`/${h}`); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await soat(h); }
-  await page.goto("/#/de-kiem-tra"); await soat("chọn đề");
+  for (const h of cc) { await page.goto(h); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await soat(h); }
+  await page.goto("/de-kiem-tra"); await soat("chọn đề");
   await page.getByRole("button", { name: /^Đề cuối kì/ }).click();
   const n = lop <= 2 ? 15 : 20;
   for (let i = 0; i < n; i++) { await soat(`đề câu ${i + 1} (${(await cauTrongDe(page, i)).maBai})`); if (i < n - 1) await nut(page, "Câu sau").click(); }

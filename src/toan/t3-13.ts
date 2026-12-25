@@ -1,11 +1,11 @@
 import { vs, type May, raSo, boSinh, haiTen } from "./cong-cu";
 import { giaiToan } from "./giai-toan";
 
-type BC = readonly [de: (t: string, u: string, a: number, b: number, c: number) => string, donVi: string];
+type BC = readonly [de: (t: string, u: string, a: number, b: number, c: number) => string, donVi: string, tu?: number, den?: number];
 const GAP: BC[] = [
-  [(t, u, a, b) => `${t} có ${a} nhãn vở. Số nhãn vở của ${u} gấp ${b} lần số nhãn vở của ${t}. Cả hai bạn có bao nhiêu nhãn vở?`, "nhãn vở"],
-  [(_, _2, a, b) => `Buổi sáng cửa hàng bán ${a} kg gạo. Buổi chiều bán gấp ${b} lần buổi sáng. Cả ngày bán bao nhiêu ki-lô-gam gạo?`, "kg"],
-  [(_, _2, a, b) => `Thùng nhỏ đựng ${a} lít nước. Thùng to đựng gấp ${b} lần thùng nhỏ. Cả hai thùng đựng bao nhiêu lít nước?`, "lít"],
+  [(t, u, a, b) => `${t} có ${a} nhãn vở. Số nhãn vở của ${u} gấp ${b} lần số nhãn vở của ${t}. Cả hai bạn có bao nhiêu nhãn vở?`, "nhãn vở", 8, 25],
+  [(_, _2, a, b) => `Buổi sáng cửa hàng bán ${a} kg gạo. Buổi chiều bán gấp ${b} lần buổi sáng. Cả ngày bán bao nhiêu ki-lô-gam gạo?`, "kg", 15, 60],
+  [(_, _2, a, b) => `Thùng nhỏ đựng ${a} lít nước. Thùng to đựng gấp ${b} lần thùng nhỏ. Cả hai thùng đựng bao nhiêu lít nước?`, "lít", 8, 30],
 ];
 const HON: BC[] = [
   [(_, _2, a, b) => `Đội Một trồng ${a} cây. Đội Hai trồng nhiều hơn đội Một ${b} cây. Cả hai đội trồng bao nhiêu cây?`, "cây"],
@@ -27,7 +27,7 @@ const MUA: BC[] = [
   [(t, _, a, b, c) => `Bố của ${t} mua ${a} bó rau, mỗi bó giá ${vs(b)} đồng, và đưa ${vs(c)} đồng. Bố được trả lại bao nhiêu tiền?`, "đồng"],
   [(t, _, a, b, c) => `Chị của ${t} mua ${a} cái bánh mì, mỗi cái giá ${vs(b)} đồng, và đưa cô bán hàng ${vs(c)} đồng. Cô trả lại bao nhiêu tiền?`, "đồng"],
 ];
-const dung = (r: May, ds: BC[]) => { const [de, donVi] = r.chon(ds), [t, u] = haiTen(r); return { donVi, viet: (a: number, b: number, c = 0) => de(t, u, a, b, c) }; };
+const dung = (r: May, ds: BC[]) => { const [de, donVi, tu = 8, den = 60] = r.chon(ds), [t, u] = haiTen(r); return { donVi, tu, den, viet: (a: number, b: number, c = 0) => de(t, u, a, b, c) }; };
 // Toán có lời văn, không quá hai bước tính
 export default boSinh("T3-13", 100000, {
   1: {
@@ -35,8 +35,8 @@ export default boSinh("T3-13", 100000, {
     giamLan: (r) => { const b = r.so(2, 9), k = r.so(5, 30), a = b * k, [t, u] = haiTen(r), [de, dv] = r.chon([[`Sợi dây đỏ dài ${a} cm, gấp ${b} lần sợi dây xanh. Sợi dây xanh dài bao nhiêu xăng-ti-mét?`, "cm"], [`${t} có ${a} viên bi, gấp ${b} lần số bi của ${u}. ${u} có bao nhiêu viên bi?`, "viên"]] as const); return raSo(r, de, k, [[a * b, "Số cần tìm bé hơn, con làm phép chia."], [a - b, "“Gấp mấy lần” thì không dùng phép trừ."]], ["Số cần tìm là số lớn hay số bé?", "Biết số lớn và số lần gấp. Muốn tìm số bé thì làm phép chia.", `${a} : ${b} = ${k} (${dv})`], { donVi: dv }); },
   },
   2: {
-    gap: (r) => { const d = dung(r, GAP), a = r.so(8, 60), b = r.so(2, 5); return raSo(r, d.viet(a, b), a + a * b, [[a * b, "Đề hỏi cả hai. Con mới tính một bên."], [a + b, "Gấp mấy lần thì làm phép nhân."]], ["Đề hỏi cả hai. Con đã biết số của mỗi bên chưa?", "Tìm số của bên còn lại trước, rồi cộng cả hai.", `${a} × ${b} = ${a * b}`, `${a} + ${a * b} = ${a + a * b} (${d.donVi})`], { donVi: d.donVi }); },
-    tuLuanGap: (r) => { const d = dung(r, GAP), a = r.so(8, 60), b = r.so(2, 5); return giaiToan(d.viet(a, b), a + a * b, "Tìm số của bên còn lại trước, rồi cộng cả hai.", [`${a} × ${b} = ${a * b}`, `${a} + ${a * b} = ${a + a * b} (${d.donVi})`], { donVi: d.donVi, ketQuaCan: [a * b] }); },
+    gap: (r) => { const d = dung(r, GAP), a = r.so(d.tu, d.den), b = r.so(2, 5); return raSo(r, d.viet(a, b), a + a * b, [[a * b, "Đề hỏi cả hai. Con mới tính một bên."], [a + b, "Gấp mấy lần thì làm phép nhân."]], ["Đề hỏi cả hai. Con đã biết số của mỗi bên chưa?", "Tìm số của bên còn lại trước, rồi cộng cả hai.", `${a} × ${b} = ${a * b}`, `${a} + ${a * b} = ${a + a * b} (${d.donVi})`], { donVi: d.donVi }); },
+    tuLuanGap: (r) => { const d = dung(r, GAP), a = r.so(d.tu, d.den), b = r.so(2, 5); return giaiToan(d.viet(a, b), a + a * b, "Tìm số của bên còn lại trước, rồi cộng cả hai.", [`${a} × ${b} = ${a * b}`, `${a} + ${a * b} = ${a + a * b} (${d.donVi})`], { donVi: d.donVi, ketQuaCan: [a * b] }); },
     hon: (r) => { const d = dung(r, HON), a = r.so(35, 180), b = r.so(6, 30); return raSo(r, d.viet(a, b), a + a + b, [[a + b, "Đề hỏi cả hai. Con mới tính một bên."], [a * 2 - b, "“Nhiều hơn” thì cộng thêm."]], ["Đề hỏi cả hai. Con đã biết số của mỗi bên chưa?", "Tìm số của bên còn lại trước, rồi cộng cả hai.", `${a} + ${b} = ${a + b}`, `${a} + ${a + b} = ${a * 2 + b} (${d.donVi})`], { donVi: d.donVi }); },
   },
   3: {

@@ -1,9 +1,9 @@
-/** Bộ hình tự vẽ: đồ vật, con vật, cây trong vườn. Cùng một kiểu nét: viền mực 2.5, đầu nét tròn, tô phẳng. */
+/** Bộ hình tự vẽ: đồ vật, con vật, cây trong vườn. Cùng một kiểu nét: viền mực 2, đầu nét tròn, tô phẳng. */
 import type { ReactNode } from "react";
 import type { TrangThaiBai } from "../luyen-tap/luot";
 
-export const MAU = { troi: "#DDF0F7", nen: "#FCFEFA", muc: "#17324D", la: "#1F6F54", sao: "#F6B73C", qua: "#D9482F", dat: "#8A5A3C" } as const;
-const net = { stroke: MAU.muc, strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+export const MAU = { troi: "#DDF0F7", nen: "#FFFEFA", muc: "#16211D", la: "#125C45", sao: "#F6B73C", qua: "#D9482F", dat: "#8A5A3C" } as const;
+const net = { stroke: MAU.muc, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 const VAT_VE: Record<string, ReactNode> = {
   tao: <><path d="M24 15c-5-5-17-2-17 11 0 10 7 17 12 17 2 0 3-1 5-1s3 1 5 1c5 0 12-7 12-17 0-13-12-16-17-11z" fill={MAU.qua} /><path d="M24 15c0-4 1-7 3-9" fill="none" /><path d="M27 9c4-5 9-4 10-3-1 4-6 6-10 3z" fill={MAU.la} /></>,
@@ -63,15 +63,16 @@ const BIEU_TUONG = {
   lui: <path d="M15 5l-7 7 7 7" />,
   toi: <path d="M9 5l7 7-7 7" />,
   xoa: <path d="M9 5h12v14H9l-6-7zM12 9.5l5 5M17 9.5l-5 5" />,
-  dung: <path d="M5 13l4.5 4.5L19 7" strokeWidth="3.2" />,
-  sai: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" strokeWidth="3.2" />,
+  dung: <path d="M5 13l4.5 4.5L19 7" strokeWidth="2.6" />,
+  sai: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" strokeWidth="2.6" />,
   len: <path d="M5 15l7-7 7 7" />,
+  khoa: <><rect x="5" y="11" width="14" height="9.500" rx="2.500" /><path d="M8 11V8a4 4 0 018 0v3" /></>,
   xuong: <path d="M5 9l7 7 7-7" />,
   sach: <path d="M12 6c-2-1.600-5-2-9-2v14c4 0 7 .4 9 2 2-1.600 5-2 9-2V4c-4 0-7 .4-9 2zM12 6v14" />,
   "dia-cau": <><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c3.500 3 3.500 15 0 18M12 3c-3.500 3-3.500 15 0 18" /></>,
   vuon: <><path d="M12 20v-8M12 13c0-4-3-6-8-6 0 4 3 6 8 6zM12 11c0-4 3-6 8-6 0 4-3 6-8 6z" /><path d="M4 20h16" /></>,
   tim: <><circle cx="10.500" cy="10.500" r="6.500" /><path d="M15.500 15.500L21 21" /></>,
-  cong: <path d="M12 5v14M5 12h14" strokeWidth="3" />,
+  cong: <path d="M12 5v14M5 12h14" strokeWidth="2.2" />,
   "chu-abc": <path d="M2 19L7.5 5 13 19M4 14.5h7M21.5 12v7M21.5 15.5a3.5 3.5 0 10-7 0 3.5 3.5 0 007 0z" />,
   binh: <><path d="M9 3h6M10 3v6l-5.5 9.5c-.6 1.2.2 2.500 1.500 2.500h12c1.300 0 2.100-1.300 1.500-2.500L14 9V3" /><path d="M7.500 15h9" /></>,
   "may-tinh": <path d="M4 4h16v12H4zM9 20h6M12 16v4" />,
@@ -81,7 +82,7 @@ const BIEU_TUONG = {
   "thuoc-but": <><path d="M3.500 16.500l9-9 4 4-9 9z" /><path d="M7 13l1.500 1.500M9.500 10.500L11 12M12 8l1.500 1.500" /><path d="M16 4.500l3-1 1.500 1.500-1 3-2 2-3.500-3.500z" /><path d="M15.500 12.500L20 8" /></>,
 } as const;
 export function BieuTuong({ ten, co = 24 }: { ten: keyof typeof BIEU_TUONG; co?: number }) {
-  return <svg width={co} height={co} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{BIEU_TUONG[ten]}</svg>;
+  return <svg width={co} height={co} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{BIEU_TUONG[ten]}</svg>;
 }
 export const Sao = ({ co = 28 }: { co?: number }) => <svg width={co} height={co} viewBox="0 0 32 32" {...net} aria-hidden="true"><path d="M16 3l4 8.500 9.200 1.200-6.800 6.300 1.800 9.200L16 23.600 7.800 28.200 9.600 19 2.800 12.700 12 11.500z" fill={MAU.sao} /></svg>;
 /** Bóng đèn gợi ý, dùng khi bé chưa đúng thay cho dấu chéo đỏ */

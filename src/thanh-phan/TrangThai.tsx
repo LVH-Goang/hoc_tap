@@ -38,7 +38,7 @@ export class ChanLoi extends Component<{ children: ReactNode }, { loi: boolean }
     if (!this.state.loi) return this.props.children;
     return (
       <main className="trang giua" data-lop="1"><Cay trangThai="moi" co={96} /><h1>Có chỗ bị vướng rồi</h1><p>Không phải lỗi của con. Bấm nút để mở lại vườn nhé.</p>
-        <button className="nut chinh" onClick={() => { location.hash = "#/"; location.reload(); }}>Mở lại vườn</button></main>
+        <button className="nut chinh" onClick={() => { location.assign("/"); }}>Mở lại vườn</button></main>
     );
   }
 }

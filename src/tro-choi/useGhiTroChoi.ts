@@ -1,4 +1,5 @@
 import { useRef } from "react";
+import { danhDauViec } from "../luu-tru/ke-hoach-ngay";
 import { gioUtc } from "../luu-tru/kieu-luu";
 import { ngayCua } from "../luyen-tap/lich-on";
 import { useBe } from "../vuon";
@@ -22,13 +23,14 @@ interface LanTraLoi {
 
 /** Ghi một lần trả lời như LamBai: nhật ký và giờ học mọi lần, còn điểm và lịch ôn chỉ tính lần đầu */
 export function useGhiTroChoi() {
-  const { capNhat, ghiTraLoi } = useBe();
+  const { be, capNhat, ghiTraLoi } = useBe();
   const truoc = useRef(0);
   return (c: NguonTroChoi, d: LanTraLoi) => {
     const luc = new Date(), bay = performance.now();
     // Có trò đo giây dồn từ đầu câu: lần sau chỉ cộng phần kể từ lần trả lời trước
     const them = d.lanThu === 1 ? d.giay : Math.min(d.giay, (bay - truoc.current) / 1000);
     truoc.current = bay;
+    danhDauViec(be.id, "choi", ngayCua(luc));
     ghiTraLoi({
       luotId: d.luotId, maBai: c.maBai, mau: c.mau, mucDo: c.mucDo, hatGiong: c.hat,
       dapAnBe: d.dapAnBe, dung: d.dung, lanThu: d.lanThu, tuongTu: false, luc: gioUtc(luc), ngay: ngayCua(luc), giay: Math.round(d.giay),

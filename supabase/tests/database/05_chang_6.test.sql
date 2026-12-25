@@ -3,13 +3,12 @@
 -- cùng khoá chống lặp trả cùng đơn; thông báo từ cổng (đúng, sai số tiền, gửi lặp, đến trễ, đơn lạ); hết hạn gói khoá bài trả phí
 -- nhưng giữ nguyên tiến độ; giáo viên không cấp gói, không thấy đơn; nhật ký chỉ thêm.
 --
--- CHƯA CHẠY ĐƯỢC khi viết file này (Docker tắt). Cần: docker đang chạy, `npx supabase db reset` rồi `npx supabase test db`.
--- Dùng no_plan() vì chưa đếm được số kiểm tra bằng cách chạy; khi chạy được thì đổi sang plan(N) với N in ra.
+-- Cần: docker đang chạy, `npx supabase db reset` rồi `npx supabase test db`.
 -- Trong một giao dịch now() không đổi, nên mọi hạn gói so sánh chính xác với now() + khoảng ngày.
 begin;
 delete from auth.users;
 create extension if not exists pgtap with schema extensions;
-select * from no_plan();
+select plan(247);
 
 create schema tests;
 -- Đăng nhập như một người dùng. aal mặc định aal1 (chưa qua lớp hai); quản trị cần aal2.
@@ -49,7 +48,8 @@ insert into auth.users (id, email) values
   (tests.u(6), 'f@thu.local'), (tests.u(7), 'g@thu.local'), (tests.u(8), 'qt@thu.local'), (tests.u(9), 'gv@thu.local'), (tests.u(10), 'h@thu.local');
 insert into public.dong_y (gia_dinh_id, phien_ban, dong_y) select id, '2026-12', true from public.gia_dinh;
 insert into public.vai_tro_quan_tri (user_id, vai_tro) values (tests.u(8), 'quan-tri'), (tests.u(9), 'giao-vien');
-create function tests.gd(n int) returns uuid language sql stable as $$ select id from public.gia_dinh where chu_id = tests.u(n) $$;
+-- SECURITY DEFINER: chỉ để test tra mã gia đình khi đang ở vai service_role, vai này cố ý không có quyền đọc gia_dinh
+create function tests.gd(n int) returns uuid language sql stable security definer set search_path = '' as $$ select id from public.gia_dinh where chu_id = tests.u(n) $$;
 grant execute on function tests.gd(int) to authenticated, anon, service_role;
 
 -- Bé và tiến độ của A (để kiểm tra hết hạn gói không làm mất gì)
@@ -225,7 +225,7 @@ select is(public.xu_ly_thong_bao_cong('GD-C-1', (select v ->> 'maDon' from tests
 -- D: trả thiếu bằng 0 và lệch 1 đồng
 select is(public.xu_ly_thong_bao_cong('GD-D-1', (select v ->> 'maDon' from tests.luu where k = 'don_4'), 68999), 'cho-kiem-tra', 'thiếu 1 đồng: cho-kiem-tra');
 -- E: đến trễ đúng số tiền
-select is(public.xu_ly_thong_bao_cong('GD-E-1', (select v ->> 'maDon' from tests.luu where k = 'don_5'), 69000), 'cho-kiem-tra', 'đến sau hạn, đúng số tiền: cho-kiem-tra');
+select is(public.xu_ly_thong_bao_cong('GD-E-1', (select v ->> 'maDon' from tests.luu where k = 'don_5'), 69000), 'cho-kiem-tra', 'đến sau hạn 45 phút, đúng số tiền: cho-kiem-tra');
 -- F: đơn đã het-han rồi mới trả
 select is(public.xu_ly_thong_bao_cong('GD-F-1', (select v ->> 'maDon' from tests.luu where k = 'don_6'), 69000), 'cho-kiem-tra', 'đơn het-han rồi mới trả: cho-kiem-tra');
 -- H: mã đơn lạ
@@ -243,6 +243,20 @@ reset role;
 select is((select count(*)::int from public.quyen_dung where gia_dinh_id in (tests.gd(2), tests.gd(3), tests.gd(4), tests.gd(5), tests.gd(6), tests.gd(10))), 0, 'sai tiền, thừa, thiếu, trễ, đơn lạ: KHÔNG nhà nào được mở gói');
 select is((select count(*)::int from public.don_hang where gia_dinh_id in (tests.gd(2), tests.gd(3), tests.gd(4), tests.gd(5), tests.gd(6)) and trang_thai = 'cho-kiem-tra'), 5, 'cả 5 đơn đều chuyển sang cho-kiem-tra, chờ người xử lý');
 select is((select count(*)::int from public.don_hang where trang_thai = 'da-tra'), 1, 'cả hệ thống chỉ có đúng một đơn da-tra');
+select tests.dich_vu();
+-- I: hết hạn 20 phút (đã đánh dấu het-han) mà tiền đúng số mới tới: vẫn mở gói, vì ngân hàng có thể báo chậm
+insert into tests.luu select 'don_tre', public.tao_don(tests.u(10), '00000000-0000-4000-8000-0000000000a2', 'khoa-bao-cham-01');
+reset role;
+alter table public.don_hang disable trigger don_hang_bao_ve;
+update public.don_hang set trang_thai = 'het-han', tao_luc = now() - interval '35 minutes', het_han_thanh_toan_luc = now() - interval '20 minutes' where ma_don = (select v ->> 'maDon' from tests.luu where k = 'don_tre');
+alter table public.don_hang enable trigger don_hang_bao_ve;
+select tests.dich_vu();
+select is(public.xu_ly_thong_bao_cong('GD-I-1', (select v ->> 'maDon' from tests.luu where k = 'don_tre'), 69000), 'da-mo-goi', 'tiền tới 20 phút sau hạn: vẫn mở gói');
+reset role;
+select is((select trang_thai from public.don_hang where ma_don = (select v ->> 'maDon' from tests.luu where k = 'don_tre')), 'da-tra', 'đơn het-han chuyển được sang da-tra');
+select tests.dich_vu();
+select is(public.xu_ly_thong_bao_cong('GD-I-1', (select v ->> 'maDon' from tests.luu where k = 'don_tre'), 69000), 'trung-lap', 'báo chậm gửi lặp: trung-lap');
+reset role;
 select is((select don_id from public.giao_dich where ma_giao_dich = 'GD-H-1'), null, 'giao dịch cho mã đơn lạ được giữ lại, không gắn đơn nào');
 select is((select count(*)::int from public.giao_dich where ma_giao_dich in ('GD-B-1', 'GD-C-1', 'GD-D-1', 'GD-E-1', 'GD-F-1') and ly_do is not null), 5, 'mỗi giao dịch chờ kiểm tra có ghi lý do');
 select is((select count(*) from public.giao_dich), (select count(distinct ma_giao_dich) from public.giao_dich), 'mã giao dịch nào cũng chỉ một dòng');
@@ -321,7 +335,8 @@ select is(public.vai_tro_hien_tai(), 'quan-tri', 'quản trị aal2: vai trò qu
 select is(public.quan_tri_ds_don('{}'::jsonb) ->> 'ok', 'true', 'quản trị xem được đơn');
 select ok(jsonb_array_length(public.quan_tri_ds_don('{}'::jsonb) -> 'don') >= 7, 'quản trị thấy đơn của nhiều nhà');
 select is(jsonb_array_length(public.quan_tri_ds_don('{"chiChoXuLy":true}'::jsonb) -> 'don'), 6, 'danh sách chờ xử lý: 5 đơn chờ kiểm tra cộng đơn A đã trả có khoản thứ hai chưa xử lý');
-select ok(public.quan_tri_ds_don('{"chiChoXuLy":true}'::jsonb)::text !~* '(bietDanh|BeA|tienDo|traLoi|dapAn)', 'danh sách đơn không có kết quả học của bé');
+-- Tên bé so đúng hoa thường: mã đơn là hệ 16 ngẫu nhiên, thỉnh thoảng có chuỗi "bea" làm test hỏng oan.
+select ok((select x !~* '(bietDanh|tienDo|traLoi|dapAn)' and x !~ 'BeA' from (select public.quan_tri_ds_don('{"chiChoXuLy":true}'::jsonb)::text) t(x)), 'danh sách đơn không có kết quả học của bé');
 select is(public.quan_tri_ds_bai('{}'::jsonb) ->> 'ok', 'true', 'quản trị xem được danh sách bài');
 reset role;
 select is((select count(*)::int from public.nhat_ky_quan_tri where hanh_dong = 'xem-don' and nguoi_id = tests.u(8)), 4, 'mỗi lần xem đơn (4 lần thành công, các lần bị từ chối không tính) đều được ghi nhật ký');
@@ -356,7 +371,8 @@ select is(tests.ma_loi(public.quan_tri_cap_goi(null, tests.gd(2), '00000000-0000
 reset role;
 select is((select count(*)::int from public.quyen_dung where gia_dinh_id = tests.gd(2)), 0, 'nhà B vẫn chưa có gói sau các lần cấp bị từ chối');
 select is((select count(*)::int from public.nhat_ky_quan_tri where hanh_dong = 'cap-goi-bi-tu-choi' and nguoi_id = tests.u(9)), 1, 'giáo viên cấp gói bị từ chối: được ghi nhật ký');
-select is((select count(*)::int from public.nhat_ky_quan_tri where hanh_dong = 'cap-goi'), 0, 'chưa có lần cấp gói thật nào');
+-- Nhật ký chỉ thêm, không xoá được, nên máy đã chạy thu-edge-chang-6.mjs còn dòng cũ. luc = now() chỉ lấy dòng của giao dịch test này.
+select is((select count(*)::int from public.nhat_ky_quan_tri where hanh_dong = 'cap-goi' and luc = now()), 0, 'chưa có lần cấp gói thật nào');
 
 -- Quản trị cấp gói
 select tests.dich_vu();
@@ -382,6 +398,103 @@ reset role;
 -- Nhật ký chỉ thêm
 select throws_ok($$update public.nhat_ky_quan_tri set hanh_dong = 'sua-lai'$$, 'PT403', null, 'nhật ký không sửa được (kể cả chủ bảng)');
 select throws_ok($$delete from public.nhat_ky_quan_tri$$, 'PT403', null, 'nhật ký không xoá được (kể cả chủ bảng)');
+
+-- ================================================================ Câu hỏi đi theo trạng thái của CHÍNH bài đó (cùng mã, cùng phiên bản)
+-- N1 bản 1 đã duyệt (2 câu đã duyệt), bản 2 đang chờ duyệt (1 câu chờ, 1 câu lỡ da-duyet trước bài); P1 là bài trả phí đã duyệt có câu cP1.
+insert into public.bai_hoc (ma, phien_ban, trang_thai, noi_dung, mien_phi) values
+  ('N1', 1, 'da-duyet', '{"ten":"Bai N1"}', true), ('N1', 2, 'cho-duyet', '{"ten":"Bai N1 ban moi"}', true);
+insert into public.cau_hoi (ma, phien_ban, ma_bai, trang_thai, noi_dung, mien_phi) values
+  ('n1a', 1, 'N1', 'da-duyet', '{}', true), ('n1b', 1, 'N1', 'da-duyet', '{}', true), ('n1c', 1, 'N1', 'cho-duyet', '{}', true),
+  ('n2a', 2, 'N1', 'cho-duyet', '{}', true), ('n2b', 2, 'N1', 'da-duyet', '{}', true), ('nmo', 1, 'KHONGBAI', 'da-duyet', '{}', true);
+create function tests.cau_n1() returns text language sql stable as $$ select coalesce(string_agg(ma, ',' order by ma), '') from public.cau_hoi where ma like 'n%' $$;
+create function tests.duyet(p_ma text, p_pb int, p_qd text) returns text language sql as $$
+  select public.quan_tri_duyet_bai(jsonb_build_object('maBai', p_ma, 'phienBan', p_pb, 'quyetDinh', p_qd, 'ghiChu', 'Ghi chú thử')) -> 'bai' ->> 'trangThai' $$;
+grant execute on function tests.cau_n1(), tests.duyet(text, int, text) to authenticated, anon;
+
+select tests.khach();
+select is(tests.cau_n1(), 'n1a,n1b', 'khách chỉ thấy câu đã duyệt của bài đã duyệt: không thấy câu của bản 2 chờ duyệt, không thấy câu mồ côi');
+reset role;
+select tests.nguoi(tests.u(8), 'aal2');
+select is(tests.duyet('N1', 1, 'tra-lai'), 'tra-lai', 'trả lại N1 bản 1 (bài đã duyệt)');
+reset role;
+select tests.khach();
+select is(tests.cau_n1(), '', 'bài bị trả lại: khách không đọc được câu nào của bài, kể cả câu đã duyệt');
+reset role;
+select tests.nguoi(tests.u(2));
+select is(tests.cau_n1(), '', 'bài bị trả lại: phụ huynh còn gói cũng không đọc được câu nào');
+select is((select count(*)::int from public.cau_hoi where ma = 'cP1'), 1, 'nhà còn gói đọc được câu của bài trả phí đã duyệt P1');
+reset role;
+select is((select string_agg(ma || ':' || trang_thai, ',' order by ma) from public.cau_hoi where ma_bai = 'N1' and phien_ban = 1),
+  'n1a:da-duyet,n1b:da-duyet,n1c:tra-lai', 'trả lại bài: câu đã duyệt giữ nguyên trạng thái, câu chờ duyệt đi theo bài');
+select is((select string_agg(ma || ':' || trang_thai, ',' order by ma) from public.cau_hoi where ma_bai = 'N1' and phien_ban = 2),
+  'n2a:cho-duyet,n2b:da-duyet', 'trả lại bản 1 không đụng câu của bản 2');
+select tests.nguoi(tests.u(8), 'aal2');
+select is(tests.duyet('N1', 1, 'duyet'), 'da-duyet', 'duyệt lại N1 bản 1');
+reset role;
+select tests.khach();
+select is(tests.cau_n1(), 'n1a,n1b,n1c', 'duyệt lại: câu đã duyệt trước hiện lại, câu bị trả lại cùng bài cũng trở về');
+reset role;
+select is((select trang_thai from public.cau_hoi where ma = 'n2a'), 'cho-duyet', 'duyệt bản 1 không tự duyệt câu của bản 2');
+select tests.nguoi(tests.u(8), 'aal2');
+select is(tests.duyet('P1', 1, 'tra-lai'), 'tra-lai', 'trả lại bài trả phí P1');
+reset role;
+select tests.nguoi(tests.u(2));
+select is((select count(*)::int from public.cau_hoi where ma = 'cP1'), 0, 'bài trả phí bị trả lại: nhà còn gói cũng không đọc được câu cP1');
+reset role;
+
+-- ================================================================ Khoản tiền không khớp đơn nào phải tới được người xử lý
+-- C14: "Trả thiếu, trả thừa hoặc sai nội dung thì đưa vào danh sách chờ người xử lý". GD-H-1 báo mã đơn không có thật.
+select tests.nguoi(tests.u(8), 'aal2');
+select matches(public.quan_tri_ds_don('{"chiChoXuLy":true}'::jsonb)::text, '(GD-H-1|KV-FFFFFFFFFF)',
+  'quản trị thấy khoản tiền sai nội dung chuyển khoản (mã đơn lạ) trong danh sách chờ xử lý');
+reset role;
+
+-- Đánh dấu khoản không gắn đơn đã xử lý (quan_tri_xu_ly_khoan)
+create function tests.xu_ly(p_ma text, p_ly text) returns text language sql as $$
+  select coalesce(k -> 'loi' ->> 'ma', 'ok') from public.quan_tri_xu_ly_khoan(p_ma, p_ly) k $$;
+create function tests.co_khoan_h(p_cho boolean) returns text language sql as $$
+  select coalesce((select x ->> 'daXuLy' from jsonb_array_elements(public.quan_tri_ds_don(jsonb_build_object('chiChoXuLy', p_cho)) -> 'khoanKhongGanDon') x
+                   where x ->> 'maGiaoDich' = 'GD-H-1'), 'khong-thay') $$;
+grant execute on function tests.xu_ly(text, text), tests.co_khoan_h(boolean) to authenticated;
+select tests.khach();
+select throws_ok($$select public.quan_tri_xu_ly_khoan('GD-H-1', 'Khách thử xử lý')$$, '42501', null, 'anon không gọi quan_tri_xu_ly_khoan');
+reset role;
+select tests.nguoi(tests.u(2), 'aal2');
+select is(tests.xu_ly('GD-H-1', 'Phụ huynh thử xử lý'), 'KHONG_CO_QUYEN', 'phụ huynh không xử lý được khoản tiền, kể cả tự khai aal2');
+select tests.nguoi(tests.u(9), 'aal2');
+select is(tests.xu_ly('GD-H-1', 'Giáo viên thử xử lý'), 'KHONG_CO_QUYEN', 'giáo viên aal2 không xử lý được khoản tiền');
+select tests.nguoi(tests.u(8), 'aal1');
+select is(tests.xu_ly('GD-H-1', 'Quản trị chưa qua lớp hai'), 'KHONG_CO_QUYEN', 'quản trị aal1 không xử lý được khoản tiền');
+select tests.nguoi(tests.u(8), 'aal2');
+select is(tests.xu_ly('GD-H-1', null), 'DU_LIEU_SAI', 'xử lý khoản không có lý do: DU_LIEU_SAI');
+select is(tests.xu_ly('GD-H-1', '   ngan   '), 'DU_LIEU_SAI', 'lý do dưới 5 ký tự (không tính khoảng trắng hai đầu): DU_LIEU_SAI');
+select is(tests.xu_ly('GD-H-1', repeat('x', 501)), 'DU_LIEU_SAI', 'lý do quá 500 ký tự: DU_LIEU_SAI');
+select is(tests.xu_ly('GD-C-1', 'Khoản này có đơn của nhà C'), 'DU_LIEU_SAI', 'khoản có gắn đơn bị từ chối');
+select is(tests.xu_ly('GD-khong-co', 'Khoản không tồn tại'), 'DU_LIEU_SAI', 'khoản không tồn tại bị từ chối');
+select is(tests.co_khoan_h(true), 'false', 'sau mọi lần bị từ chối, khoản GD-H-1 vẫn chờ xử lý');
+reset role;
+select is((select count(*)::int from public.nhat_ky_quan_tri where hanh_dong = 'xu-ly-khoan' and luc = now()), 0, 'bị từ chối thì chưa có dòng nhật ký xử lý nào');
+select is((select da_xu_ly from public.giao_dich where ma_giao_dich = 'GD-C-1'), false, 'khoản của nhà C không bị đánh dấu');
+select tests.nguoi(tests.u(8), 'aal2');
+select is(tests.xu_ly('GD-H-1', 'Đã hoàn tiền theo sao kê'), 'ok', 'quản trị aal2 kèm lý do: xử lý được');
+select is(tests.xu_ly('GD-H-1', 'Bấm lần thứ hai'), 'ok', 'gọi lặp: vẫn ok');
+select is(tests.co_khoan_h(true), 'khong-thay', 'đã xử lý: không còn trong danh sách chờ');
+select is(tests.co_khoan_h(false), 'true', 'đã xử lý: vẫn hiện khi xem tất cả, có daXuLy');
+reset role;
+select is((select string_agg(doi_tuong || '|' || (chi_tiet ->> 'lyDo') || '|' || (nguoi_id = tests.u(8))::text, ';') from public.nhat_ky_quan_tri where hanh_dong = 'xu-ly-khoan' and luc = now()),
+  'GD-H-1|Đã hoàn tiền theo sao kê|true', 'gọi lặp chỉ có một dòng nhật ký, giữ người và lý do lần đầu');
+
+-- ================================================================ Xoá: gói đang có đơn thì chặn; tài khoản thì xoá thật, nhật ký còn
+select throws_ok($$delete from public.goi where ma = 'thang'$$, '23503', null, 'không xoá được gói đã có đơn (kể cả chủ bảng)');
+insert into tests.luu values ('gd_a', to_jsonb(tests.gd(1)::text));
+select cmp_ok((select count(*)::int from public.giao_dich where ma_giao_dich like 'GD-A-%'), '=', 4, 'trước khi xoá: A có 4 giao dịch');
+delete from auth.users where id in (tests.u(1), tests.u(9));
+select is((select count(*)::int from public.don_hang where gia_dinh_id = (select (v #>> '{}')::uuid from tests.luu where k = 'gd_a')), 0, 'xoá tài khoản A: đơn hàng của A mất');
+select is((select count(*)::int from public.giao_dich where ma_giao_dich like 'GD-A-%'), 0, 'xoá tài khoản A: giao dịch của A mất');
+select is((select count(*)::int from public.quyen_dung where gia_dinh_id = (select (v #>> '{}')::uuid from tests.luu where k = 'gd_a')), 0, 'xoá tài khoản A: quyền dùng của A mất');
+select is((select count(*)::int from public.quyen_dung where gia_dinh_id = tests.gd(2)), 1, 'xoá tài khoản A: quyền dùng của nhà B còn nguyên');
+select is((select count(*)::int from public.vai_tro_quan_tri where user_id = tests.u(9)), 0, 'xoá tài khoản giáo viên: mất luôn vai trò');
+select is((select count(*)::int from public.nhat_ky_quan_tri where nguoi_id = tests.u(9)), 2, 'xoá tài khoản giáo viên: nhật ký thao tác vẫn còn');
 
 select * from finish();
 rollback;

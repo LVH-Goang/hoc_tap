@@ -2,6 +2,10 @@ import { KhongDoc, type Q, bang, chia, lamTron, nhan, q, soSanh } from "./dai-so
 import { type De, type LoiGiai, type May, can, cauHoi, chonMot, gt, hinh, hoiBen, mot, so, tach, vietSo, xepTheo } from "./loi-giai";
 import { nhacTen, nhieuNhat } from "./lop-2";
 import { sau } from "./lop-3";
+import { T5_15 } from "./khoi";
+import { T5_16 } from "./may-tinh";
+import { T5_17 } from "./thoi-gian";
+import { T5_18 } from "./thong-ke";
 
 const HANG_LE: Record<string, number> = { "phần mười": 1, "phần trăm": 2, "phần nghìn": 3 };
 /** Tổng tỉ, hiệu tỉ: bé = a phần, lớn = b phần */
@@ -160,4 +164,5 @@ export const LOP_5: Record<string, LoiGiai> = {
     latNen: (d, t) => { can(d, /hình chữ nhật .+ gạch hình vuông .+ bao nhiêu viên/); const c = sau(d, "cạnh"), x = t`${sau(d, "dài")} × ${sau(d, "rộng")} × 10000`, y = t`${c} × ${c}`; return t`${x} : ${y}`; },
     beNuoc: (d, t) => { can(d, /dm.+ đến \d+% thể tích\. Cần đổ thêm bao nhiêu lít/); const [a, b, c, p] = so(d, 4), x = t`${a} × ${b} × ${c}`, y = t`100 − ${p}`; return phanTramCua(t, x, y); },
   },
+  "T5-15": T5_15, "T5-16": T5_16, "T5-17": T5_17, "T5-18": T5_18,
 };

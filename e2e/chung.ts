@@ -1,13 +1,13 @@
 import { expect, type Page } from "@playwright/test";
 import type { CauHoi } from "../src/kieu";
-import { BO_SINH } from "../src/toan";
+import { NGUON } from "../src/luyen-tap/nguon";
 
 export async function taoBe(page: Page, lop: number, ten = "") {
-  await page.goto("/#/be-moi");
+  await page.goto("/be-moi");
   await page.locator(".hang-lop label").nth(lop - 1).click();
   if (ten) await page.getByLabel(/Biệt danh/).fill(ten);
   await page.getByRole("button", { name: "Vào vườn" }).click();
-  await page.waitForURL(/#\/vuon/);
+  await page.waitForURL(/\/vuon/);
   // Địa chỉ đổi trước khi màn vườn vẽ xong: đợi thanh chính hiện ra, không thì lần chuyển trang kế tiếp dùng lại form cũ
   await expect(page.getByRole("navigation", { name: "Thanh chính" })).toBeVisible();
 }
@@ -27,8 +27,11 @@ export async function cauDangLam(page: Page): Promise<CauHoi> {
   let l: any; // eslint-disable-line
   await expect.poll(async () => { const [{ beId }] = await docCaiDat(page); l = (await docKho(page)).find((t) => t.beId === beId)?.luot; return !!l; }).toBe(true);
   const c = l.cau[l.viTri];
-  return BO_SINH[c.maBai].sinhDe(l.hatTuongTu ?? c.hat, c.mucDo, c.mau);
+  // NGUON gồm cả câu soạn sẵn: bài Tiếng Việt, Tiếng Anh và lượt ôn nhiều môn không có trong BO_SINH
+  return NGUON[c.maBai].sinhDe(l.hatTuongTu ?? c.hat, c.mucDo, c.mau);
 }
+/** Lời khen sau khi trả lời đúng. Câu viết câu: máy chỉ kiểm được hình thức nên không khen "Đúng rồi!". daSua: đã sai một lần ở câu này. */
+export const loiKhen = (c: CauHoi, daSua = false) => (c.dang === "viet-cau" ? "Đủ các phần máy kiểm được!" : daSua ? "Con sửa được rồi!" : "Đúng rồi!");
 /** Ô ở dưới có thể khuất sau nút dính đáy: cuộn vào giữa màn hình như bé sẽ làm rồi mới bấm */
 const chon = async (page: Page, x: string) => {
   const o = page.locator(`.o-chon input[value="${x.replace(/["\\]/g, "\\$&").replace(/\n/g, "\\a ")}"]`);
@@ -44,7 +47,7 @@ export function dongMau(c: CauHoi): string[] {
   if (!ds.length) throw new Error(`Câu ${c.id} không có dòng phép tính mẫu trong lời giải thích`);
   return ds;
 }
-/** Điền câu trả lời bằng chạm. dung = false thì cố ý trả lời sai. */
+/** Điền câu trả lời bằng chạm. dung = false thì cố ý trả lời sai. Ô tự luận giữ chữ cũ sau lần sai, và nút Trả lời chỉ mở khi bé sửa chữ: lần sai thứ hai phải gõ khác lần đầu. */
 export async function dienTraLoi(page: Page, c: CauHoi, dung: boolean) {
   switch (c.dang) {
     case "chon": return chon(page, dung ? c.dapAn : c.luaChon.find((x) => x !== c.dapAn)!);
@@ -79,7 +82,8 @@ export async function dienTraLoi(page: Page, c: CauHoi, dung: boolean) {
       return;
     }
     case "giai-toan": {
-      const ds = dung ? dongMau(c) : ["1 + 1 = 2"], dapSo = dung ? c.dapAn : `${c.dapAn.replace(/[^\d]/g, "") || "0"}1`;
+      const oSo = page.getByLabel("Đáp số", { exact: true }), saiMot = `${c.dapAn.replace(/[^\d]/g, "") || "0"}1`;
+      const ds = dung ? dongMau(c) : ["1 + 1 = 2"], dapSo = dung ? c.dapAn : (await oSo.inputValue()).replace(/\s/g, "") === saiMot ? `${saiMot}1` : saiMot;
       // Nút "+ Thêm dòng" biến mất khi đủ dòng tối đa của web: không còn chỗ thì báo lỗi rõ, không bấm mãi
       const oDong = page.getByLabel(/^Dòng \d+$/);
       for (let thu = 0; await oDong.count() < ds.length; thu++) {
@@ -89,11 +93,12 @@ export async function dienTraLoi(page: Page, c: CauHoi, dung: boolean) {
         await expect.poll(() => oDong.count(), { message: `bấm "+ Thêm dòng" mà số ô Dòng vẫn là ${truoc}` }).toBeGreaterThan(truoc);
       }
       for (const [i, d] of ds.entries()) await page.getByLabel(`Dòng ${i + 1}`, { exact: true }).fill(d);
-      await page.getByLabel("Đáp số", { exact: true }).fill(dapSo);
+      await oSo.fill(dapSo);
       return;
     }
     case "viet-cau": {
-      await page.getByLabel("Con viết ở đây").fill(dung ? c.dapAn : "a");
+      const o = page.getByLabel("Con viết ở đây");
+      await o.fill(dung ? c.dapAn : (await o.inputValue()) === "a" ? "b" : "a");
       return;
     }
   }
@@ -128,6 +133,18 @@ export async function moCong(page: Page, pin = PIN_MAC_DINH) {
   await oPin(page).fill(pin);
   await page.getByRole("button", { name: "Mở", exact: true }).click();
 }
+
+/**
+ * Dịch vụ thanh toán giả lập (có giaLapCongTra, giaLapCongTraSoTien) lấy từ props của NguonThanhToan trong cây React.
+ * Web không có nút nào giả làm cổng trả tiền, nên test đứng vai cổng bằng cách này. `ham` là thân hàm, dùng biến `g`.
+ */
+export const giaLap = (page: Page, ham: string) => page.evaluate(`(() => {
+  const m = document.querySelector("main") ?? document.body, k = Object.keys(m).find((x) => x.startsWith("__reactFiber$"));
+  let g = null;
+  for (let f = m[k]; f && !g; f = f.return) if (f.memoizedProps && f.memoizedProps.giaLapCongTra) g = f.memoizedProps;
+  if (!g) throw new Error("Không thấy dịch vụ thanh toán giả lập: bản build chưa bật VITE_THANH_TOAN_GIA_LAP=1 hoặc chưa ở màn chặng 6");
+  ${ham}
+})()`);
 
 /** Tìm chữ bị cắt, tràn ngang hoặc tràn khỏi khung hình. Trả danh sách mô tả lỗi. */
 /** boQuaCuon: bỏ qua phần tử nằm trong dải cuộn ngang có chủ ý (hàng số câu của đề kiểm tra) */
@@ -178,3 +195,6 @@ export async function vaoGocCuaEm(page: Page, ten?: string) {
   await page.getByRole("dialog").getByRole("link", { name: "Huy hiệu của em" }).click();
   await expect(page.getByRole("heading", { name: "Góc của em" })).toBeVisible();
 }
+
+/** Đổi màn hình ngay trong web, không tải lại trang (như bấm một link bên trong). Dùng khi phiên chỉ nằm trong bộ nhớ, ví dụ dịch vụ giả lập. */
+export const diToi = (page: Page, duong: string) => page.evaluate((d) => { history.pushState(null, "", d); dispatchEvent(new PopStateEvent("popstate")); }, duong);

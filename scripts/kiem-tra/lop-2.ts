@@ -1,6 +1,7 @@
 import { KhongDoc, bang, menhDe, q, soSanh, tinh } from "./dai-so";
 import { CO_VAT } from "./kien-thuc";
 import { type De, type Giai, type LoiGiai, can, chonMot, cucTri, dayCachDeu, docChu, ghepHang, gt, hinh, lienKe, mot, so, tach, tenHang, hangCua, vietSo } from "./loi-giai";
+import { T2_12 } from "./thong-ke";
 import { datGio, demHinh, demKhoiSo, noiDoVat, tenHinh, thuMay, tiaSo } from "./lop-1";
 
 /** Chữ số của số tự nhiên ở một hàng */
@@ -89,4 +90,5 @@ export const LOP_2: Record<string, LoiGiai> = {
     hon: HON, kem: KEM, nhan: nhanDeu, chia: chiaDeu,
     nghin: (d, t) => { can(d, /trong đó|còn lại|Còn phải/); const [a, b] = so(d, 2); return t`${a} − ${b}`; },
   },
+  "T2-12": T2_12,
 };

@@ -13,14 +13,14 @@ import { BAI } from "../src/noi-dung";
 import { LOI_GIAI, kiemTraBaiGiang, kiemTraCau } from "./kiem-tra/kiem-cau";
 
 const SO_CAU = 500, SO_BOI_CANH = 6, TOI_DA_VI_DU = 5;
-const LOI_VAN = ["T1-09", "T2-11", "T3-13", "T4-14", "T5-14"];
+const LOI_VAN = ["T1-09", "T2-11", "T3-13", "T4-14", "T4-16", "T5-14"];
 const MUC: MucDo[] = [1, 2, 3];
 
 /** Danh sách bài lấy từ bảng B1 của tài liệu, không lấy từ code */
 export function docB1(): { ma: string; ten: string }[] {
   const tl = readFileSync("TAI_LIEU_WEB_HOC_TAP.md", "utf8").replace(/\r/g, "");
-  const b1 = tl.split(/^## /m).find((x) => x.startsWith("B1.")) ?? "";
-  return [...b1.matchAll(/^\| *(T[1-5]-\d\d) *\| *([^|]+?) *\|/gm)].map((k) => ({ ma: k[1], ten: k[2] }));
+  const b1 = tl.split(/^## /m).filter((x) => /^B(1|2b)\./.test(x)).join("\n"); // B2b: phần mở rộng 24/12/2026
+  return [...b1.matchAll(/^\| *(T[1-5]-\d\d) *\| *([^|]+?) *\|/gm)].map((k) => ({ ma: k[1], ten: k[2] })).sort((a, b) => a.ma.localeCompare(b.ma));
 }
 
 export function demBoiCanh(de: string[]): number {

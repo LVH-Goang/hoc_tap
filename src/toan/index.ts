@@ -19,6 +19,7 @@ import t208 from "./t2-08";
 import t209 from "./t2-09";
 import t210 from "./t2-10";
 import t211 from "./t2-11";
+import t212 from "./t2-12";
 import t301 from "./t3-01";
 import t302 from "./t3-02";
 import t303 from "./t3-03";
@@ -32,6 +33,7 @@ import t310 from "./t3-10";
 import t311 from "./t3-11";
 import t312 from "./t3-12";
 import t313 from "./t3-13";
+import t314 from "./t3-14";
 import t401 from "./t4-01";
 import t402 from "./t4-02";
 import t403 from "./t4-03";
@@ -46,6 +48,9 @@ import t411 from "./t4-11";
 import t412 from "./t4-12";
 import t413 from "./t4-13";
 import t414 from "./t4-14";
+import t415 from "./t4-15";
+import t416 from "./t4-16";
+import t417 from "./t4-17";
 import t501 from "./t5-01";
 import t502 from "./t5-02";
 import t503 from "./t5-03";
@@ -60,8 +65,12 @@ import t511 from "./t5-11";
 import t512 from "./t5-12";
 import t513 from "./t5-13";
 import t514 from "./t5-14";
+import t515 from "./t5-15";
+import t516 from "./t5-16";
+import t517 from "./t5-17";
+import t518 from "./t5-18";
 
 /** Mã bài → bộ sinh đề */
 export const BO_SINH: Record<string, BoSinh> = Object.fromEntries(
-  [t101, t102, t103, t104, t105, t106, t107, t108, t109, t201, t202, t203, t204, t205, t206, t207, t208, t209, t210, t211, t301, t302, t303, t304, t305, t306, t307, t308, t309, t310, t311, t312, t313, t401, t402, t403, t404, t405, t406, t407, t408, t409, t410, t411, t412, t413, t414, t501, t502, t503, t504, t505, t506, t507, t508, t509, t510, t511, t512, t513, t514].map((b) => [b.ma, b]),
+  [t101, t102, t103, t104, t105, t106, t107, t108, t109, t201, t202, t203, t204, t205, t206, t207, t208, t209, t210, t211, t212, t301, t302, t303, t304, t305, t306, t307, t308, t309, t310, t311, t312, t313, t314, t401, t402, t403, t404, t405, t406, t407, t408, t409, t410, t411, t412, t413, t414, t415, t416, t417, t501, t502, t503, t504, t505, t506, t507, t508, t509, t510, t511, t512, t513, t514, t515, t516, t517, t518].map((b) => [b.ma, b]),
 );

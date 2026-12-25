@@ -352,6 +352,52 @@ Web chỉ dùng số này để chọn độ dài bài đọc. Không chấm t�
 
 Các bài viết văn (V2-06, V3-06, V4-06, V5-06) **không chấm tự động**. Web cho dàn ý, câu gợi ý và bảng tự kiểm tra để bé xem cùng phụ huynh.
 
+## B2b. Phần mở rộng của Toán và Tiếng Việt (chủ dự án duyệt ngày 24/12/2026)
+
+Bù phần chương trình mà B1, B2 chưa có. Tên bài và phạm vi do AI đề xuất, **giáo viên phải đối chiếu lại với chương trình**. Mỗi bài Tiếng Việt ít nhất 20 câu.
+
+| Mã | Bài | Phạm vi |
+|---|---|---|
+| T2-12 | Thu thập, kiểm đếm số liệu | Phân loại, đếm, ghi vào bảng; không quá 4 nhóm |
+| T3-14 | Khối lập phương, khối hộp chữ nhật | Đếm đỉnh, cạnh, mặt; hình dạng của mặt |
+| T4-15 | Tìm phân số của một số | Một phép nhân và một phép chia hết |
+| T4-16 | Bài toán rút về đơn vị | Hai bước, chia hết |
+| T4-17 | Số lần xuất hiện của một sự kiện | Đọc và lập bảng kết quả tung xúc xắc, đồng xu, bốc bóng |
+| T5-15 | Hình khai triển, hình trụ | Lập phương, hộp chữ nhật, hình trụ; chỉ nhận biết |
+| T5-16 | Máy tính cầm tay | Chọn đúng thứ tự phím, ước lượng để kiểm tra kết quả |
+| T5-17 | Cộng, trừ, nhân, chia số đo thời gian | Hai đơn vị liền nhau; nhân, chia với số có một chữ số |
+| T5-18 | Tỉ số mô tả số lần lặp lại của một sự kiện | Viết phân số so với tổng số lần thử |
+| V1-07 | Vần có âm cuối | an, at, ang, ac, am, ap và vần tương tự |
+| V1-08 | Vần có iê, uô, ươ | ia/iê, ua/uô, ưa/ươ |
+| V1-09 | Từ về gia đình, trường học, con vật | Nhóm từ, chọn từ hợp hình ảnh trong câu |
+| V1-10 | Xếp tiếng thành câu | Câu 3–7 tiếng |
+| V1-11 | Hỏi và đáp: ai, gì, ở đâu | Câu hỏi về câu vừa đọc |
+| V1-12 | Đọc bài thơ ngắn, truyện ngắn | 30–60 tiếng |
+| V2-07 | Câu giới thiệu, nêu hoạt động, nêu đặc điểm | Nhận biết và đặt câu |
+| V2-08 | Hỏi ai, làm gì, khi nào, ở đâu, thế nào | Đặt câu hỏi cho bộ phận in đậm |
+| V2-09 | Từ về gia đình, trường học, nghề nghiệp | Mở rộng vốn từ |
+| V2-10 | Viết hoa tên người, tên địa lí Việt Nam | |
+| V2-11 | Đọc mục lục, thời khoá biểu, danh sách | |
+| V2-12 | Viết tin nhắn, lời cảm ơn, lời xin lỗi | |
+| V3-07 | Từ chỉ sự vật, hoạt động, đặc điểm | Trong câu và đoạn |
+| V3-08 | Câu hỏi để làm gì, bằng gì, khi nào, ở đâu | |
+| V3-09 | Viết tên riêng Việt Nam và nước ngoài | |
+| V3-10 | Chính tả dễ lẫn | Có ngữ cảnh để phân biệt |
+| V3-11 | Đọc thơ | Vần, hình ảnh, ý bài thơ |
+| V3-12 | Từ về quê hương, thiên nhiên, nghề nghiệp | |
+| V4-07 | Danh từ chung, danh từ riêng | |
+| V4-08 | Dấu gạch ngang, ngoặc kép, ngoặc đơn | Công dụng |
+| V4-09 | Các loại trạng ngữ | Thời gian, nơi chốn, nguyên nhân, mục đích, phương tiện |
+| V4-10 | Nghĩa của từ, từ điển, thành ngữ | |
+| V4-11 | Đọc hướng dẫn, thông báo, quảng cáo | |
+| V4-12 | Viết thư, báo cáo, hướng dẫn | |
+| V5-07 | Nghĩa gốc, nghĩa chuyển | |
+| V5-08 | Cách nối các vế câu ghép | |
+| V5-09 | Dấu gạch ngang, viết hoa thể hiện sự tôn trọng, tên nước ngoài | |
+| V5-10 | Từ điển, thành ngữ, tục ngữ | |
+| V5-11 | Đọc văn bản có số liệu, sơ đồ | |
+| V5-12 | Viết báo cáo, chương trình hoạt động, giới thiệu | |
+
 ## B3. Môn khác (chặng 3, chỉ làm bài mẫu)
 
 | Môn | Lớp | Chủ đề gợi ý |
@@ -363,6 +409,69 @@ Các bài viết văn (V2-06, V3-06, V4-06, V5-06) **không chấm tự động*
 | Tin học và Công nghệ | 3–5 | Bộ phận máy tính, gõ phím, an toàn trên mạng |
 
 Mỗi môn, trừ Lịch sử và Địa lí, làm **2 bài mẫu cho mỗi lớp có học**. Tiếng Anh dùng mã ở B4; môn khác theo dạng `X2-01`, `K4-01`, `C5-01`.
+
+---
+
+## B3b. Phần mở rộng của môn khác (chủ dự án duyệt ngày 24/12/2026)
+
+Bù cho hai bài mẫu của B3. Tên bài và phạm vi do AI đề xuất, **giáo viên phải đối chiếu lại với chương trình**. Mỗi bài ít nhất 16 câu. Chỉ dùng kiến thức chắc chắn đúng, không số liệu dễ đổi theo năm. Bài về an toàn không được dạy bé tự làm việc nguy hiểm.
+
+| Mã | Bài | Phạm vi |
+|---|---|---|
+| X1-03 | Trường học và lớp học | Người trong trường, đồ dùng học tập, giữ lớp sạch |
+| X1-04 | Nơi em sống và đi bộ an toàn | Nơi công cộng quen thuộc, đèn tín hiệu, đi bộ bên phải, sang đường cùng người lớn |
+| X1-05 | Cây xung quanh em | Rễ, thân, lá, hoa, quả; cây ăn quả, rau, cây bóng mát |
+| X1-06 | Con vật xung quanh em | Đầu, mình, cơ quan di chuyển; vật nuôi; an toàn khi gặp con vật |
+| X1-07 | Ăn uống, vệ sinh và vận động | Ăn đủ bữa, rửa tay, đánh răng, nghỉ ngơi |
+| X1-08 | Bầu trời và thời tiết | Ban ngày, ban đêm; nắng, mưa, nóng, lạnh; mặc hợp thời tiết |
+| X2-03 | Các thế hệ và nghề nghiệp trong gia đình | Hai, ba thế hệ; việc của một số nghề |
+| X2-04 | Phòng ngộ độc ở nhà | Thức ăn ôi thiu, thuốc, hoá chất; báo người lớn |
+| X2-05 | Mua bán hàng hoá và giao thông | Chọn hàng, bốn loại đường giao thông, một số biển báo |
+| X2-06 | Cơ quan vận động | Xương, khớp, cơ; tư thế đúng |
+| X2-07 | Cơ quan hô hấp và cơ quan bài tiết nước tiểu | Tên bộ phận chính, cách giữ gìn |
+| X2-08 | Các mùa và thiên tai | Bốn mùa, mùa mưa, mùa khô; bão, lũ, hạn hán; giữ an toàn |
+| X3-03 | Họ nội, họ ngoại | Cách xưng hô, ngày kỉ niệm của gia đình |
+| X3-04 | Phòng cháy khi ở nhà | Nguyên nhân, thoát ra ngoài, gọi 114 |
+| X3-05 | Hoạt động sản xuất | Nông nghiệp, công nghiệp, thủ công; tiêu dùng tiết kiệm |
+| X3-06 | Động vật: các bộ phận và lợi ích | Lông vũ, vảy, vỏ cứng; dùng động vật hợp lí |
+| X3-07 | Cơ quan tiêu hoá | Đường đi của thức ăn, cách giữ gìn |
+| X3-08 | Cơ quan tuần hoàn và cơ quan thần kinh | Tim, mạch máu; não, tuỷ sống; ngủ đủ, tránh chất có hại |
+| X3-09 | Bề mặt Trái Đất | Lục địa, đại dương, đới khí hậu; núi, đồi, đồng bằng, cao nguyên |
+| K4-03 | Không khí và gió | Tính chất, thành phần chính, sự cháy cần ô-xi, gió, bão |
+| K4-04 | Ánh sáng và bóng của vật | Vật phát sáng, vật cho ánh sáng truyền qua, bảo vệ mắt |
+| K4-05 | Âm thanh | Vật rung phát ra âm thanh, âm truyền qua chất rắn, lỏng, khí; chống ồn |
+| K4-06 | Nhiệt độ và truyền nhiệt | Nhiệt kế, vật dẫn nhiệt tốt và kém |
+| K4-07 | Động vật cần gì để sống | Thức ăn, nước, không khí, ánh sáng; chăm sóc vật nuôi |
+| K4-08 | Nấm | Nấm ăn, nấm men, nấm mốc, nấm độc; không tự hái nấm |
+| K4-09 | Dinh dưỡng và phòng đuối nước | Bốn nhóm chất, ăn cân bằng, an toàn thực phẩm, đuối nước |
+| K4-10 | Chuỗi thức ăn | Chuỗi ngắn, vai trò của thực vật, giữ cân bằng |
+| K5-03 | Đất và bảo vệ đất | Thành phần của đất, xói mòn, ô nhiễm |
+| K5-04 | Sự biến đổi của chất | Ba trạng thái; biến đổi có hoặc không tạo ra chất mới |
+| K5-05 | Năng lượng quanh em | Chất đốt, mặt trời, gió, nước chảy; tiết kiệm |
+| K5-06 | Sinh sản của thực vật có hoa | Nhị, nhuỵ, thụ phấn, hạt; cây con từ thân, lá, rễ |
+| K5-07 | Sinh sản và lớn lên của động vật | Đẻ trứng, đẻ con; vòng đời bướm, ếch |
+| K5-08 | Vi khuẩn | Có ích, có hại, phòng bệnh tả và sâu răng |
+| K5-09 | Các giai đoạn phát triển của con người | Tên các giai đoạn, chăm sóc sức khoẻ, quyền được an toàn |
+| K5-10 | Con người và môi trường | Vai trò của môi trường, việc bảo vệ |
+| C3-03 | Thông tin và quyết định | Ba dạng thông tin; thông tin giúp quyết định |
+| C3-04 | Sắp xếp tệp và thư mục | Phân loại, sơ đồ hình cây, tìm nhanh |
+| C3-05 | Xem tin và giải trí trên Internet | Nội dung phù hợp, có người lớn, thời gian hợp lí |
+| C3-06 | Làm việc theo từng bước | Chia việc thành bước, "nếu... thì..." |
+| C3-07 | Đèn học và quạt điện | Bộ phận chính, dùng an toàn |
+| C3-08 | Máy thu thanh và máy thu hình | Đài phát và máy thu, chọn kênh, ngồi xem đúng cách |
+| C4-03 | Phần cứng và phần mềm | Phân biệt, thao tác không đúng gây hại |
+| C4-04 | Tìm thông tin trên Internet | Từ khoá, chọn kết quả phù hợp |
+| C4-05 | Làm việc với tệp và thư mục | Tạo, đổi tên, sao chép, di chuyển, xoá |
+| C4-06 | Soạn thảo và trình chiếu | Gõ, chèn ảnh, lưu; bố trí trang trình chiếu |
+| C4-07 | Bản quyền phần mềm | Phần mềm miễn phí và không miễn phí, chỉ dùng khi được phép |
+| C4-08 | Lập trình trực quan | Nhân vật, lệnh, chạy theo thứ tự, sự kiện |
+| C4-09 | Hoa và cây cảnh | Lợi ích, chậu, đất, gieo hạt, chăm sóc |
+| C5-03 | Tìm và chọn thông tin để giải quyết vấn đề | So sánh nguồn, chọn thông tin cần |
+| C5-04 | Trình bày văn bản và sản phẩm số | Định dạng chữ, chèn hình, chỉnh vị trí |
+| C5-05 | Ba cấu trúc điều khiển | Tuần tự, lặp, rẽ nhánh |
+| C5-06 | Biến và chương trình đơn giản | Biến giữ giá trị, đọc chương trình ngắn bằng lời |
+| C5-07 | Công nghệ và sáng chế | Vai trò, mặt trái, nhà sáng chế chỉ nêu việc chắc chắn đúng |
+| C5-08 | Điện thoại và tủ lạnh | Biểu tượng thường gặp, số khẩn cấp 113, 114, 115, sắp xếp thực phẩm |
 
 ---
 
@@ -554,7 +663,7 @@ Mỗi mã bài có một hàm `sinhDe(hatGiong, mucDo)`. Cùng hạt giống ra 
 - Một lượt có 10 câu: khoảng 6 câu bài hiện tại, 2 câu ôn phần yếu, 2 câu thử thách. Chưa đủ dữ liệu thì lấy hết từ bài hiện tại
 - Sai lần đầu: gợi ý và cho thử lại. Sai lần hai: giải thích từng bước, sau đó cho một câu tương tự
 - Ghi nhận điểm theo lần trả lời đầu
-- Ôn lại sau 1, 3, 7, 14 ngày. Sai thì quay về 1 ngày
+- Ôn lại sau 1, 3, 7 ngày, đúng đủ ba lần thì thôi (chủ dự án đổi ngày 22/12/2026). Sai thì quay về 1 ngày
 - Trạng thái bài: **Mới**, **Đang luyện**, **Vững**. Vững khi đúng ít nhất 8/10 ở hai lượt thuộc hai ngày khác nhau
 - Bé được chọn bài tự do, chỉ gợi ý bài nên học trước, không khoá
 - Bấm nhanh liên tục không được thêm sao
@@ -595,6 +704,8 @@ Thanh chính của bé chỉ có 4 mục. Ẩn mục chưa làm, không để n�
 Góc phụ huynh là nút nhỏ riêng ở góc trên. Chứa báo cáo, giới hạn thời gian, in phiếu, sao lưu và cài đặt. Lớp 1–2 hiện hình lớn kèm nhãn ngắn; lớp 3–5 hiện thêm tìm bài và lọc theo trạng thái.
 
 ## C8b. Phong cách giao diện (áp dụng từ chặng 1)
+
+> Từ 24/12/2026 màu, khối, nút và bố cục theo `PHONG_CACH.md` (chủ dự án chọn). Chỗ nào dưới đây trái với file đó thì theo file đó; bảng tự chấm vẫn dùng.
 
 **Ý tưởng chính: "Khu vườn của em".** Mỗi chủ đề là một luống đất, mỗi bài là một cây. Bài mới là hạt, đang luyện là cây con, vững là cây nở hoa. Trang chính là khu vườn, không phải bảng điều khiển đầy ô vuông.
 
@@ -679,6 +790,14 @@ Mỗi ván 2–4 phút, có điểm dừng rõ ràng, không tự chuyển sang 
 **Nội dung:** câu tự nhiên, đúng ngữ pháp, dùng thống nhất một kiểu Anh hoặc Mỹ trong câu mẫu. Chấp nhận cả hai cách viết như `colour/color` và dạng rút gọn như `I'm/I am`. Không tính lỗi viết hoa ở lớp 3, chỉ nhắc nhẹ. Lời hướng dẫn bằng tiếng Việt. Hình SVG phải rõ nghĩa, không để hai hình cùng đúng.
 
 Bài **Health** chỉ dạy từ vựng và câu đơn giản, không khuyên dùng thuốc. Không hỏi địa chỉ thật của bé ở bài **All about me**, dùng nhân vật tưởng tượng.
+
+## C9d. Kế hoạch, đầu vào, sổ câu sai (chủ dự án duyệt ngày 24/12/2026)
+
+**Kế hoạch hôm nay** (ở Vườn): tối đa ba việc là ôn câu cũ, học một bài, chơi một trò. Lập một lần mỗi ngày rồi giữ nguyên. Toán và Tiếng Việt luân phiên, ngày thứ năm dành cho môn khác. Không có câu đến hạn thì không có việc ôn. Chỉ gợi ý, không khoá, không phạt khi bỏ. Hết giờ học trong ngày thì không mời làm thêm.
+
+**Bài kiểm tra đầu vào:** Toán hoặc Tiếng Việt, 10 câu, không tính giờ, câu chưa học được bỏ qua. Lớp 1 dùng câu lớp 1; từ lớp 2 có 4 câu lớp dưới và 6 câu lớp đang học. Làm xong thì nói nên bắt đầu từ bài nào và bài nào cần xem lại, không xếp loại bé. Kết quả làm đổi bài gợi ý, chỉ nhớ trên máy đang dùng.
+
+**Sổ câu sai:** các câu bé trả lời sai lần đầu, mới nhất trước, tối đa 200 câu, lọc theo môn. Mỗi câu có đề, câu bé đã trả lời, đáp án và cách làm. Sau đó làm đúng một câu cùng kiểu thì ghi "Đã sửa được". Bài viết không hiện lại chữ của bé vì web chỉ lưu số từ.
 
 ## C10. Các chặng
 
@@ -903,6 +1022,8 @@ Trình duyệt **không** được ghi thẳng vào `tien_do`, `luot_hoc`, `tra_
 ```
 
 Kết quả đúng/sai do máy của bé chấm nên chỉ dùng để học, không dùng để cấp chứng nhận hay thi đua có thưởng.
+
+Ngoại lệ do chủ dự án chọn ngày 24/12/2026: thưởng tháng. Không xếp hạng theo điểm; bé học đủ 12 ngày là đủ điều kiện, quản trị hỏi phụ huynh rồi tự chọn. Số ngày học cũng do máy của bé gửi lên nên không được trao tự động.
 
 ### Lỗi
 

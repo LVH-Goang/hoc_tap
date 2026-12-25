@@ -60,6 +60,22 @@
       { "tieuDe": "Tìm tỉ lệ", "chu": "Đoạn đường dài 20 m, trên bản vẽ dài 4 cm.\n20 m = 2 000 cm, và 2 000 : 4 = 500.\nTỉ lệ bản vẽ là 1 : 500." },
       { "tieuDe": "Đừng nhầm nhé", "chu": "Từ bản đồ ra thật thì nhân. Từ thật vào bản đồ thì chia.\nLuôn đổi về cùng đơn vị trước khi tính.\n1 m = 100 cm, 1 km = 100 000 cm." }
     ] },
+  { "ma": "T5-16", "lop": 5, "mon": "Toán", "chuDe": "Tỉ số và phần trăm", "ten": "Máy tính cầm tay", "mucTieu": ["Bấm đúng thứ tự phím để tính", "Ước lượng để kiểm tra kết quả trên máy"], "baiTruoc": ["T5-04", "T5-06"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Các phím thường dùng", "chu": "Phím ON bật máy. Phím C hoặc AC xoá để tính lại.\nTrên máy, phím chia có một gạch ngang và hai chấm, dấu phẩy của số thập phân ghi là dấu chấm.\nPhím = cho hiện kết quả." },
+      { "tieuDe": "Một phép tính", "chu": "Tính 91 : 7: bấm 91, phím chia, 7, rồi phím =.\nMàn hình hiện 13.\nPhép trừ và phép chia không được đổi chỗ hai số." },
+      { "tieuDe": "Hai phép tính", "chu": "Có máy làm lần lượt theo thứ tự bấm, có máy tự làm nhân chia trước.\nĐể máy nào cũng đúng, con bấm = sau mỗi phép tính.\n(12 + 8) × 5: bấm 12 + 8 = rồi × 5 =\n12 + 8 × 5: bấm 8 × 5 = rồi + 12 =" },
+      { "tieuDe": "Tính phần trăm", "chu": "Tỉ số phần trăm của 12 và 48: bấm 12 : 48 = rồi × 100 =\nMàn hình hiện 25, con viết 25%.\n15% của 240: bấm 240 × 15 = rồi : 100 =\nMàn hình hiện 36." },
+      { "tieuDe": "Ước lượng để kiểm tra", "chu": "19,8 × 5,1 gần bằng 20 × 5 = 100.\nMàn hình hiện 100,98 là hợp lý. Nếu hiện 1 009,8 thì con đã bấm sai dấu phẩy.\nMáy chỉ tính theo phím con bấm, nên con phải kiểm tra lại." }
+    ] },
+  { "ma": "T5-18", "lop": 5, "mon": "Toán", "chuDe": "Tỉ số và phần trăm", "ten": "Tỉ số mô tả số lần lặp lại của một sự kiện", "mucTieu": ["Viết tỉ số của số lần xảy ra và tổng số lần thử", "Tính tổng số lần thử từ bảng kết quả"], "baiTruoc": ["T4-17", "T5-05"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Đếm số lần xảy ra", "chu": "Hoa tung một đồng xu 20 lần. Mặt N xuất hiện 12 lần, mặt S xuất hiện 8 lần.", "hinh": { "loai": "bang", "cot": ["Mặt xuất hiện", "Số lần"], "hang": [["Mặt N", "12"], ["Mặt S", "8"]] } },
+      { "tieuDe": "Viết tỉ số", "chu": "Tỉ số của số lần mặt N xuất hiện và tổng số lần tung là {12/20}.\nTử số là số lần mặt N xuất hiện. Mẫu số là tổng số lần tung.\nRút gọn: {12/20} = {3/5}" },
+      { "tieuDe": "Chưa có tổng thì tính tổng", "chu": "Trong hộp có bóng đỏ, xanh và vàng. Tổng số lần lấy là 5 + 7 + 3 = 15 (lần).\nTỉ số của số lần lấy được bóng xanh và tổng số lần lấy là {7/15}.", "hinh": { "loai": "bang", "cot": ["Màu bóng", "Số lần"], "hang": [["Màu đỏ", "5"], ["Màu xanh", "7"], ["Màu vàng", "3"]] } },
+      { "tieuDe": "Đi ngược lại", "chu": "Tung nắp chai 30 lần, tỉ số của số lần nắp nằm ngửa và tổng số lần tung là {2/5}.\nSố lần nằm ngửa: 30 : 5 × 2 = 12 (lần)" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Mẫu số là tổng số lần thử, không phải số lần của sự kiện kia.\n{12/8} là sai, {12/20} mới đúng.\nLần sau tung lại thì số lần có thể khác, nên tỉ số cũng có thể khác." }
+    ] },
   { "ma": "T5-09", "lop": 5, "mon": "Toán", "chuDe": "Hình học", "ten": "Chu vi hình tròn", "mucTieu": ["Phân biệt bán kính và đường kính", "Tính chu vi hình tròn với số 3,14"], "baiTruoc": ["T5-04"], "trangThai": "cho-duyet",
     "baiGiang": [
       { "tieuDe": "Bán kính và đường kính", "chu": "Bán kính nối tâm O với một điểm trên đường tròn.\nĐường kính đi qua tâm, nối hai điểm trên đường tròn. Hình tô đậm đường kính.\nĐường kính gấp 2 lần bán kính.", "hinh": { "loai": "ten-hinh-tron", "danhDau": "duong-kinh" } },
@@ -84,6 +100,15 @@
       { "tieuDe": "Hình lập phương cạnh 3 cm", "chu": "Sáu mặt là sáu hình vuông bằng nhau.\nXung quanh: 3 × 3 × 4 = 36 (cm²)\nToàn phần: 3 × 3 × 6 = 54 (cm²)\nThể tích: 3 × 3 × 3 = 27 (cm³)", "hinh": { "loai": "cac-hinh", "hinh": ["lap-phuong"] } },
       { "tieuDe": "Đừng nhầm nhé", "chu": "Diện tích đo bằng cm², thể tích đo bằng cm³.\nHộp không có nắp thì chỉ cộng một đáy: 64 + 15 = 79 (cm²).\nBể nước thì nhớ: 1 dm³ chứa được 1 lít.", "hinh": { "loai": "hop", "dai": "5 cm", "rong": "3 cm", "cao": "4 cm" } }
     ] },
+  { "ma": "T5-15", "lop": 5, "mon": "Toán", "chuDe": "Hình học", "ten": "Hình khai triển, hình trụ", "mucTieu": ["Nhận biết hình khai triển của hình lập phương, hình hộp chữ nhật, hình trụ", "Nhận biết hình trụ và hai đáy của nó"], "baiTruoc": ["T3-14", "T5-10"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Mở chiếc hộp ra", "chu": "Cắt theo vài cạnh của chiếc hộp rồi trải phẳng, con được hình khai triển.\nHình khai triển của hình lập phương gồm 6 hình vuông bằng nhau. Nét đứt là chỗ gấp.", "hinh": { "loai": "khai-trien", "o": [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]] } },
+      { "tieuDe": "Tìm mặt đối diện", "chu": "Khi gấp lại, ô 2 và ô 4 đối diện nhau, ô 3 và ô 5 đối diện nhau.\nHai ô đó cùng một hàng và cách nhau đúng một ô.\nCòn lại ô 1 và ô 6 là hai đáy.", "hinh": { "loai": "khai-trien", "o": [[1, 0], [0, 1], [1, 1], [2, 1], [3, 1], [1, 2]] } },
+      { "tieuDe": "Không phải hình nào cũng gấp được", "chu": "Hình này cũng có 6 ô vuông, nhưng 5 ô nằm thẳng hàng.\nGấp 4 ô đã kín một vòng. Ô 5 chồng lên ô 1, nên hộp bị hở một mặt.", "hinh": { "loai": "khai-trien", "o": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [0, 1]] } },
+      { "tieuDe": "Hình hộp chữ nhật", "chu": "Hình khai triển của hình hộp chữ nhật có 6 hình chữ nhật, chia thành 3 cặp bằng nhau: hai đáy, mặt trước và mặt sau, hai mặt bên.\nTrên hình vẽ, hai mặt của một cặp có cùng màu.", "hinh": { "loai": "khai-trien-hop", "dai": 8, "rong": 5, "cao": 3, "donVi": "cm" } },
+      { "tieuDe": "Hình trụ", "chu": "Lon nước ngọt có dạng hình trụ. Hai đáy là hai hình tròn bằng nhau, xung quanh là mặt cong.\nBóc nhãn quanh lon rồi trải phẳng, con được một hình chữ nhật.", "hinh": { "loai": "cac-hinh", "hinh": ["tru"] } },
+      { "tieuDe": "Hình khai triển của hình trụ", "chu": "Gồm 1 hình chữ nhật và 2 hình tròn bằng nhau.\nHình chữ nhật là mặt xung quanh, hai hình tròn là hai đáy.\nCạnh có hình tròn dính vào dài bằng chu vi hình tròn, nên cuộn lại thì vừa khít.", "hinh": { "loai": "khai-trien-tru", "duongKinh": 4, "cao": 5 } }
+    ] },
   { "ma": "T5-11", "lop": 5, "mon": "Toán", "chuDe": "Đo lường và giải toán", "ten": "Đơn vị đo", "mucTieu": ["Đổi km², ha, m²", "Đổi m³, dm³, cm³, lít"], "baiTruoc": ["T4-12", "T5-04"], "trangThai": "cho-duyet",
     "baiGiang": [
       { "tieuDe": "Ki-lô-mét vuông và héc-ta", "chu": "Ruộng vườn, hồ nước thường đo bằng ha. Tỉnh, thành phố đo bằng km².\n1 ha bằng diện tích hình vuông cạnh 100 m.\nVậy 1 km² = 1 000 000 m² = 100 ha.", "hinh": { "loai": "bang", "cot": ["Đơn vị", "Đổi ra"], "hang": [["1 km²", "100 ha"], ["1 ha", "10 000 m²"]] } },
@@ -106,5 +131,14 @@
       { "tieuDe": "Đổi về cùng đơn vị", "chu": "Nền phòng dài 5 m, rộng 4 m, lát gạch vuông cạnh 50 cm. Cần bao nhiêu viên?\nNền phòng: 5 × 4 = 20 (m²) = 200 000 (cm²)\nMột viên: 50 × 50 = 2 500 (cm²)\nSố viên: 200 000 : 2 500 = 80 (viên)", "hinh": { "loai": "chu-nhat", "dai": 5, "rong": 4, "donVi": "m" } },
       { "tieuDe": "Tính từng chặng", "chu": "Xe đi 2 giờ với vận tốc 40 km/giờ, rồi 1 giờ với vận tốc 50 km/giờ.\nChặng đầu: 40 × 2 = 80 (km). Chặng sau: 50 × 1 = 50 (km).\nCả quãng đường: 80 + 50 = 130 (km)." },
       { "tieuDe": "Đừng nhầm nhé", "chu": "Đừng cộng hai vận tốc rồi nhân với tổng thời gian.\nĐừng trừ 20 kg khi đề cho 20%.\nTrước khi trả lời, con đọc lại câu hỏi và ghi đúng đơn vị." }
+    ] },
+  { "ma": "T5-17", "lop": 5, "mon": "Toán", "chuDe": "Đo lường và giải toán", "ten": "Cộng, trừ, nhân, chia số đo thời gian", "mucTieu": ["Cộng, trừ số đo thời gian có hai đơn vị", "Nhân, chia số đo thời gian với số có một chữ số"], "baiTruoc": ["T5-11", "T5-12"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Nhớ cách đổi", "chu": "1 ngày = 24 giờ\n1 giờ = 60 phút\n1 phút = 60 giây\nSố đo thời gian không đổi theo 10 hay 100." },
+      { "tieuDe": "Cộng", "chu": "2 giờ 45 phút + 1 giờ 30 phút = 3 giờ 75 phút\n75 phút = 1 giờ 15 phút\nVậy kết quả là 4 giờ 15 phút." },
+      { "tieuDe": "Trừ", "chu": "5 giờ 10 phút − 2 giờ 40 phút\n10 phút không trừ được 40 phút. Đổi 5 giờ 10 phút = 4 giờ 70 phút.\n4 giờ 70 phút − 2 giờ 40 phút = 2 giờ 30 phút" },
+      { "tieuDe": "Nhân", "chu": "1 giờ 25 phút × 3 = 3 giờ 75 phút\n75 phút = 1 giờ 15 phút\nVậy kết quả là 4 giờ 15 phút." },
+      { "tieuDe": "Chia", "chu": "7 giờ 30 phút : 3\n7 giờ chia 3 được 2 giờ, dư 1 giờ. 1 giờ 30 phút = 90 phút.\n90 : 3 = 30 (phút). Vậy kết quả là 2 giờ 30 phút." },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Đủ 60 phút mới đổi thành 1 giờ, không phải đủ 100 phút.\nVới ngày và giờ thì đủ 24 giờ mới đổi thành 1 ngày.\nChia còn dư thì đổi phần dư ra đơn vị bé rồi chia tiếp." }
     ] }
 ]

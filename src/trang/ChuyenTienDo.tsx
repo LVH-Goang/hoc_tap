@@ -7,10 +7,12 @@ import { DangTai } from "../thanh-phan/TrangThai";
 import { Bt, CanPhien, DongLoi, HopBeTaiKhoanKhac, HopHoi, KhungPhuHuynh, cauLoiApi, useDangXuLy } from "../thanh-phan/PhuHuynh";
 import { ConVat } from "../thanh-phan/Ve";
 import { useVuon } from "../vuon";
+import { CongPhuHuynh, useGiuCong } from "./GocPhuHuynh";
 
 /** Màn hình hỏi chuyển tiến độ học thử trên máy vào tài khoản (C13b, bước cuối của luồng lần đầu) */
 export function ChuyenTienDo() {
-  return <CanPhien>{() => <NoiDung />}</CanPhien>;
+  useGiuCong();
+  return <CanPhien>{() => <CongPhuHuynh gon loiVe><NoiDung /></CongPhuHuynh>}</CanPhien>;
 }
 
 function NoiDung() {
@@ -26,13 +28,25 @@ function NoiDung() {
   const [daChuyen, datDaChuyen] = useState(false); // lần chuyển lỗi nhưng mọi bé đã vào tài khoản: còn phần chưa gửi
   const { dang, chay } = useDangXuLy();
 
+  const [loiDoc, datLoiDoc] = useState(false), [lanDoc, datLanDoc] = useState(0);
   useEffect(() => {
     let con = true;
-    // Đọc "của tôi" trước, rồi mới "của người khác" (khac đổi khỏi null thì màn hình mới dựng)
-    void dv.beCuaTaiKhoanNay(kho()).then((k) => { if (con) datCuaToi(k); }, () => {}).then(() => dv.beCuaTaiKhoanKhac(kho())).then((k) => { if (!con) return; datKhac(k); if (k.length && !daHoi) datHoiKhac(k); }, () => { if (con) datKhac([]); });
+    datLoiDoc(false);
+    // Đọc "của tôi" trước, rồi mới "của người khác" (khac đổi khỏi null thì màn hình mới dựng).
+    // Một trong hai đọc lỗi thì chưa biết bé là của ai: không liệt kê, kẻo chuyển hay xoá nhầm bé của nhà khác.
+    void dv.beCuaTaiKhoanNay(kho()).then((k) => { if (con) datCuaToi(k); }).then(() => dv.beCuaTaiKhoanKhac(kho())).then((k) => { if (!con) return; datKhac(k); if (k.length && !daHoi) datHoiKhac(k); }, () => { if (con) datLoiDoc(true); });
     return () => { con = false; };
-  }, [dv, kho, daHoi]);
+  }, [dv, kho, daHoi, lanDoc]);
 
+  if (khac === null && loiDoc) return (
+    <KhungPhuHuynh tieuDe="Chưa đọc được hồ sơ bé" lop="ph-vao">
+      <div className="khung-ph">
+        <DongLoi>Máy chưa đọc được các bé trên máy này là của tài khoản nào nên chưa chuyển gì. Dữ liệu vẫn còn nguyên.</DongLoi>
+        <button type="button" className="nut chinh" onClick={() => datLanDoc((x) => x + 1)}>Thử lại</button>
+        <button type="button" className="nut phu" onClick={() => di("/", { replace: true })}>Để sau, giữ trên máy</button>
+      </div>
+    </KhungPhuHuynh>
+  );
   if (khac === null) return <DangTai />;
   // Chỉ bé học thử thật mới được liệt kê và chuyển. Bé của tài khoản khác không phải bé học thử.
   const hocThu = dsLucMo.filter((b) => !khac.some((k) => k.id === b.id) && !cuaToi.some((k) => k.id === b.id));
@@ -80,7 +94,7 @@ function NoiDung() {
 
   if (!hocThu.length && !hoiKhac.length && daChuyen) {
     return (
-      <KhungPhuHuynh tieuDe="Đã chuyển, còn phần chưa gửi">
+      <KhungPhuHuynh tieuDe="Đã chuyển, còn phần chưa gửi" lop="ph-vao">
         <div className="khung-ph">
           <DongLoi>{loi}</DongLoi>
           <button className="nut chinh" onClick={() => di("/", { replace: true })}>Vào học, gửi sau</button>
@@ -92,7 +106,7 @@ function NoiDung() {
   // Không có bé học thử mà xoá bé của tài khoản khác bị hỏng: chỉ còn việc báo và cho thử lại
   if (!hocThu.length && !hoiKhac.length) {
     return (
-      <KhungPhuHuynh tieuDe="Chưa xoá được">
+      <KhungPhuHuynh tieuDe="Chưa xoá được" lop="ph-vao">
         <div className="khung-ph">
           <DongLoi>{loi}</DongLoi>
           <button className="nut chinh" onClick={() => { datLoi(""); datHoiKhac(khac); }}>Thử lại</button>
@@ -103,7 +117,7 @@ function NoiDung() {
   }
 
   return (
-    <KhungPhuHuynh tieuDe="Chuyển tiến độ học thử vào tài khoản?" moTa="Máy này đã có bé học thử. Chuyển vào tài khoản để không mất những gì bé đã học.">
+    <KhungPhuHuynh tieuDe="Chuyển tiến độ học thử vào tài khoản?" lop="ph-vao" moTa="Máy này đã có bé học thử. Chuyển vào tài khoản để không mất những gì bé đã học.">
       <div className="khung-ph">
         <ul className="ds-be-ph" aria-label="Các bé trên máy này">
           {hocThu.map((b) => <li key={b.id}><ConVat ma={b.conVat} co={48} /><span><b>{b.bietDanh}</b> · Lớp {b.lop}</span></li>)}

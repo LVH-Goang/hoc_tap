@@ -221,18 +221,18 @@ for (const lop of [1, 2, 3, 4, 5] as const) test(`không tràn ngang ở 360, 76
   };
   await taoBe(page, lop, "Biệt danh dài hai mươi".slice(0, 20));
   await soat("vườn");
-  await page.goto("/#/goc-cua-em");
+  await page.goto("/goc-cua-em");
   await expect(page.getByRole("heading", { name: "Góc của em" })).toBeVisible();
   await soat("góc của em");
   for (const mon of MON_MOI(lop)) {
-    await page.goto("/#/vuon");
+    await page.goto("/vuon");
     await nutMon(page, mon).click();
     await soat(`vườn ${mon}`);
     await moHetLuong(page);
     for (const b of baiCuaLop(lop, mon)) await expect(linkBai(page, b.ma)).toBeVisible();
     await soat(`vườn mở hết bài ${mon}`);
     for (const b of baiCuaLop(lop, mon)) {
-      await page.goto(`/#/bai/${b.ma}`);
+      await page.goto(`/bai/${b.ma}`);
       if (b.tiengAnh) await diBaiAnh(page, b.ma, (o) => soat(`${b.ma} ${o}`));
       else for (let i = 0; i < b.baiGiang.length; i++) {
         await expect(page.getByRole("img", { name: `Bước ${i + 1} trên ${b.baiGiang.length}` })).toBeVisible();
@@ -249,12 +249,11 @@ for (const lop of [1, 2, 3, 4, 5] as const) test(`không tràn ngang ở 360, 76
     if (!cu || chuCua(c) > chuCua(cu)) daiNhat.set(k, c);
   }
   const td = tienDoMoi((await docCaiDat(page))[0].beId);
-  let n = 0;
   for (const c of daiNhat.values()) for (const daSai of [0, 2]) {
-    await page.goto("/#/vuon");
+    await page.goto("/vuon");
     const cau = [{ maBai: c.maBai, mucDo: c.mucDo, mau: c.mau, hat: bam(c.id), vai: "bai-nay" }];
     await ghiKho(page, "tienDo", { ...td, luot: { id: "thu", maBai: c.maBai, batDau: "2026-12-18T00:00:00.000Z", cau, ketQua: daSai ? [{ dung: false, sao: false, giay: 5 }] : [], viTri: 0, daSai, hatTuongTu: null, xongCau: false } });
-    await page.goto(`/?${n++}#/bai/${c.maBai}/lam`);
+    await page.goto(`/bai/${c.maBai}/lam`);
     await expect(page.getByRole("img", { name: "Câu 1 trên 1" })).toBeVisible();
     for (const dong of c.de.split("\n")) await expect(page.getByRole("heading", { level: 1 })).toContainText(dong);
     if (daSai) await expect(page.getByText("Cùng xem cách làm")).toBeVisible();

@@ -6,13 +6,13 @@ import { MAT_KHAU, dangNhapApi, demKho, dem, docKho, docMa, donDep, emailMoi, gh
 /** Học thử một lượt (chưa đăng nhập), rồi đăng ký bằng giao diện tới màn hình chuyển tiến độ */
 async function hocThuRoiDangKy(page: Page, email: string) {
   await page.goto("/");
-  await expect(page).toHaveURL(/#\/gioi-thieu$/);
+  await expect(page).toHaveURL(/\/gioi-thieu$/);
   await page.getByRole("link", { name: "Học thử ngay" }).click();
-  await expect(page.getByRole("heading", { name: "Khu vườn của em" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Chào bạn mới!" })).toBeVisible(); // màn thêm bé có tiêu đề riêng
   await page.getByRole("radio", { name: "Lớp 1" }).check({ force: true });
   await page.getByLabel(/Biệt danh/).fill("Sao");
   await page.getByRole("button", { name: "Vào vườn" }).click();
-  await page.waitForURL(/#\/vuon/);
+  await page.waitForURL(/\/vuon/);
   await lamMotLuot(page, "T1-01");
   await moMan(page, "/dang-ky", "Tạo tài khoản phụ huynh");
   await page.getByLabel("Email").fill(email);
@@ -33,7 +33,7 @@ test("(d1) học thử khi chưa đăng nhập: không yêu cầu mạng nào ra
   await page.getByRole("link", { name: "Học thử ngay" }).click();
   await page.getByRole("radio", { name: "Lớp 1" }).check({ force: true });
   await page.getByRole("button", { name: "Vào vườn" }).click();
-  await page.waitForURL(/#\/vuon/);
+  await page.waitForURL(/\/vuon/);
   await lamMotLuot(page, "T1-01");
   await page.waitForTimeout(4000); // quá thời gian gom 3 giây của hàng đợi đồng bộ
   expect(ghi.raNgoai(ORIGIN_WEB), "yêu cầu ra ngoài khi học thử").toEqual([]);

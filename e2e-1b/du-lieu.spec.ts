@@ -28,7 +28,9 @@ test("(h1) xuất dữ liệu: tải file JSON đúng cấu trúc, chỉ có d�
     const duongDan = await tai.path();
     const nd = (await import("node:fs")).readFileSync(duongDan!, "utf8");
     const j = JSON.parse(nd);
-    expect(Object.keys(j).sort()).toEqual(["be", "dong_y", "gia_dinh", "khu_vuon", "luot_hoc", "tien_do", "tra_loi"]);
+    // Bản xuất có thêm đơn hàng, quyền dùng (chặng 6), tên tài khoản và thưởng tháng (24/12/2026) của nhà mình
+    expect(Object.keys(j).sort()).toEqual(["bao_cau", "be", "don_hang", "dong_y", "gia_dinh", "khu_vuon", "luot_hoc", "quyen_dung", "tai_khoan", "thuong_tham_gia", "thuong_thang", "tien_do", "tra_loi"]);
+    expect(j.don_hang).toEqual([]);
     expect(j.be.map((x: { id: string }) => x.id)).toEqual([beA]);
     expect(j.tra_loi).toHaveLength(3); expect(j.luot_hoc).toHaveLength(1); expect(j.dong_y).toHaveLength(1);
     expect(j.gia_dinh.chu_id).toBe(a.phien.user.id);
@@ -83,7 +85,7 @@ test("(h2) xoá toàn bộ gia đình bằng phiên mới đăng nhập: gõ XOA
     // Đăng nhập lại: không được, cùng câu như sai mật khẩu
     expect(await thuDangNhapApi(a.email, MAT_KHAU)).toBe(false);
     await dangNhapUI(page, a.email);
-    await expect(page.getByRole("alert")).toContainText("Email hoặc mật khẩu chưa đúng");
+    await expect(page.getByRole("alert")).toContainText("Tên hoặc mật khẩu chưa đúng");
     // Nhà B còn nguyên
     expect(await dem(b.phien, "tra_loi")).toBe(2);
     expect(sqlDb(`select count(*) from public.be where id = '${beB}'`)).toBe("1");

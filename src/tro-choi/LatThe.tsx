@@ -1,20 +1,19 @@
 /** Trò chơi "Lật thẻ" (C9b): tìm thẻ lá (phép tính) và thẻ hoa (kết quả) thành một cặp. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
 import { maMoi } from "../luu-tru/kieu-luu";
 import { ngayCua } from "../luyen-tap/lich-on";
 import { hetGio } from "../luyen-tap/luot";
 import { tiengDung, useDocTo } from "../thanh-phan/am-thanh";
 import { ChuToan } from "../thanh-phan/ChuToan";
-import { HetGio } from "../thanh-phan/TrangThai";
-import { BieuTuong, Cay, ConVat, MAU, Sao } from "../thanh-phan/Ve";
+import { BieuTuong, Cay, ConVat, Sao } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
 import { DAU, lat, SO_CAP, taoBan, type Cap, type The, type TrangThai } from "./lat-the-logic";
 import { congGioTroChoi } from "./ghi-on-logic";
+import { DauTro, ManKet, ManMo } from "./KhungTro";
+import { MAU, net } from "./mau";
 import { dauMan, useGhiTroChoi } from "./useGhiTroChoi";
 import "./LatThe.css";
 
-const net = { stroke: MAU.muc, strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /** Hình ở lưng thẻ, ô 48×48: lá cho phép tính, hoa cho kết quả */
 const Lung = ({ loai }: { loai: The["loai"] }) => loai === "phep"
@@ -24,7 +23,7 @@ const HinhLung = ({ loai, co }: { loai: The["loai"]; co?: number }) => <svg view
 
 /** Tranh ở thẻ trò chơi, vẽ trong ô 240×130 */
 export const tranhLatThe: ReactNode = <>
-  <path d="M0 112h240v18H0z" fill={MAU.dat} />
+  <path d="M-400 106h1040v400H-400z" fill={MAU.sao} />
   <g transform="rotate(-9 52 66)"><rect x="24" y="28" width="56" height="76" rx="10" fill={MAU.la} /><g transform="translate(28 42)"><Lung loai="phep" /></g></g>
   <g transform="rotate(-2 112 62)"><rect x="84" y="22" width="58" height="80" rx="10" fill={MAU.nen} /><text x="113" y="71" fontSize="21" fontWeight="800" textAnchor="middle" fill={MAU.muc} stroke="none">2 + 3</text></g>
   <g transform="rotate(6 178 64)"><rect x="148" y="26" width="58" height="78" rx="10" fill={MAU.nen} /><text x="177" y="78" fontSize="34" fontWeight="800" textAnchor="middle" fill={MAU.muc} stroke="none">5</text></g>
@@ -43,32 +42,19 @@ export function LatThe() {
   const nghi = () => hetGio(be.phutMoiNgay, td, ngayCua(new Date()));
 
   if (!van) return (
-    <section className="van lt-mo">
-      <div className="van-khung">
-        <svg className="lt-tranh-mo" viewBox="0 0 240 130" {...net} aria-hidden="true">{tranhLatThe}</svg>
-        <h2>Tìm {SO_CAP[be.lop]} cặp thẻ nhé!</h2>
-        <ol className="lt-cach">
-          <li><span className="lt-mau" data-loai="phep"><HinhLung loai="phep" co={40} /></span><span>Lật thẻ lá</span></li>
-          <li><span className="lt-mau" data-loai="so"><HinhLung loai="so" co={40} /></span><span>Lật thẻ hoa</span></li>
-          <li><Sao co={52} /><span>Đúng cặp</span></li>
-        </ol>
-        <button className="nut chinh to" onClick={batDau}>Chia thẻ</button>
-      </div>
-    </section>
+    <ManMo ten="Lật thẻ" tranh={<svg viewBox="0 0 240 130" {...net} aria-hidden="true">{tranhLatThe}</svg>} tieuDe={<>Tìm {SO_CAP[be.lop]} cặp thẻ nhé!</>}>
+      <ol className="tro-cach">
+        <li><span className="lt-mau" data-loai="phep"><HinhLung loai="phep" co={40} /></span><span>Lật thẻ lá</span></li>
+        <li><span className="lt-mau" data-loai="so"><HinhLung loai="so" co={40} /></span><span>Lật thẻ hoa</span></li>
+        <li><Sao co={56} /><span>Đúng cặp</span></li>
+      </ol>
+      <button className="nut chinh to" onClick={batDau}>Chia thẻ</button>
+    </ManMo>
   );
   if (kq) return (
-    <section className="van lt-mo" aria-live="polite">
-      <div className="van-khung">
-        <div className="lt-ket"><ConVat ma={be.conVat} co={104} />{van.cap.slice(0, kq.soCap).map((_, k) => <Cay key={k} trangThai="vung" giong={k} co={36} />)}</div>
-        <h2 ref={dauMan} tabIndex={-1}>{kq.soCap === van.cap.length ? "Vườn nở đủ hoa rồi!" : "Mình dừng ở đây nhé!"}</h2>
-        <p className="lt-diem">Con tìm được <b>{kq.soCap}/{van.cap.length}</b> cặp sau <b>{kq.soLuot}</b> lượt lật</p>
-        <p className="lt-diem lt-sao"><Sao />Thêm <b>{td.sao - saoDau.current}</b> sao</p>
-        {nghi() ? <HetGio veVuon /> : <>
-          <button className="nut chinh to" onClick={batDau}>Chơi thêm một ván</button>
-          <Link className="nut phu" to="/tro-choi">Trò khác</Link>
-        </>}
-      </div>
-    </section>
+    <ManKet ten="Lật thẻ" kq={Array(kq.soCap).fill(true)} tong={van.cap.length} tieuDe={kq.soCap === van.cap.length ? "Vườn nở đủ hoa rồi!" : "Mình dừng ở đây nhé!"}
+      tranh={<div className="lt-ket"><ConVat ma={be.conVat} co={104} />{van.cap.slice(0, kq.soCap).map((_, k) => <Cay key={k} trangThai="vung" giong={k} co={36} />)}</div>}
+      diem={<>Con tìm được <b>{kq.soCap}/{van.cap.length}</b> cặp sau <b>{kq.soLuot}</b> lượt lật</>} sao={td.sao - saoDau.current} nghi={nghi()} nut="Chơi thêm một ván" choiLai={batDau} />
   );
   return <Ban key={van.id} van={van} nghi={nghi} het={(soCap, soLuot) => datKq({ soCap, soLuot })} />;
 }
@@ -107,7 +93,9 @@ function Ban({ van, nghi, het }: { van: Van; nghi: () => boolean; het: (soCap: n
   const chua = tt.mo.length === 2;
 
   return (
-    <section className="van lt" data-dang-choi>
+    <>
+    <DauTro ten="Lật thẻ" buoc={`Lượt lật thứ ${tt.soLuot + (tt.mo.length === 1 || ketThuc ? 0 : 1)}`} kq={Array(tt.xong.length).fill(true)} tong={van.cap.length} nhan={`Đã tìm ${tt.xong.length} trên ${van.cap.length} cặp`} />
+    <section className="van hai-cot-tro lt" data-dang-choi>
       <div className="van-khung lt-bang">
         <div className="lt-dau">
           <p ref={dauMan} tabIndex={-1}>Đã tìm <b>{tt.xong.length}/{van.cap.length}</b> cặp</p>
@@ -139,5 +127,6 @@ function Ban({ van, nghi, het }: { van: Van; nghi: () => boolean; het: (soCap: n
         })}
       </ul>
     </section>
+    </>
   );
 }

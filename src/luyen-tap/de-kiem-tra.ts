@@ -7,40 +7,53 @@ import type { CauHoi, Lop, MucDo, TraLoi } from "../kieu";
 import { gioUtc, maMoi, type Luot, type TienDo, type TraLoiLuu } from "../luu-tru/kieu-luu";
 import { baiCuaLop, chuDeCuaLop, type Mon } from "../noi-dung";
 import { May } from "../toan/cong-cu";
-import { cham } from "./cham";
+import { cham, traLoiDeLuu } from "./cham";
 import { ngayCua } from "./lich-on";
 import { GIAY_TOI_DA, dauVet, dungCau, ghiTraLoi, luotHopLe } from "./luot";
 import { NGUON } from "./nguon";
 
 /** "bai": đề 10 câu cho đúng một bài (chuDe giữ mã bài). "nhanh": 10 câu trộn mọi bài của môn. Hai loại này có cho cả 6 môn. */
-export type LoaiDe = "chu-de" | "giua-ki" | "cuoi-ki" | "nhanh" | "bai";
+export type LoaiDe = "chu-de" | "giua-ki" | "cuoi-ki" | "nhanh" | "bai" | "dau-vao";
+/** Bài kiểm tra đầu vào (C9d): 10 câu xem bé nên bắt đầu từ đâu. Chỉ có ở hai môn đủ bài xếp theo thứ tự. */
+export const MON_DAU_VAO = ["toan", "tieng-viet"] as const satisfies readonly Mon[];
+const SO_CAU_LOP_DUOI = 4;
 export const MON_CO_DE = ["toan", "tieng-viet", "tieng-anh", "tu-nhien-xa-hoi", "khoa-hoc", "tin-hoc"] as const satisfies readonly Mon[];
 /** Ba môn đủ bài để ra thêm đề theo chủ đề, giữa kì, cuối kì. Ba môn còn lại chỉ có đề nhanh và đề theo bài cho tới khi soạn thêm bài. */
 export const MON_DE_DAY_DU: readonly Mon[] = ["toan", "tieng-viet", "tieng-anh"];
 export const loaiDeCuaMon = (mon: Mon): LoaiDe[] => (MON_DE_DAY_DU.includes(mon) ? ["nhanh", "bai", "chu-de", "giua-ki", "cuoi-ki"] : ["nhanh", "bai"]);
 export type MonDe = (typeof MON_CO_DE)[number];
 
-export const soCauDe = (lop: Lop, loai: LoaiDe) => (loai === "nhanh" || loai === "bai" ? 10 : loai === "chu-de" ? (lop <= 2 ? 10 : 15) : lop <= 2 ? 15 : 20);
+export const soCauDe = (lop: Lop, loai: LoaiDe) => (loai === "nhanh" || loai === "bai" || loai === "dau-vao" ? 10 : loai === "chu-de" ? (lop <= 2 ? 10 : 15) : lop <= 2 ? 15 : 20);
 /** Khoảng một phút rưỡi mỗi câu, làm tròn lên bội của 5 */
 export const soPhutDe = (soCau: number) => Math.ceil((soCau * 1.5) / 5) * 5;
+
+/** Rải đều n bài trên cả danh sách, luôn giữ thứ tự */
+const raiDeu = (ds: string[], n: number) => (ds.length <= n ? ds : Array.from({ length: n }, (_, i) => ds[Math.floor(((i + 0.5) * ds.length) / n)]));
+/** Lớp 1: 10 câu của lớp 1. Lớp 2 trở lên: 4 câu của lớp dưới để tìm chỗ hổng cũ, 6 câu của lớp đang học. */
+function baiDauVao(lop: Lop, mon: Mon): string[] {
+  const cua = (l: Lop) => baiCuaLop(l, mon).map((b) => b.ma).filter((ma) => NGUON[ma]).sort();
+  const duoi = lop > 1 ? raiDeu(cua((lop - 1) as Lop), SO_CAU_LOP_DUOI) : [];
+  return [...duoi, ...raiDeu(cua(lop), 10 - duoi.length)];
+}
 
 /** Bài nằm trong đề. Giữa kì là nửa đầu chương trình của lớp (theo thứ tự mã bài), cuối kì là cả năm. */
 export function baiCuaDe(lop: Lop, mon: MonDe, loai: LoaiDe, chuDe?: string): string[] {
   if (loai === "bai") return chuDe && NGUON[chuDe] && baiCuaLop(lop, mon).some((b) => b.ma === chuDe) ? [chuDe] : [];
+  if (loai === "dau-vao") return baiDauVao(lop, mon);
   if (loai === "nhanh") return baiCuaLop(lop, mon).map((b) => b.ma).filter((ma) => NGUON[ma]).sort();
   if (loai === "chu-de") return (chuDeCuaLop(lop, mon).find((c) => c.ten === chuDe)?.bai ?? []).map((b) => b.ma).filter((ma) => NGUON[ma]);
   const ds = baiCuaLop(lop, mon).map((b) => b.ma).filter((ma) => NGUON[ma]).sort();
   return loai === "giua-ki" ? ds.slice(0, Math.ceil(ds.length / 2)) : ds;
 }
 
-export const tenDe = (loai: LoaiDe, chuDe?: string) => (loai === "nhanh" ? "Đề nhanh 10 câu" : loai === "bai" ? `Đề theo bài ${chuDe}` : loai === "chu-de" ? `Chủ đề: ${chuDe}` : loai === "giua-ki" ? "Đề giữa kì" : "Đề cuối kì");
+export const tenDe = (loai: LoaiDe, chuDe?: string) => (loai === "dau-vao" ? "Bài kiểm tra đầu vào" : loai === "nhanh" ? "Đề nhanh 10 câu" : loai === "bai" ? `Đề theo bài ${chuDe}` : loai === "chu-de" ? `Chủ đề: ${chuDe}` : loai === "giua-ki" ? "Đề giữa kì" : "Đề cuối kì");
 
 const sMucDo = z.union([z.literal(1), z.literal(2), z.literal(3)]);
 const sDe = z.object({
   id: z.string(),
   lop: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
   mon: z.enum(MON_CO_DE),
-  loai: z.enum(["chu-de", "giua-ki", "cuoi-ki", "nhanh", "bai"]),
+  loai: z.enum(["chu-de", "giua-ki", "cuoi-ki", "nhanh", "bai", "dau-vao"]),
   chuDe: z.string().optional(),
   cau: z.array(z.object({ maBai: z.string(), mucDo: sMucDo, mau: z.string(), hat: z.number() })).min(1),
   traLoi: z.array(z.union([z.string(), z.boolean(), z.array(z.string()), z.object({ gio: z.number(), phut: z.number() })]).nullable()),
@@ -54,10 +67,56 @@ const sDe = z.object({
 });
 export type De = z.infer<typeof sDe>;
 
+const TU_LUAN = new Set<CauHoi["dang"]>(["giai-toan", "viet-cau"]);
+/** Số câu tự luận ít nhất trong đề giữa kì, cuối kì, khi các bài của đề có dạng này */
+export const SO_TU_LUAN = 2;
+/** Đổi vài câu thành tự luận cho giống đề thật. Đổi câu cùng bài nếu có, không thì câu cùng mức, để đề vẫn chia đều bài và mức độ. */
+function themTuLuan(cau: De["cau"], bai: string[], r: May, daCo: Set<string>) {
+  const laTuLuan = (c: De["cau"][number]) => TU_LUAN.has(dungCau(c).dang);
+  let con = SO_TU_LUAN - cau.filter(laTuLuan).length;
+  if (con <= 0) return;
+  const ung = bai.flatMap((maBai) => {
+    const bo = NGUON[maBai];
+    if (bo.hatCo) return bo.hatCo().map((hat) => ({ hat, c: bo.sinhDe(hat, 1) })).filter((x) => TU_LUAN.has(x.c.dang)).map((x) => ({ maBai, mucDo: x.c.mucDo, mau: x.c.mau, hat: x.hat }));
+    return ([1, 2, 3] as const).flatMap((mucDo) => Object.keys(bo.mau[mucDo]).filter((mau) => TU_LUAN.has(bo.sinhDe(1, mucDo, mau).dang)).map((mau) => ({ maBai, mucDo, mau, hat: r.so(1, 900_000) })));
+  });
+  for (const u of r.xao(ung)) {
+    if (con <= 0) break;
+    const vet = dauVet(dungCau(u));
+    if (daCo.has(vet)) continue;
+    const doi = [(c: De["cau"][number]) => c.maBai === u.maBai && c.mucDo === u.mucDo, (c: De["cau"][number]) => c.mucDo === u.mucDo]
+      .map((hop) => cau.findIndex((c) => hop(c) && !laTuLuan(c))).find((i) => i >= 0);
+    if (doi === undefined) continue;
+    cau[doi] = u; daCo.add(vet); con--;
+  }
+}
+
+/** Mỗi bài một câu, theo thứ tự chương trình; ít bài hơn số câu thì quay lại từ đầu. Câu mức vừa, trả lời nhanh: bỏ tự luận, bỏ câu phải đọc bài dài khi bài đó còn câu khác. */
+function cauDauVao(bai: string[], n: number, hat: number, r: May): De["cau"] {
+  const daCo = new Set<string>();
+  const cau = Array.from({ length: n }, (_, i) => {
+    const maBai = bai[i % bai.length], bo = NGUON[maBai], mucDo: MucDo = i % 3 === 0 ? 1 : 2;
+    const ung = bo.hatCo ? [...r.xao(bo.hatCo(mucDo)), ...r.xao(bo.hatCo())] : Array.from({ length: 60 }, (_, k) => hat + i * 100 + k);
+    const kem = (h: number) => { const c = bo.sinhDe(h, mucDo); return (daCo.has(dauVet(c)) ? 4 : 0) + (TU_LUAN.has(c.dang) ? 2 : 0) + (c.baiDoc ? 1 : 0); };
+    const chon = ung.find((h) => kem(h) === 0) ?? [...ung].sort((a, b) => kem(a) - kem(b))[0];
+    const c = bo.sinhDe(chon, mucDo);
+    daCo.add(dauVet(c));
+    return { maBai, mucDo: c.mucDo, mau: c.mau, hat: chon };
+  });
+  return cau.sort((a, b) => bai.indexOf(a.maBai) - bai.indexOf(b.maBai));
+}
+
+/** Bài bé làm chưa đúng hoặc bỏ trống trong bài đầu vào, lớp dưới trước rồi theo thứ tự chương trình. Bài đầu tiên là nơi nên bắt đầu. */
+export function baiHongCuaDe(d: De): string[] {
+  const sai = new Set(chamDe(d).flatMap((k, i) => (k.dung ? [] : [d.cau[i].maBai])));
+  return [...sai].sort((a, b) => Number(a[1]) - Number(b[1]) || a.localeCompare(b));
+}
+
 export function taoDe(lop: Lop, mon: MonDe, loai: LoaiDe, hat: number, tinhGio: boolean, chuDe?: string): De {
   const bai = baiCuaDe(lop, mon, loai, chuDe);
   if (!bai.length) throw new Error("Không có bài nào cho đề này");
   const n = soCauDe(lop, loai), r = new May(`de:${hat}`, 1_000_000);
+  if (loai === "dau-vao") return { id: maMoi(), lop, mon, loai, cau: cauDauVao(bai, n, hat, r), traLoi: Array(n).fill(null), giay: Array(n).fill(0), viTri: 0, tinhGio: false, daNop: false };
   // Khoảng 40% dễ, 40% vừa, 20% khó; xếp từ dễ đến khó
   const de = Math.round(n * 0.4), kho = Math.round(n * 0.2);
   const muc = Array.from({ length: n }, (_, i): MucDo => (i < de ? 1 : i < n - kho ? 2 : 3));
@@ -81,6 +140,7 @@ export function taoDe(lop: Lop, mon: MonDe, loai: LoaiDe, hat: number, tinhGio: 
     daCo.add(dauVet(c));
     return { maBai, mucDo: c.mucDo, mau: c.mau, hat: hatDung };
   });
+  if (loai === "giua-ki" || loai === "cuoi-ki") themTuLuan(cau, bai, r, daCo);
   // Đề chủ đề, nhanh, theo bài: xếp từ dễ đến khó. Đề giữa kì và cuối kì giống đề thật: câu của mọi bài, mọi mức trộn lẫn, không xếp theo độ khó.
   if (loai === "giua-ki" || loai === "cuoi-ki") { const tron = r.xao(cau); cau.splice(0, cau.length, ...tron); }
   else cau.sort((a, b) => a.mucDo - b.mucDo);
@@ -94,7 +154,8 @@ export function daTraLoi(c: CauHoi, x: TraLoi | null): x is TraLoi {
   if (x === null) return false;
   if (c.dang === "noi") return Array.isArray(x) && x.every(Boolean);
   if (c.dang === "sap-xep") return Array.isArray(x) && x.length === c.luaChon.length;
-  if (c.dang === "dien-tu") return !!String(x).trim();
+  if (c.dang === "dien-tu" || c.dang === "viet-cau") return !!String(x).trim();
+  if (c.dang === "giai-toan") return Array.isArray(x) && !!x[x.length - 1]?.trim() && x.slice(0, -1).some((d) => d.trim());
   if (c.dang !== "dien-so") return true;
   return c.kieuSo === "phan-so" ? /^\d+\/\d+$/.test(String(x)) : /\d/.test(String(x));
 }
@@ -139,7 +200,7 @@ export function ghiKetQuaDe(td: TienDo, d: De, luc = new Date()): TienDo {
 export function dongTraLoi(d: De, luc = new Date()): Omit<TraLoiLuu, "beId" | "id">[] {
   return chamDe(d).flatMap((k, i) => k.co ? [{
     luotId: d.id, maBai: d.cau[i].maBai, mau: d.cau[i].mau, mucDo: d.cau[i].mucDo, hatGiong: d.cau[i].hat, tuongTu: false,
-    dapAnBe: typeof k.traLoi === "string" ? k.traLoi : JSON.stringify(k.traLoi), dung: k.dung, lanThu: 1,
+    dapAnBe: traLoiDeLuu(k.cau, k.traLoi!), dung: k.dung, lanThu: 1,
     luc: gioUtc(luc), ngay: ngayCua(luc), giay: Math.round(d.giay[i]),
   }] : []);
 }

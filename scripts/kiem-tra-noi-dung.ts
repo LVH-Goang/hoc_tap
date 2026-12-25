@@ -5,7 +5,7 @@
  * và can-thu-am.csv (từ, câu Tiếng Anh cần thu âm).
  * Máy chỉ kiểm tra cấu trúc. Đúng kiến thức vẫn cần giáo viên duyệt.
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { sBaiHoc, sCauHoi } from "../src/kieu";
 import { chuanAnh, docSo } from "../src/luyen-tap/cham";
 import { chamVietCau } from "../src/luyen-tap/cham-tu-luan";
@@ -28,7 +28,7 @@ export const SO_TU_ON_TOI_DA = 14;
 export const SO_TU_BAI_SO: Record<string, readonly [number, number]> = { "A1-03": [10, 10], "A2-03": [5, 20] };
 const laBaiOn = (ma: string) => /^A[1-5]-O\d$/.test(ma);
 export const BAI_VIET_VAN = ["V2-06", "V3-06", "V4-06", "V5-06"];
-const BAI_DOC_HIEU = ["V1-05", "V2-05", "V3-05", "V4-05", "V5-05"];
+const BAI_DOC_HIEU = ["V1-05", "V2-05", "V3-05", "V4-05", "V5-05", "V1-12", "V2-11", "V3-11", "V4-11", "V5-11"];
 /** Số tiếng tối đa của một bài đọc. Tài liệu chỉ nêu lớp 1 và lớp 5; lớp 2–4 không được dài hơn lớp 5. */
 const TIENG_TOI_DA: Record<number, number> = { 1: 60, 2: 250, 3: 250, 4: 250, 5: 250 };
 
@@ -64,8 +64,8 @@ const cungBo = (a: unknown[], b: unknown[]) => JSON.stringify(a.map(chu).sort())
 
 /** Danh sách bài lấy từ bảng B2 của tài liệu, không lấy từ file dữ liệu */
 export function docB2(taiLieu = readFileSync("TAI_LIEU_WEB_HOC_TAP.md", "utf8")): MaBai[] {
-  const b2 = taiLieu.replace(/\r/g, "").split(/^## /m).find((x) => x.startsWith("B2.")) ?? "";
-  return [...b2.matchAll(/^\| *(V[1-5]-\d\d) *\| *([^|]+?) *\|/gm)].map((k) => ({ ma: k[1], ten: k[2] }));
+  const b2 = taiLieu.replace(/\r/g, "").split(/^## /m).filter((x) => /^B2b?\./.test(x)).join("\n"); // B2b: phần mở rộng 24/12/2026
+  return [...b2.matchAll(/^\| *(V[1-5]-\d\d) *\| *([^|]+?) *\|/gm)].map((k) => ({ ma: k[1], ten: k[2] })).sort((a, b) => a.ma.localeCompare(b.ma));
 }
 
 const mucTaiLieu = (taiLieu: string, ma: string) => taiLieu.replace(/\r/g, "").split(/^## /m).find((x) => x.startsWith(`${ma}.`)) ?? "";
@@ -93,22 +93,24 @@ export function docB4(taiLieu = readFileSync("TAI_LIEU_WEB_HOC_TAP.md", "utf8"))
 /** Bài mẫu bắt buộc: hai bài đầu mỗi lớp. Tiếng Anh lấy mã ở B4, môn khác đánh số 01, 02. */
 export function docBaiMau(taiLieu = readFileSync("TAI_LIEU_WEB_HOC_TAP.md", "utf8")): MaBai[] {
   const b4 = docB4(taiLieu);
+  // B3b: phần mở rộng 24/12/2026 của ba môn
+  const b3b = [...mucTaiLieu(taiLieu, "B3b").matchAll(/^\| *([XKC][1-5]-\d\d) *\| *([^|]+?) *\|/gm)].map((k) => ({ ma: k[1], ten: k[2] }));
   return docB3(taiLieu).flatMap(({ mon, lop }) => lop.flatMap((l) => (mon === "A"
     ? b4.filter((x) => x.ma[1] === String(l)).slice(0, 2)
-    : [1, 2].map((i) => ({ ma: `${mon}${l}-0${i}`, ten: `${MON[mon].ten} lớp ${l}, bài mẫu ${i}` })))));
+    : [...[1, 2].map((i) => ({ ma: `${mon}${l}-0${i}`, ten: `${MON[mon].ten} lớp ${l}, bài mẫu ${i}` })), ...b3b.filter((x) => x.ma.startsWith(`${mon}${l}-`))])));
 }
 
-/** Các file phải có: Tiếng Việt lớp 1–5 và mỗi lớp có học của từng môn ở B3. File nằm ngoài danh sách không được đọc. */
+/** Các file phải có: Tiếng Việt lớp 1–5 và mỗi lớp có học của từng môn ở B3. File mở rộng "<môn>-lop-<lớp>-them.json" có thì đọc thêm. File khác không được đọc. */
 export function docTep(thuMuc = "src/noi-dung", dsMon = docB3()): TepNoiDung[] {
-  return [{ mon: "V" as ChuMon, lop: [1, 2, 3, 4, 5] }, ...dsMon].flatMap(({ mon, lop }) => lop.map((l): TepNoiDung => {
-    const ten = `${thuMuc}/${MON[mon].tep}-lop-${l}.json`;
+  return [{ mon: "V" as ChuMon, lop: [1, 2, 3, 4, 5] }, ...dsMon].flatMap(({ mon, lop }) => lop.flatMap((l) => ["", "-them"].filter((d) => !d || existsSync(`${thuMuc}/${MON[mon].tep}-lop-${l}${d}.json`)).map((d) => ({ mon, l, d })))).map(({ mon, l, d }): TepNoiDung => {
+    const ten = `${thuMuc}/${MON[mon].tep}-lop-${l}${d}.json`;
     try {
       return { mon, lop: l, duLieu: JSON.parse(readFileSync(ten, "utf8")) as unknown };
     } catch (e) {
       const loiDoc = (e as NodeJS.ErrnoException).code === "ENOENT" ? `chưa có file ${ten}` : `không đọc được file ${ten}: ${(e as Error).message}`;
       return { mon, lop: l, duLieu: { loiDoc } };
     }
-  }));
+  });
 }
 
 interface Cau { c: Vat; lop: number; mon: ChuMon; doc?: Vat }
@@ -391,6 +393,9 @@ export function lapCsv(tep: TepNoiDung[]): string {
     const goiY = laVat(c.loiHayGap) ? ke(Object.entries(c.loiHayGap).map(([k, v]) => `${k}: ${chu(v)}`)) : "";
     let de = c.baiDoc === undefined ? chu(c.de) : `[Bài đọc ${chu(c.baiDoc)}] ${chu(c.de)}`;
     if (laVat(c.hinh) && c.hinh.loai === "tranh") de += `\n[Hình] ${tranh(c.hinh.ma)}`;
+    // Bảng, biểu đồ: đáp án nằm trong hình nên giáo viên phải đọc được số liệu
+    else if (laVat(c.hinh) && c.hinh.loai === "bang") de += `\n[Bảng]\n${[c.hinh.cot, ...mang(c.hinh.hang)].map((h) => mang(h).map(chu).join(" | ")).join("\n")}`;
+    else if (laVat(c.hinh)) { const { loai, ...con } = c.hinh; de += `\n[Hình ${chu(loai)}] ${JSON.stringify(con)}`; }
     if (laVat(c.doc)) de += `\n[Máy đọc ${chu(c.doc.ngonNgu)}] ${chu(c.doc.loi)}`;
     ghiDong(mon, "Câu hỏi", lop, c.maBai, c.id, c.mucDo, c.dang, de, luaChon, da, ke(mang(c.giaiThich)), goiY, c.trangThai, "");
   }

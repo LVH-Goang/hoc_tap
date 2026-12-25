@@ -6,7 +6,7 @@ import { HopHoi } from "./PhuHuynh";
 import { MAU, Sao } from "./Ve";
 import "./trang-tri.css";
 
-const net = { stroke: MAU.muc, strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+const net = { stroke: MAU.muc, strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /** Chậu vẽ trong khung 64×80 của cây, che đúng ụ đất dưới gốc */
 const thanChau = (than: string, vanh: string, hoaTiet: ReactNode) => <>

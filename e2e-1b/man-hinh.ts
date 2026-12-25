@@ -67,7 +67,8 @@ export const MAN_HINH: Man[] = [
     ma: "g2", ten: "Đăng ký", phien: "khong", moTaLoi: "email sai dạng và mật khẩu ngắn: hai lỗi cùng lúc",
     binhThuong: async (page) => { await moMan(page, "/dang-ky", TIEU_DE.dk); await page.getByLabel("Email").fill("be.yeu@thu.local"); },
     loi: async (page) => {
-      await page.getByLabel("Email").fill("khong-phai-email"); await page.getByLabel("Mật khẩu", { exact: true }).fill("ngan");
+      // Từ 24/12/2026 đăng ký bằng tên: chữ không có @ là tên hợp lệ, nên phải là email viết thiếu mới sai dạng
+      await page.getByLabel("Email").fill("khong-phai@email"); await page.getByLabel("Mật khẩu", { exact: true }).fill("ngan");
       await page.getByRole("button", { name: "Tạo tài khoản" }).click(); await expect(page.getByRole("alert")).toHaveCount(2);
     },
   },
@@ -76,7 +77,7 @@ export const MAN_HINH: Man[] = [
     binhThuong: async (page, ng) => { await moMan(page, "/dang-nhap", TIEU_DE.dn); await page.getByLabel("Email").fill(ng.email); },
     loi: async (page) => {
       await page.getByLabel("Mật khẩu", { exact: true }).fill("mat-khau-sai-12345"); await page.getByRole("button", { name: "Đăng nhập" }).click();
-      await expect(page.getByRole("alert")).toContainText("Email hoặc mật khẩu chưa đúng");
+      await expect(page.getByRole("alert")).toContainText("Tên hoặc mật khẩu chưa đúng");
     },
   },
   {
@@ -122,7 +123,7 @@ export const MAN_HINH: Man[] = [
     binhThuong: async (page) => {
       // Máy này chưa có bé: kéo bé từ tài khoản về bằng "Đồng bộ ngay" như phụ huynh sẽ làm
       await moMan(page, "/tai-khoan", "Tài khoản", true); await page.getByRole("button", { name: "Đồng bộ ngay" }).click(); await expect(page.getByText("Đã đồng bộ xong.")).toBeVisible();
-      await page.evaluate(() => { location.hash = "#/ho-so-be"; }); await expect(page.getByRole("heading", { name: TIEU_DE.hs })).toBeVisible(); await expect(page.getByText(/^Mít · Lớp [1-5]$/)).toBeVisible();
+      await page.evaluate(() => { history.pushState(null, "", "/ho-so-be"); dispatchEvent(new PopStateEvent("popstate")); }); await expect(page.getByRole("heading", { name: TIEU_DE.hs })).toBeVisible(); await expect(page.getByText(/^Mít · Lớp [1-5]$/)).toBeVisible();
     },
     loi: async (page) => {
       await page.getByRole("button", { name: "Thêm bé" }).click(); await expect(page.getByRole("heading", { name: "Thêm bé" })).toBeVisible();
@@ -134,7 +135,7 @@ export const MAN_HINH: Man[] = [
     binhThuong: async (page) => {
       // Máy này chưa có bé: kéo bé từ tài khoản về như phụ huynh sẽ làm, rồi về màn chọn bé
       await moMan(page, "/tai-khoan", "Tài khoản", true); await page.getByRole("button", { name: "Đồng bộ ngay" }).click(); await expect(page.getByText("Đã đồng bộ xong.")).toBeVisible();
-      await page.evaluate(() => { location.hash = "#/"; });
+      await page.evaluate(() => { history.pushState(null, "", "/"); dispatchEvent(new PopStateEvent("popstate")); });
       await expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?" })).toBeVisible();
       await expect(page.getByRole("button", { name: /Na\s*Lớp 2/ })).toBeVisible();
       await expect(page.getByRole("button", { name: /Mít\s*Lớp 4/ })).toBeVisible();
@@ -148,8 +149,12 @@ export const MAN_HINH: Man[] = [
   {
     ma: "g8b", ten: "Chuyển tiến độ học thử", phien: "thuong", moTaLoi: "máy chủ lỗi 500 khi chuyển",
     binhThuong: async (page) => {
-      await page.goto("/#/be-moi"); await page.getByRole("radio", { name: "Lớp 1" }).check({ force: true });
-      await page.getByLabel(/Biệt danh/).fill("Bé học thử"); await page.getByRole("button", { name: "Vào vườn" }).click(); await page.waitForURL(/#\/vuon/);
+      // Bé học thử là bé tạo khi CHƯA đăng nhập; tạo lúc đã đăng nhập thì là bé của tài khoản, không được hỏi chuyển.
+      // (Trước 24/12/2026 test tạo lúc đã đăng nhập và chỉ qua nhờ lỗi: tải lại trang ngay thì bé mất chủ.) Phiên được mayMoi đặt lại ở lần tải trang sau.
+      await page.goto("/gioi-thieu"); await page.evaluate((k) => localStorage.setItem(k, "null"), KHOA_PHIEN);
+      await page.goto("/be-moi"); await page.getByRole("radio", { name: "Lớp 1" }).check({ force: true });
+      await page.getByLabel(/Biệt danh/).fill("Bé học thử"); await page.getByRole("button", { name: "Vào vườn" }).click(); await page.waitForURL(/\/vuon/);
+      await page.evaluate((k) => localStorage.removeItem(k), KHOA_PHIEN);
       await moMan(page, "/chuyen-tien-do", TIEU_DE.ctd);
     },
     loi: async (page) => {

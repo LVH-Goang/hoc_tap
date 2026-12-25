@@ -5,11 +5,13 @@ import { PHIEN_BAN_CHINH_SACH } from "../luu-tru/tai-khoan";
 import { useTaiKhoan } from "../tai-khoan";
 import { CanPhien, ChinhSachDuLieu, DongLoi, HopBeTaiKhoanKhac, KhungPhuHuynh, OTich, cauLoiApi, useDangXuLy } from "../thanh-phan/PhuHuynh";
 import { useVuon } from "../vuon";
+import { CongPhuHuynh, useGiuCong } from "./GocPhuHuynh";
 
 /** Màn hình 7 (C13b): đồng ý lưu dữ liệu. Ô đồng ý không đánh dấu sẵn. */
 export function DongY() {
+  useGiuCong();
   // key theo tài khoản: đổi tài khoản ở tab khác thì ô đồng ý phải trở về chưa đánh dấu
-  return <CanPhien>{(p) => <NoiDungDongY key={p.id} />}</CanPhien>;
+  return <CanPhien>{(p) => <CongPhuHuynh gon loiVe><NoiDungDongY key={p.id} /></CongPhuHuynh>}</CanPhien>;
 }
 
 function NoiDungDongY() {
@@ -53,7 +55,7 @@ function NoiDungDongY() {
   const giuKhac = () => chay(async () => { const g = khac; datKhac([]); await tiep(true, g); });
 
   return (
-    <KhungPhuHuynh tieuDe="Cho phép lưu dữ liệu học của bé" moTa="Nói ngắn gọn để bố mẹ yên tâm.">
+    <KhungPhuHuynh tieuDe="Cho phép lưu dữ liệu học của bé" lop="ph-vao ph-dai" moTa="Nói ngắn gọn để bố mẹ yên tâm.">
       <div className="khung-ph">
         <ChinhSachDuLieu />
         {loi && <DongLoi>{loi}</DongLoi>}

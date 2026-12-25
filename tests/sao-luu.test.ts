@@ -231,3 +231,21 @@ it("khoTam.ghiNhieu lỗi giữa chừng thì không ghi gì", async () => {
   expect(await k.dsTraLoi(BE_1)).toEqual([]);
   expect(await k.dsLuotHoc(BE_1)).toEqual([]);
 });
+
+it("mỗi máy tối đa 3 bé: tệp có nhiều bé hơn thì nhận đủ 3, bé còn lại báo rõ lý do; bé đã có vẫn cập nhật", async () => {
+  const { khoTam } = await import("../src/luu-tru/kho");
+  const { nhapSaoLuu, xuatSaoLuu } = await import("../src/luu-tru/sao-luu");
+  const { tienDoMoi } = await import("../src/luu-tru/kieu-luu");
+  const nguon = khoTam(), dich = khoTam();
+  for (let i = 1; i <= 4; i++) {
+    const id = `10000000-0000-4000-8000-00000000000${i}`;
+    await nguon.luuBe({ id, bietDanh: `Bé ${i}`, conVat: "meo", lop: 1, amThanh: true });
+    await nguon.luuTienDo(tienDoMoi(id));
+  }
+  const tep = await xuatSaoLuu(nguon), kq = await nhapSaoLuu(dich, tep);
+  expect(kq.beMoi).toBe(3);
+  expect(kq.boQua).toHaveLength(1);
+  expect(Object.values(kq.lyDo ?? {})).toEqual([expect.stringContaining("tối đa 3 bé")]);
+  expect(await dich.dsBe()).toHaveLength(3);
+  expect((await nhapSaoLuu(dich, tep)).beGop).toBe(3);
+});

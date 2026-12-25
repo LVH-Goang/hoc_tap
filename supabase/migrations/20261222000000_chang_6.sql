@@ -6,7 +6,7 @@
 --   * Chỉ mở gói khi thông báo từ cổng đã qua kiểm tra chữ ký (Edge) và khớp mã đơn, số tiền, hạn đơn (hàm xu_ly_thong_bao_cong).
 --   * Không có cột nào lưu số thẻ hay thông tin ngân hàng của người trả.
 --   * Hết hạn gói chỉ khoá nội dung trả phí (chính sách đọc bài). Không động tới tien_do, luot_hoc, tra_loi.
--- Chưa chạy thử trên Docker (máy lúc viết không bật Docker). Cần chạy: npx supabase db reset rồi npx supabase test db.
+-- Kiểm: npx supabase db reset, npx supabase test db, rồi node scripts/thu-edge-chang-6.mjs (ba Edge Function, cổng giả lập).
 
 -- ---------------------------------------------------------------------------------------------
 -- Giới hạn tần suất: thêm khoá tao_don, xem_don, quan_tri (migration mới, không sửa file cũ)
@@ -244,13 +244,34 @@ $$;
 create policy bai_hoc_tra_phi on public.bai_hoc
   for select to authenticated
   using (trang_thai = 'da-duyet' and not mien_phi and (select public.con_goi_cua_toi()));
+
+-- Câu hỏi chỉ đọc được khi CHÍNH bài của nó (cùng mã bài, cùng phiên bản) đang da-duyet. Trả lại bài là ẩn mọi câu của bài
+-- mà không phải đổi trạng thái từng câu; duyệt lại bài thì các câu đã duyệt trước hiện lại.
+-- cau_hoi.phien_ban là phiên bản của bài chứa câu đó. Câu hỏi không có dòng bai_hoc tương ứng thì không ai đọc được.
+-- Truy vấn con chạy bằng quyền người đọc nên còn chịu RLS của bai_hoc: không đọc được bài thì không đọc được câu.
+drop policy cau_hoi_doc on public.cau_hoi;
+create policy cau_hoi_doc on public.cau_hoi
+  for select to anon, authenticated
+  using (trang_thai = 'da-duyet' and mien_phi
+         and exists (select 1 from public.bai_hoc b
+                     where b.ma = cau_hoi.ma_bai and b.phien_ban = cau_hoi.phien_ban and b.trang_thai = 'da-duyet'));
 create policy cau_hoi_tra_phi on public.cau_hoi
   for select to authenticated
-  using (trang_thai = 'da-duyet' and not mien_phi and (select public.con_goi_cua_toi()));
+  using (trang_thai = 'da-duyet' and not mien_phi and (select public.con_goi_cua_toi())
+         and exists (select 1 from public.bai_hoc b
+                     where b.ma = cau_hoi.ma_bai and b.phien_ban = cau_hoi.phien_ban and b.trang_thai = 'da-duyet'));
 
 -- ---------------------------------------------------------------------------------------------
 -- Hàm nội bộ
 -- ---------------------------------------------------------------------------------------------
+
+-- Số tiền viết kiểu Việt Nam để người đọc: 60 000 (khớp tienViet trong supabase/functions/_shared/cong-thanh-toan.ts)
+create function public.tien_viet(p bigint) returns text
+language sql immutable
+set search_path = ''
+as $$
+  select replace(to_char(p, 'FM9,999,999,999,999,999,990'), ',', ' ')
+$$;
 
 -- Vai trò của một người dùng (không xét lớp xác thực). Chỉ hàm khác và service_role dùng.
 create function public.vai_tro_cua(p_uid uuid) returns text
@@ -516,7 +537,7 @@ begin
   elsif v_don.trang_thai in ('da-tra', 'cho-kiem-tra') then
     v_ket := 'cho-kiem-tra'; v_ly := 'Đơn đã được trả hoặc đang chờ kiểm tra, nhận thêm một khoản.';
   elsif p_so_tien <> v_don.so_tien then
-    v_ket := 'cho-kiem-tra'; v_ly := 'Số tiền nhận ' || p_so_tien || ' khác số tiền đơn ' || v_don.so_tien || '.';
+    v_ket := 'cho-kiem-tra'; v_ly := 'Số tiền nhận ' || public.tien_viet(p_so_tien) || ' khác số tiền đơn ' || public.tien_viet(v_don.so_tien) || '.';
   elsif v_don.trang_thai = 'het-han' or now() > v_don.het_han_thanh_toan_luc then
     v_ket := 'cho-kiem-tra'; v_ly := 'Tiền đến sau khi đơn hết hạn.';
   else
@@ -591,7 +612,9 @@ $$;
 -- ---------------------------------------------------------------------------------------------
 -- quan_tri_duyet_bai (RPC, C15): duyệt hoặc trả lại một bài. quan-tri hoặc giao-vien, bắt buộc aal2.
 -- SECURITY DEFINER vì bai_hoc, cau_hoi không ghi được từ trình duyệt. Tự kiểm tra vai trò từ bảng vai_tro_quan_tri,
--- ghi nhật ký mọi quyết định. Câu hỏi cùng mã bài đang cho-duyet đi theo quyết định của bài.
+-- ghi nhật ký mọi quyết định. Chỉ đụng câu hỏi cùng mã bài VÀ cùng phiên bản:
+--   duyệt:   câu cho-duyet và tra-lai thành da-duyet (câu bị trả lại cùng bài phải trở về khi bài được duyệt lại);
+--   trả lại: câu cho-duyet thành tra-lai; câu da-duyet giữ nguyên trạng thái, bị ẩn vì chính sách đọc xét trạng thái bài.
 -- goi = { maBai, phienBan, quyetDinh: 'duyet' | 'tra-lai', ghiChu }
 -- ---------------------------------------------------------------------------------------------
 create function public.quan_tri_duyet_bai(goi jsonb) returns jsonb
@@ -645,7 +668,8 @@ begin
   end if;
 
   update public.cau_hoi c set trang_thai = v_moi
-   where c.ma_bai = v_ma and c.trang_thai = 'cho-duyet';
+   where c.ma_bai = v_ma and c.phien_ban = v_pb
+     and (c.trang_thai = 'cho-duyet' or (v_qd = 'duyet' and c.trang_thai = 'tra-lai'));
   get diagnostics v_cau = row_count;
 
   perform public.ghi_nhat_ky(v_uid, 'duyet-bai', v_ma,
@@ -662,6 +686,9 @@ $$;
 -- quan_tri_ds_don (RPC): đơn hàng cho quản trị. Chỉ vai trò quan-tri (giáo viên bị từ chối), bắt buộc aal2.
 -- SECURITY DEFINER vì đơn của mọi nhà không đọc được từ trình duyệt. Chỉ trả đơn và mã gia đình, không trả dữ liệu học.
 -- goi = { chiChoXuLy: boolean }. Mỗi lần xem được ghi nhật ký.
+-- Trả { don, khoanKhongGanDon }. don kèm maDon và maGiaoDich của khoản chờ gần nhất để đối chiếu sao kê.
+-- khoanKhongGanDon: tiền đã nhận nhưng mã đơn không khớp đơn nào (giao_dich.don_id trống, C14). Khoản đã xử lý (quan_tri_xu_ly_khoan)
+-- chỉ hiện khi xem tất cả, kèm daXuLy = true.
 -- ---------------------------------------------------------------------------------------------
 create function public.quan_tri_ds_don(goi jsonb) returns jsonb
 language plpgsql security definer
@@ -691,15 +718,72 @@ begin
       select d.tao_luc,
              public.don_json(d, g.ten) || jsonb_strip_nulls(jsonb_build_object(
                'giaDinhId', d.gia_dinh_id,
-               'lyDoChoKiemTra', coalesce(
-                 (select t.ly_do from public.giao_dich t
-                   where t.don_id = d.id and t.ket_qua = 'cho-kiem-tra' and not t.da_xu_ly order by t.luc desc limit 1),
-                 d.ly_do_cho_kiem_tra))) as j
+               'maDon', d.ma_don,
+               'maGiaoDich', k.ma_giao_dich,
+               'lyDoChoKiemTra', coalesce(k.ly_do, d.ly_do_cho_kiem_tra))) as j
       from public.don_hang d join public.goi g on g.id = d.goi_id
+      left join lateral (
+        select t.ma_giao_dich, t.ly_do from public.giao_dich t
+        where t.don_id = d.id and t.ket_qua = 'cho-kiem-tra' and not t.da_xu_ly
+        order by t.luc desc, t.id desc limit 1) k on true
       where not v_cho or d.trang_thai = 'cho-kiem-tra'
-         or exists (select 1 from public.giao_dich t where t.don_id = d.id and t.ket_qua = 'cho-kiem-tra' and not t.da_xu_ly)
+         or k.ma_giao_dich is not null
       order by d.tao_luc desc
-      limit 200) x), '[]'::jsonb));
+      limit 200) x), '[]'::jsonb),
+    'khoanKhongGanDon', coalesce((
+    select jsonb_agg(jsonb_build_object(
+             'id', 'giao-dich-' || y.id, 'maGiaoDich', y.ma_giao_dich, 'maDon', y.ma_don_nhan, 'soTien', y.so_tien,
+             'lyDoChoKiemTra', coalesce(y.ly_do, 'Không tìm thấy mã đơn.'), 'nhanLuc', public.gio_iso(y.luc),
+             'daXuLy', y.da_xu_ly) order by y.id desc)
+    from (select t.* from public.giao_dich t
+          where t.don_id is null and t.ket_qua = 'cho-kiem-tra' and (not v_cho or not t.da_xu_ly)
+          order by t.id desc limit 200) y), '[]'::jsonb));
+end
+$$;
+
+-- ---------------------------------------------------------------------------------------------
+-- quan_tri_xu_ly_khoan (RPC): đánh dấu đã xử lý một khoản tiền không gắn đơn nào. Chỉ vai trò quan-tri, bắt buộc aal2, lý do bắt buộc.
+-- SECURITY DEFINER vì giao_dich không mở cho trình duyệt. Không mở gói, không gắn khoản vào đơn: cấp gói là việc riêng (quan_tri_cap_goi).
+-- Khoản có đơn hoặc không tồn tại: DU_LIEU_SAI, cùng một câu. Gọi lặp: ok nhưng không ghi nhật ký lần hai (update có điều kiện nên
+-- hai người bấm cùng lúc cũng chỉ một dòng nhật ký, giữ lý do của người đầu tiên).
+-- ---------------------------------------------------------------------------------------------
+create function public.quan_tri_xu_ly_khoan(p_ma_giao_dich text, p_ly_do text) returns jsonb
+language plpgsql security definer
+set search_path = ''
+as $$
+declare
+  v_uid uuid := auth.uid();
+  v_gh boolean;
+  v_ly text := btrim(coalesce(p_ly_do, ''));
+  v_khoan public.giao_dich;
+begin
+  if v_uid is null then
+    return public.loi_api('HET_PHIEN', 'Phụ huynh cần đăng nhập lại.', false);
+  end if;
+  if public.vai_tro_hai_lop() is distinct from 'quan-tri' then
+    return public.loi_api('KHONG_CO_QUYEN', 'Không có quyền với yêu cầu này.', false);
+  end if;
+  v_gh := public.ap_gioi_han('quan_tri');
+  if v_gh is null then
+    return public.loi_api('HET_PHIEN', 'Phụ huynh cần đăng nhập lại.', false);
+  elsif not v_gh then
+    return public.loi_api('QUA_NHIEU', 'Gọi quá nhanh, chờ một lát rồi thử lại.', true);
+  end if;
+  if char_length(v_ly) < 5 or char_length(v_ly) > 500 then
+    return public.loi_api('DU_LIEU_SAI', 'Cần ghi lý do xử lý khoản tiền (5 đến 500 ký tự).', false);
+  end if;
+
+  update public.giao_dich t set da_xu_ly = true
+   where t.ma_giao_dich = p_ma_giao_dich and t.don_id is null and t.ket_qua = 'cho-kiem-tra' and not t.da_xu_ly
+   returning t.* into v_khoan;
+  if found then
+    perform public.ghi_nhat_ky(v_uid, 'xu-ly-khoan', v_khoan.ma_giao_dich,
+      jsonb_build_object('maDonNhan', v_khoan.ma_don_nhan, 'soTien', v_khoan.so_tien, 'lyDo', v_ly));
+  elsif not exists (select 1 from public.giao_dich t
+                    where t.ma_giao_dich = p_ma_giao_dich and t.don_id is null and t.da_xu_ly) then
+    return public.loi_api('DU_LIEU_SAI', 'Không tìm thấy khoản tiền không gắn đơn này.', false);
+  end if;
+  return jsonb_build_object('ok', true);
 end
 $$;
 
@@ -766,6 +850,7 @@ grant select on public.quyen_dung to authenticated;
 -- Hàm nội bộ: không ai gọi trực tiếp từ API
 revoke execute on function public.bao_ve_don() from public, anon, authenticated;
 revoke execute on function public.chan_sua_nhat_ky() from public, anon, authenticated;
+revoke execute on function public.tien_viet(bigint) from public, anon, authenticated;
 revoke execute on function public.vai_tro_cua(uuid) from public, anon, authenticated;
 revoke execute on function public.vai_tro_hai_lop() from public, anon, authenticated;
 revoke execute on function public.ghi_nhat_ky(uuid, text, text, jsonb) from public, anon, authenticated;
@@ -789,6 +874,7 @@ revoke execute on function public.vai_tro_hien_tai() from public, anon;
 revoke execute on function public.quan_tri_ds_bai(jsonb) from public, anon;
 revoke execute on function public.quan_tri_duyet_bai(jsonb) from public, anon;
 revoke execute on function public.quan_tri_ds_don(jsonb) from public, anon;
+revoke execute on function public.quan_tri_xu_ly_khoan(text, text) from public, anon;
 grant execute on function public.con_goi_cua_toi() to authenticated;
 grant execute on function public.trang_thai_don(jsonb) to authenticated;
 grant execute on function public.lich_su_don() to authenticated;
@@ -797,3 +883,4 @@ grant execute on function public.vai_tro_hien_tai() to authenticated;
 grant execute on function public.quan_tri_ds_bai(jsonb) to authenticated;
 grant execute on function public.quan_tri_duyet_bai(jsonb) to authenticated;
 grant execute on function public.quan_tri_ds_don(jsonb) to authenticated;
+grant execute on function public.quan_tri_xu_ly_khoan(text, text) to authenticated;

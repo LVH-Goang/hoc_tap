@@ -9,12 +9,14 @@ import { danhDauDaGiang } from "../luyen-tap/luot";
 import { NGUON } from "../luyen-tap/nguon";
 import { bam } from "../noi-dung/xao";
 import { tiengDung, useDocTo, useGiong, type TrangThaiGiong } from "../thanh-phan/am-thanh";
+import { DauHoc } from "../thanh-phan/DauHoc";
 import { Hinh } from "../thanh-phan/Hinh";
 import { Tranh } from "../thanh-phan/tranh";
 import { TEN_TRANH } from "../noi-dung/tranh-anh";
 import { ChuToan } from "../thanh-phan/ChuToan";
 import { BieuTuong, Cay, ConVat } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
+import "./hoc.css";
 import "./tieng-anh.css";
 
 const BUOC = [
@@ -75,22 +77,20 @@ export function BaiTiengAnh({ bai }: { bai: BaiHoc & { tiengAnh: NonNullable<Bai
   // Đầu thẻ của bước, nằm chung một khung với nội dung
   const dau = <>
     <div className="dau-buoc">
-      <p className="ten-bai">{bai.ten}</p>
       <h1 ref={tieuDe} tabIndex={-1}>{nayLa.ten}</h1>
       <p>{nayLa.loi}</p>
     </div>
     {trangThai === "khong" && buoc !== 3 && <p className="bao-giong" role="status">{KHONG_GIONG}</p>}
   </>;
   return (
-    <main className="trang hoc bai-anh" data-lop={be.lop} data-buoc={buoc + 1}>
-      <header className="dau-trang">
-        <Link className="nut-tron" to="/vuon" aria-label="Về vườn"><BieuTuong ten="dong" /></Link>
-        <ol className="buoc-anh" aria-label={`Bước ${buoc + 1} trên ${BUOC.length}`}>
-          {BUOC.map((b, i) => <li key={b.ngan} aria-current={i === buoc ? "step" : undefined} data-qua={i < buoc || undefined}><i aria-hidden="true">{i + 1}</i><span>{i === 1 && !coHinh ? "Chọn nghĩa" : b.ngan}</span></li>)}
-        </ol>
+    <main className="trang khung-rong hoc bai-anh" data-lop={be.lop} data-mon="tieng-anh" data-buoc={buoc + 1}>
+      <DauHoc mon="Tiếng Anh" ten={bai.ten}>
         {docViet && <button type="button" className="nut-tron" aria-label="Đọc lời dẫn" onClick={() => docViet(loiDan)}><BieuTuong ten="loa" /></button>}
-      </header>
-      {(buoc === 0 || buoc === 2 || buoc === 3) && <article className="khung-bai">
+      </DauHoc>
+        <ol className="buoc-anh" aria-label={`Bước ${buoc + 1} trên ${BUOC.length}`}>
+          {BUOC.map((b, i) => <li key={b.ngan} aria-current={i === buoc ? "step" : undefined} data-qua={i < buoc || undefined}><i aria-hidden="true">{i < buoc ? <BieuTuong ten="dung" co={18} /> : i + 1}</i><span>{i === 1 && !coHinh ? "Chọn nghĩa" : b.ngan}</span></li>)}
+        </ol>
+      {(buoc === 0 || buoc === 2 || buoc === 3) && <article className="the-khoi khung-bai">
         {dau}
         {buoc === 0 && <TuMoi ds={tu} {...chung} />}
         {buoc === 2 && <MauCau ds={mau} {...chung} />}
@@ -168,7 +168,7 @@ function ChonHinh({ khen, dau, tu, trangThai, noi, tuDoc, lui, xong }: { /** L�
   useEffect(() => { if (i) tuHoi.current?.focus({ preventScroll: true }); }, [i]);
   const tiep = () => { if (i === ds.length - 1) return xong(); datI(i + 1); datSai([]); datDung(false); };
   return <>
-    <section className="khung-bai chon-hinh" aria-label={`Từ ${i + 1} trên ${ds.length}`}>
+    <section className="the-khoi khung-bai chon-hinh" aria-label={`Từ ${i + 1} trên ${ds.length}`}>
       {dau}
       <p className="so-cau">Từ {i + 1} trên {ds.length}</p>
       <div className="tu-hoi">
@@ -202,7 +202,7 @@ function NoiTheo({ dau, ds, trangThai, noi, tuDoc, maBai, conVat, coCau }: { dau
   useEffect(() => { if (tuDoc && c && trangThai === "co") noi(c.en); }, [i, trangThai === "co"]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => { if (i) (loiEn.current ?? xong.current)?.focus({ preventScroll: true }); }, [i]);
   if (!c) return <>
-    <section className="khung-bai noi-theo">
+    <section className="the-khoi khung-bai noi-theo">
       {dau}
       <div className="ban-vui" aria-hidden="true"><ConVat ma={conVat} co={104} /><Cay trangThai="vung" co={124} lop="vua-tuoi" /></div>
       <p ref={xong} tabIndex={-1} className="khen">Con đã nói theo hết bài!</p>
@@ -213,7 +213,7 @@ function NoiTheo({ dau, ds, trangThai, noi, tuDoc, maBai, conVat, coCau }: { dau
     </footer>
   </>;
   return <>
-    <section className="khung-bai noi-theo" aria-label={`Câu ${i + 1} trên ${ds.length}`}>
+    <section className="the-khoi khung-bai noi-theo" aria-label={`Câu ${i + 1} trên ${ds.length}`}>
       {dau}
       <p className="so-cau">Câu {i + 1} trên {ds.length}</p>
       {c.tranh && <span className="o-tranh"><Tranh ma={c.tranh} moTa="" /></span>}

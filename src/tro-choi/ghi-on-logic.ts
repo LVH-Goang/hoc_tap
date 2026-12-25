@@ -1,5 +1,6 @@
 /** Ghi một câu trả lời trong trò chơi vào ôn tập, dùng đúng luật của bài học (lịch ôn, sao, số câu trong ngày). */
 import { gioUtc, maMoi, type TienDo } from "../luu-tru/kieu-luu";
+import { thieuNoiDung } from "../noi-dung";
 import { ngayCua } from "../luyen-tap/lich-on";
 import { congGio, ghiTraLoi } from "../luyen-tap/luot";
 
@@ -24,5 +25,6 @@ export function ghiTroChoi(td: TienDo, c: NguonTroChoi, dung: boolean, giay: num
     const homNay = ngayCua(luc);
     moi.ngay = { ...moi.ngay, [homNay]: { ...moi.ngay[homNay], giay: td.ngay[homNay]?.giay ?? 0 } };
   }
-  return { ...moi, luot: td.luot };
+  // Trò miễn phí mượn mẫu ôn của một bài cần gói: nhà chưa có gói thì không hẹn ôn câu không mở được
+  return { ...moi, on: thieuNoiDung(c.maBai) ? td.on : moi.on, luot: td.luot };
 }

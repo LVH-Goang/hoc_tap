@@ -106,7 +106,7 @@ export function phucVu(ten: string, xuLy: (nc: NguCanh) => Promise<unknown>) {
 }
 
 /** Giới hạn tần suất theo người dùng bằng hàm ap_gioi_han của cơ sở dữ liệu */
-export async function gioiHan(nc: NguCanh, khoa: "xuat" | "xoa" | "tao_don" | "quan_tri"): Promise<void> {
+export async function gioiHan(nc: NguCanh, khoa: "xuat" | "xoa" | "tao_don" | "xem_don" | "quan_tri"): Promise<void> {
   const { data, error } = await nc.khachNguoiDung.rpc("ap_gioi_han", { p_khoa: khoa });
   if (error) throw loi("LOI_MAY_CHU");
   if (data === null) throw loi("HET_PHIEN");
@@ -116,9 +116,9 @@ export async function gioiHan(nc: NguCanh, khoa: "xuat" | "xoa" | "tao_don" | "q
 /**
  * Khung cho API KHÔNG cần đăng nhập (chỉ thong-bao-thanh-toan, vì cổng thanh toán gọi tới, C15).
  * Cổng gọi từ máy chủ nên không có Origin: yêu cầu có Origin (từ trình duyệt) bị từ chối, không trả tiêu đề CORS.
- * Chỉ nhận POST, thân tối đa toiDaByte. Hàm xử lý bắt buộc tự kiểm tra chữ ký trước khi làm bất cứ việc gì.
+ * Chỉ nhận POST, thân tối đa toiDaByte. Đưa cả tiêu đề và thân gốc cho hàm xử lý, vì có bên ký trên đúng chuỗi đã gửi. Hàm xử lý bắt buộc tự kiểm tra chữ ký trước khi làm bất cứ việc gì.
  */
-export function phucVuCongKhai(ten: string, toiDaByte: number, xuLy: (than: unknown) => Promise<{ trangThai: number; gt: unknown }>) {
+export function phucVuCongKhai(ten: string, toiDaByte: number, xuLy: (than: unknown, tieuDe: Headers, thanGoc: string) => Promise<{ trangThai: number; gt: unknown }>) {
   Deno.serve(async (req) => {
     const tieuDe = { "Cache-Control": "no-store", "Content-Type": "application/json; charset=utf-8" };
     try {
@@ -128,8 +128,32 @@ export function phucVuCongKhai(ten: string, toiDaByte: number, xuLy: (than: unkn
       if (new TextEncoder().encode(chu).length > toiDaByte) throw loi("DU_LIEU_SAI");
       let than: unknown;
       try { than = JSON.parse(chu); } catch { throw loi("DU_LIEU_SAI"); }
-      const kq = await xuLy(than);
+      const kq = await xuLy(than, req.headers, chu);
       return traLoi(kq.gt, kq.trangThai, tieuDe);
+    } catch (e) {
+      if (e instanceof LoiHam) return traLoiLoi(e, tieuDe);
+      console.error(`[${ten}] lỗi không lường trước: ${e instanceof Error ? e.name : "khong-ro"}`);
+      return traLoiLoi(loi("LOI_MAY_CHU"), tieuDe);
+    }
+  });
+}
+
+/** Khung cho khách chưa đăng nhập gọi từ web (chỉ dang-ky): bắt buộc có Origin đúng tên miền, chỉ POST, thân có giới hạn. Hàm xử lý phải tự giới hạn lượt. */
+export function phucVuKhach(ten: string, toiDaByte: number, xuLy: (than: unknown, req: Request) => Promise<unknown>) {
+  Deno.serve(async (req) => {
+    const origin = req.headers.get("origin");
+    if (!origin || !tenMienChoPhep().includes(origin.replace(/\/+$/, ""))) {
+      return traLoiLoi(loi("KHONG_CO_QUYEN"), { "Content-Type": "application/json; charset=utf-8", "Vary": "Origin" });
+    }
+    const tieuDe = tieuDeCors(origin);
+    if (req.method === "OPTIONS") return new Response(null, { status: 204, headers: tieuDe });
+    try {
+      if (req.method !== "POST") throw loi("DU_LIEU_SAI", "Chỉ nhận yêu cầu POST.", false);
+      const chu = await req.text();
+      if (new TextEncoder().encode(chu).length > toiDaByte) throw loi("DU_LIEU_SAI");
+      let than: unknown;
+      try { than = JSON.parse(chu); } catch { throw loi("DU_LIEU_SAI"); }
+      return traLoi(await xuLy(than, req), 200, tieuDe);
     } catch (e) {
       if (e instanceof LoiHam) return traLoiLoi(e, tieuDe);
       console.error(`[${ten}] lỗi không lường trước: ${e instanceof Error ? e.name : "khong-ro"}`);

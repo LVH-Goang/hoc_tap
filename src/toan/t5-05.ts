@@ -21,13 +21,14 @@ export default boSinh("T5-05", 100000, {
   },
   3: {
     tuLuanTongTi: (r) => {
-      const [a, b] = tiLe(r), k = phan(r, 4, 12, a + b), lon = r.co(), t = (a + b) * k, f = ps(a, b), p = a + b;
-      const [de, dv] = r.chon([
+      // gạo trong cửa hàng và nước trong bể: mỗi phần từ 40 đến 120, còn lại mỗi phần từ 4 đến 12
+      const i = r.so(0, 3), [a, b] = tiLe(r), k = phan(r, 4, 12, a + b) * (i % 2 ? 10 : 1), lon = r.co(), t = (a + b) * k, f = ps(a, b), p = a + b;
+      const [de, dv] = ([
         [`Đoàn tham quan có ${t} bạn. Số bạn nam bằng ${f} số bạn nữ. Có bao nhiêu bạn ${lon ? "nữ" : "nam"}?`, "bạn"],
-        [`Một cửa hàng có ${t} kg gạo nếp và gạo tẻ. Số gạo nếp bằng ${f} số gạo tẻ. Cửa hàng có bao nhiêu ki-lô-gam gạo ${lon ? "tẻ" : "nếp"}?`, "kg"],
+        [`Một cửa hàng có ${vs(t)} kg gạo nếp và gạo tẻ. Số gạo nếp bằng ${f} số gạo tẻ. Cửa hàng có bao nhiêu ki-lô-gam gạo ${lon ? "tẻ" : "nếp"}?`, "kg"],
         [`Khu vườn có ${t} cây cam và cây chanh. Số cây cam bằng ${f} số cây chanh. Có bao nhiêu cây ${lon ? "chanh" : "cam"}?`, "cây"],
-        [`Hai bể chứa ${t} lít nước. Lượng nước ở bể nhỏ bằng ${f} lượng nước ở bể to. Bể ${lon ? "to" : "nhỏ"} chứa bao nhiêu lít nước?`, "lít"],
-      ] as const);
+        [`Hai bể chứa ${vs(t)} lít nước. Lượng nước ở bể nhỏ bằng ${f} lượng nước ở bể to. Bể ${lon ? "to" : "nhỏ"} chứa bao nhiêu lít nước?`, "lít"],
+      ] as const)[i];
       const kq = (lon ? b : a) * k;
       return giaiToan(de, kq, "Vẽ sơ đồ theo số phần, tìm giá trị một phần rồi tìm số cần hỏi.", [`${a} + ${b} = ${p} (phần)`, ...((lon ? b : a) === 1 ? [`${vs(t)} : ${p} = ${k} (${dv})`] : [`${vs(t)} : ${p} = ${k}`, `${k} × ${lon ? b : a} = ${vs(kq)} (${dv})`])], { donVi: dv, ketQuaCan: [k] });
     },

@@ -26,6 +26,12 @@ export const sDuLieuHinh = z.discriminatedUnion("loai", [
   z.object({ loai: z.literal("hinh-tron"), ghi: z.enum(["r", "d"]), so: chu }),
   z.object({ loai: z.literal("ten-hinh-tron"), danhDau: z.enum(["tam", "ban-kinh", "duong-kinh"]) }),
   z.object({ loai: z.literal("hop"), dai: chu, rong: chu, cao: chu }),
+  /** Hình khai triển: các ô vuông trên lưới [cột, hàng], tính từ góc trên bên trái */
+  z.object({ loai: z.literal("khai-trien"), o: z.array(z.tuple([so, so])).min(1) }),
+  /** Hình khai triển của hình trụ: hình chữ nhật có một cạnh bằng chu vi đáy, hai hình tròn dính hai cạnh đó. Chỉ cần tỉ lệ, không ghi số */
+  z.object({ loai: z.literal("khai-trien-tru"), duongKinh: so, cao: so }),
+  /** Hình khai triển của hình hộp chữ nhật: 6 mặt dính nhau đúng tỉ lệ. Có donVi thì ghi số đo lên hình */
+  z.object({ loai: z.literal("khai-trien-hop"), dai: so, rong: so, cao: so, donVi: chu.optional() }),
   z.object({ loai: z.literal("gap-khuc"), doan: z.array(so), donVi: chu }),
   z.object({ loai: z.literal("trung-diem"), dai: so, donVi: chu, tai: so }),
   z.object({ loai: z.literal("bang"), cot: z.array(chu), hang: z.array(z.array(chu)) }),
@@ -83,18 +89,21 @@ export const sCauHoi = z.discriminatedUnion("dang", [
   z.object({ ...sChung, dang: z.literal("dong-ho"), buocPhut: so, dapAn: z.object({ gio: so, phut: so }) }),
   /**
    * Tự luận Toán, chấm bằng luật (không AI): bé viết từng dòng phép tính rồi đáp số. TraLoi là string[], phần tử cuối là đáp số.
-   * Máy tính lại từng dòng ("12 + 5 = 18" sai), kiểm tra `ketQuaCan` có xuất hiện và đáp số bằng `dapAn`. Cách giải khác vẫn đúng nếu các dòng đúng và đáp số đúng.
+   * Máy tính lại từng dòng ("12 + 5 = 18" sai) và kiểm đáp số bằng `dapAn`; thiếu `ketQuaCan` thì chỉ nhắc. Cách giải khác vẫn đúng nếu các dòng đúng và đáp số đúng.
    */
   z.object({ ...sChung, dang: z.literal("giai-toan"), dapAn: chu, donVi: chu.optional(), ketQuaCan: z.array(chu).optional() }),
   /**
    * Tự luận Tiếng Việt, Tiếng Anh: bé viết câu hoặc đoạn ngắn. TraLoi là string.
-   * Máy chỉ kiểm hình thức và từ khoá (số từ, viết hoa đầu câu, dấu cuối câu, mỗi tiêu chí có ít nhất một từ trong mỗi nhóm), KHÔNG hiểu nghĩa. `dapAn` là câu mẫu để bé xem sau khi làm.
+   * Máy chỉ kiểm hình thức và từ khoá (số từ, viết hoa đầu câu, dấu cuối câu, mỗi tiêu chí có ít nhất một từ trong mỗi nhóm), KHÔNG hiểu nghĩa.
+   * Tiêu chí `chiNhac`: từ gợi ý không thể kể hết (con vật, đồ dùng...), thiếu thì chỉ nhắc xem lại chứ không chấm sai. Không có `chiNhac` thì bắt buộc, chỉ dùng cho từ mà đề nêu rõ.
+   * `dauCuoi`: đề yêu cầu đúng một loại dấu cuối bài. `soCau`: số câu ít nhất. `dapAn` là câu mẫu để bé xem sau khi làm.
    */
   z.object({
     ...sChung, dang: z.literal("viet-cau"), dapAn: chu.min(1),
     toiThieuTu: so, toiDaTu: so.optional(),
-    tieuChi: z.array(z.object({ ten: chu.min(1), nhom: z.array(z.array(chu.min(1)).min(1)).min(1) })).min(1),
+    tieuChi: z.array(z.object({ ten: chu.min(1), nhom: z.array(z.array(chu.min(1)).min(1)).min(1), chiNhac: z.boolean().optional() })).min(1),
     vietHoaDauCau: z.boolean().optional(), dauCuoiCau: z.boolean().optional(),
+    dauCuoi: z.enum([".", "?", "!"]).optional(), soCau: so.optional(),
   }),
 ]);
 export type CauHoi = z.infer<typeof sCauHoi>;

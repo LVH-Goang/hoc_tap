@@ -81,6 +81,14 @@
       { "tieuDe": "Tháng và năm", "chu": "1 năm có 12 tháng.\nTháng 4, 6, 9, 11 có 30 ngày. Tháng 2 có 28 hoặc 29 ngày.\nCác tháng còn lại có 31 ngày." },
       { "tieuDe": "Đổi rồi mới tính", "chu": "Túi có 600 g đường. Thêm bao nhiêu gam nữa để được 1 kg?\n1 kg = 1 000 g\n1 000 − 600 = 400 (g)" }
     ] },
+  { "ma": "T3-14", "lop": 3, "mon": "Toán", "chuDe": "Hình học và đo lường", "ten": "Khối lập phương, khối hộp chữ nhật", "mucTieu": ["Biết khối có mấy mặt, mấy đỉnh, mấy cạnh", "Biết mỗi mặt của khối là hình gì"], "baiTruoc": ["T1-06", "T3-10"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Mặt, cạnh, đỉnh", "chu": "Mặt là phần phẳng của khối.\nCạnh là đường nối hai đỉnh, nơi hai mặt gặp nhau.\nĐỉnh là chỗ nhọn, nơi ba cạnh gặp nhau.", "hinh": { "loai": "cac-hinh", "hinh": ["lap-phuong"] } },
+      { "tieuDe": "Khối lập phương", "chu": "Khối lập phương có 6 mặt, 8 đỉnh, 12 cạnh.\nCác mặt đều là hình vuông, 12 cạnh dài bằng nhau.", "hinh": { "loai": "cac-hinh", "hinh": ["lap-phuong"] } },
+      { "tieuDe": "Khối hộp chữ nhật", "chu": "Khối hộp chữ nhật cũng có 6 mặt, 8 đỉnh, 12 cạnh.\nCác mặt là hình chữ nhật. Hai mặt đối diện bằng nhau.\nTrong hình có 4 cạnh dài 8 cm, 4 cạnh dài 5 cm, 4 cạnh dài 3 cm.", "hinh": { "loai": "hop", "dai": "8 cm", "rong": "5 cm", "cao": "3 cm" } },
+      { "tieuDe": "Đếm cho khỏi sót", "chu": "Mặt: trên và dưới, trước và sau, trái và phải. 2 + 2 + 2 = 6\nĐỉnh: 4 ở trên, 4 ở dưới. 4 + 4 = 8\nCạnh: 4 ở trên, 4 ở dưới, 4 cạnh đứng. 4 + 4 + 4 = 12" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Nhìn hình vẽ con chỉ thấy 3 mặt. Còn 3 mặt bị khuất ở phía sau.\nĐừng nhầm 8 đỉnh với 12 cạnh.", "hinh": { "loai": "cac-hinh", "hinh": ["hop"] } }
+    ] },
   { "ma": "T3-12", "lop": 3, "mon": "Toán", "chuDe": "Số liệu và bài toán", "ten": "Bảng số liệu và khả năng", "mucTieu": ["Đọc và so sánh số trong bảng", "Nêu các khả năng khi tung đồng xu, lấy bóng"], "baiTruoc": ["T2-10", "T3-03"], "trangThai": "cho-duyet",
     "baiGiang": [
       { "tieuDe": "Đọc bảng", "chu": "Muốn biết lớp 3B trồng bao nhiêu cây, con tìm hàng 3B rồi nhìn sang bên phải.\nLớp 3B trồng 32 cây.", "hinh": { "loai": "bang", "cot": ["Lớp", "Số cây"], "hang": [["3A", "25"], ["3B", "32"], ["3C", "28"]] } },

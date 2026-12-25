@@ -5,16 +5,17 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { BAI } from "../src/noi-dung";
+import { tienDoMoi } from "../src/luu-tru/kieu-luu";
 import { cauCong, cauDangLam, datPinLanDau, dienTraLoi, docCaiDat, docKho, ghiKho, moCong, taoBe } from "./chung";
 
 // ---------- Cổng ----------
 const tieuDe = (page: Page, ten: string) => page.getByRole("heading", { name: ten, level: 1 });
 const thanhDau = (page: Page) => page.getByRole("navigation", { name: "Điều hướng" });
-const quayLai = (page: Page) => thanhDau(page).getByRole("link", { name: "← Quay lại", exact: true });
-const trangChu = (page: Page) => thanhDau(page).getByRole("link", { name: "Trang chủ", exact: true });
+const quayLai = (page: Page) => thanhDau(page).getByRole("link", { name: "Quay lại", exact: true });
+const trangChu = (page: Page) => thanhDau(page).getByRole("link", { name: "Khu vườn của em, về trang chủ" });
 /** Đi từ màn chọn bé vào góc phụ huynh, như phụ huynh thật */
 async function vaoGoc(page: Page) {
-  await page.goto("/#/");
+  await page.goto("/");
   await page.getByRole("link", { name: "Phụ huynh" }).click();
   await moCong(page);
   await expect(tieuDe(page, "Góc phụ huynh")).toBeVisible();
@@ -25,7 +26,7 @@ const oPin = (page: Page) => page.getByLabel("Mã PIN 4 số", { exact: true });
 const nutMo = (page: Page) => page.getByRole("button", { name: "Mở", exact: true });
 const thuPin = async (page: Page, pin: string) => { await oPin(page).fill(pin); await nutMo(page).click(); };
 async function toiCong(page: Page) {
-  await page.goto("/#/");
+  await page.goto("/");
   await page.getByRole("link", { name: "Phụ huynh" }).click();
   await expect(tieuDe(page, "Dành cho phụ huynh")).toBeVisible();
 }
@@ -160,10 +161,79 @@ test("cổng PIN: quên PIN thì nhập mã khôi phục và đặt PIN mới; m
   await expect(page.getByRole("alert")).toContainText("PIN chưa đúng.");
 });
 
+/** Ở cổng: Quên PIN, mất cả mã khôi phục, xin bỏ PIN. Dừng ở lời báo đang chờ. */
+async function xinBoPin(page: Page) {
+  await page.getByRole("button", { name: "Quên PIN?" }).click();
+  await page.getByRole("button", { name: "Mất cả mã khôi phục" }).click();
+  await page.getByRole("button", { name: "Xin bỏ mã PIN" }).click();
+  await expect(page.getByRole("status").filter({ hasText: "Đang chờ bỏ mã PIN." })).toBeVisible();
+}
+const GIO = 3600_000, PHUT = 60_000;
+
+test("xin bỏ PIN: chưa đủ 24 giờ thì vẫn hỏi PIN cũ; đủ 24 giờ thì đặt được PIN mới, bé và tiến độ còn nguyên", async ({ page }) => {
+  await page.clock.install();
+  await taoBe(page, 3, "Bi");
+  await toiCong(page); await datPinLanDau(page, "4821");
+  await page.reload();
+  const truoc = { be: await docKho(page, "be"), tienDo: await docKho(page) };
+  await xinBoPin(page);
+  // Còn 2 phút nữa mới đủ: cổng vẫn hỏi PIN và nói đang chờ, không cho đặt PIN mới
+  await page.clock.fastForward(24 * GIO - 2 * PHUT);
+  await page.reload();
+  expect(await cauCong(page), "chưa đủ 24 giờ mà đã bỏ PIN").toBe("doc");
+  await expect(page.getByRole("status").filter({ hasText: "Đang chờ bỏ mã PIN." })).toBeVisible();
+  await thuPin(page, "1111");
+  await expect(page.getByRole("alert")).toContainText("PIN chưa đúng.");
+  // Đủ 24 giờ
+  await page.clock.fastForward(3 * PHUT);
+  await page.reload();
+  expect(await cauCong(page), "đủ 24 giờ thì phải cho đặt PIN mới").toBe("dat");
+  await expect(page.getByText("Đã hết 24 giờ chờ, mã PIN cũ được bỏ. Đặt PIN mới nhé.")).toBeVisible();
+  await expect(tieuDe(page, "Góc phụ huynh")).toHaveCount(0); // bỏ PIN không phải là vào thẳng
+  await datPinLanDau(page, "7350");
+  await expect(tieuDe(page, "Góc phụ huynh")).toBeVisible();
+  // PIN cũ hết dùng, PIN mới dùng được và không bị yêu cầu cũ xoá mất
+  await page.clock.fastForward(25 * GIO);
+  await page.reload();
+  await thuPin(page, "4821");
+  await expect(page.getByRole("alert")).toContainText("PIN chưa đúng.");
+  await thuPin(page, "7350");
+  await expect(tieuDe(page, "Góc phụ huynh")).toBeVisible();
+  expect({ be: await docKho(page, "be"), tienDo: await docKho(page) }).toEqual(truoc);
+});
+
+test("xin bỏ PIN rồi nhập đúng PIN trong lúc chờ: yêu cầu bị huỷ, có báo, sau 24 giờ PIN vẫn còn", async ({ page }) => {
+  await page.clock.install();
+  await taoBe(page, 3, "Bi");
+  await toiCong(page); await datPinLanDau(page, "4821");
+  await page.reload();
+  await xinBoPin(page);
+  await page.clock.fastForward(10 * GIO);
+  await page.reload();
+  // Nhập sai không huỷ yêu cầu
+  await thuPin(page, "1111");
+  await expect(page.getByRole("alert")).toContainText("PIN chưa đúng.");
+  await expect(page.getByRole("status").filter({ hasText: "Đang chờ bỏ mã PIN." })).toBeVisible();
+  await thuPin(page, "4821");
+  const bao = page.getByRole("dialog", { name: "Yêu cầu bỏ mã PIN" });
+  await expect(bao).toContainText("Có người đã xin bỏ mã PIN trên máy này. Yêu cầu đã được huỷ.");
+  await bao.getByRole("button", { name: "Đã hiểu" }).click();
+  await expect(bao).toBeHidden();
+  await expect(tieuDe(page, "Góc phụ huynh")).toBeVisible();
+  // Quá hạn của yêu cầu cũ: vẫn hỏi PIN, không còn dòng chờ, và chỉ báo một lần
+  await page.clock.fastForward(15 * GIO);
+  await page.reload();
+  expect(await cauCong(page), "yêu cầu đã huỷ mà PIN vẫn bị bỏ").toBe("doc");
+  await expect(page.getByText("Đang chờ bỏ mã PIN.")).toHaveCount(0);
+  await thuPin(page, "4821");
+  await expect(tieuDe(page, "Góc phụ huynh")).toBeVisible();
+  await expect(bao).toHaveCount(0);
+});
+
 test("mở thẳng địa chỉ hay tải lại màn phụ huynh đều phải qua cổng", async ({ page }) => {
   await taoBe(page, 2, "Bi");
   for (const [duong, ten] of [["/phu-huynh", "Góc phụ huynh"], ["/phu-huynh/bao-cao", "Báo cáo học tập"], ["/phu-huynh/phieu", "Phiếu bài tập"], ["/phu-huynh/du-lieu", "Sao lưu và xoá dữ liệu"]]) {
-    await page.goto(`/#${duong}`); await page.reload();
+    await page.goto(duong); await page.reload();
     await expect(tieuDe(page, "Dành cho phụ huynh"), duong).toBeVisible();
     await expect(tieuDe(page, ten), duong).toHaveCount(0);
     await expect(quayLai(page), duong).toBeVisible();
@@ -177,7 +247,7 @@ test("mở thẳng địa chỉ hay tải lại màn phụ huynh đều phải q
 
 test("không tạo được hai bé trùng tên và hình; đổi hình hoặc đổi tên thì được", async ({ page }) => {
   await taoBe(page, 3, "Bi");
-  await page.goto("/#/be-moi");
+  await page.goto("/be-moi");
   const conVat = page.getByRole("group", { name: "Con chọn bạn nào?" }).getByRole("radio");
   const lop = page.getByRole("group", { name: "Con học lớp mấy?" });
   await lop.getByText("5", { exact: true }).click(); // bé chạm vào ô số, nút radio nằm khuất dưới ô
@@ -188,24 +258,48 @@ test("không tạo được hai bé trùng tên và hình; đổi hình hoặc �
   await conVat.first().check({ force: true });
   await page.getByRole("button", { name: "Vào vườn" }).click();
   await expect(page.getByRole("alert")).toContainText("Đã có bé Bi · Lớp 3");
-  await expect(page).toHaveURL(/#\/be-moi$/);
+  await expect(page).toHaveURL(/\/be-moi$/);
   expect(await docKho(page, "be")).toHaveLength(1);
   await conVat.nth(1).check({ force: true });
   await expect(page.getByRole("alert")).toHaveCount(0);
   await page.getByRole("button", { name: "Vào vườn" }).click();
-  await page.waitForURL(/#\/vuon/);
+  await page.waitForURL(/\/vuon/);
   await expect.poll(async () => (await docKho(page, "be")).length).toBe(2);
 });
 
 test("máy chưa có bé vẫn vào được góc phụ huynh", async ({ page }) => {
   await page.goto("/");
-  await expect(page).toHaveURL(/#\/be-moi$/);
+  await expect(page).toHaveURL(/\/be-moi$/);
   await page.getByRole("link", { name: "Phụ huynh" }).click();
   await moCong(page);
   await expect(tieuDe(page, "Góc phụ huynh")).toBeVisible();
   await expect(page.getByText("Chưa có hồ sơ bé nào.")).toBeVisible();
   await page.getByRole("link", { name: "Sao lưu và xoá dữ liệu" }).click();
   await expect(page.getByText("Chọn file", { exact: true })).toBeVisible();
+});
+
+test("đổi lớp chỉ có ở góc phụ huynh, không có trong menu hồ sơ của bé; đổi lớp giữ nguyên tiến độ", async ({ page }) => {
+  await taoBe(page, 3, "Bi");
+  // Bé mới chưa học thì chưa có dòng tiến độ nào, nên đặt sẵn 7 sao để có thứ mà giữ
+  await ghiKho(page, "tienDo", { ...tienDoMoi((await docCaiDat(page))[0].beId), sao: 7 });
+  await page.goto("/vuon");
+  await page.getByRole("button", { name: "Hồ sơ của Bi, Lớp 3" }).click();
+  const hop = page.getByRole("dialog", { name: /Bi/ });
+  await expect(hop.getByRole("link", { name: "Đổi hồ sơ" })).toBeVisible();
+  await expect(hop.getByText(/Đổi lớp|lên lớp/)).toHaveCount(0);
+  await expect(hop.getByRole("button", { name: /^(Lớp )?[1-5]$/ })).toHaveCount(0);
+  await hop.getByRole("button", { name: "Xong" }).click();
+  const truoc = (await docKho(page))[0];
+  await vaoGoc(page);
+  const nhom = page.getByRole("group", { name: "Lớp của Bi" });
+  await expect(nhom.getByRole("button", { name: "Lớp 3" })).toHaveAttribute("aria-pressed", "true");
+  await nhom.getByRole("button", { name: "Lớp 4" }).click();
+  await expect.poll(async () => (await docKho(page, "be"))[0].lop).toBe(4);
+  const sau = (await docKho(page))[0];
+  expect(sau.sao).toBe(7);
+  expect({ sao: sau.sao, bai: sau.bai }).toEqual({ sao: truoc.sao, bai: truoc.bai });
+  await page.goto("/vuon");
+  await expect(page.getByRole("button", { name: "Hồ sơ của Bi, Lớp 4" })).toBeVisible();
 });
 
 // ---------- Báo cáo ----------
@@ -216,7 +310,7 @@ const soLieu = (page: Page, nhan: string) => page.locator("dl > div").filter({ h
 test("báo cáo đếm đúng số câu, số câu đúng, phút học và lỗi từ lượt học thật", async ({ page }) => {
   await page.clock.install();
   await taoBe(page, 3, "Bi");
-  await page.goto("/#/bai/T3-10/lam");
+  await page.goto("/bai/T3-10/lam");
   const cacMauSai: string[] = [];
 
   // Câu 1: đúng ngay
@@ -265,7 +359,7 @@ test("báo cáo đếm đúng số câu, số câu đúng, phút học và lỗi
 test("báo cáo 7 và 30 ngày, hai bé không lẫn số của nhau, bé chưa học thì nói chưa có", async ({ page }) => {
   await taoBe(page, 3, "Bi");
   await taoBe(page, 3, "Na");
-  await page.goto("/#/vuon");
+  await page.goto("/vuon");
   const idNa = (await docCaiDat(page))[0].beId;
   const idBi = (await docKho(page, "be")).find((b) => b.bietDanh === "Bi").id;
   const ngayTruoc = (n: number) => { const d = new Date(); d.setDate(d.getDate() - n); return { ngay: d.toLocaleDateString("sv-SE"), luc: d.toISOString() }; };
@@ -310,7 +404,7 @@ test("đặt số phút mỗi ngày: hết giờ thì bé làm xong câu đang l
   await expect(page.getByText("Đã lưu", { exact: true })).toBeVisible();
   await expect.poll(async () => (await docKho(page, "be"))[0].phutMoiNgay).toBe(1);
 
-  await page.goto("/#/bai/T3-10/lam");
+  await page.goto("/bai/T3-10/lam");
   const c = await cauDangLam(page);
   await page.clock.fastForward("01:10");
   await dienTraLoi(page, c, false); await nop(page);
@@ -396,7 +490,7 @@ async function chupKho(page: Page): Promise<AnhKho> {
   return o;
 }
 async function lamVaiCau(page: Page, ma: string, so: number) {
-  await page.goto(`/#/bai/${ma}/lam`);
+  await page.goto(`/bai/${ma}/lam`);
   for (let i = 0; i < so; i++) {
     await expect(page.getByRole("img", { name: `Câu ${i + 1} trên 10` })).toBeVisible();
     await dienTraLoi(page, await cauDangLam(page), true); await nop(page);
@@ -462,7 +556,7 @@ test("xuất, xoá bé, nhập lại: dữ liệu trở về y nguyên, bé kia 
   expect(await chupKho(page)).toEqual(truoc);
 
   // Bé vừa nhập học tiếp được đúng chỗ
-  await page.goto("/#/"); await page.getByRole("button", { name: /Bi/ }).click();
+  await page.goto("/"); await page.getByRole("button", { name: /Bi/ }).click();
   // Sao chỉ tính khi bé không bấm quá nhanh, nên lấy đúng số đã lưu trước khi xoá
   await expect(page.getByLabel(`${truoc.tienDo.find((t) => t.beId === bi)!.sao} sao`, { exact: true })).toBeVisible();
   await expect(page.getByText("Hôm nay: 2/10 câu")).toBeVisible();
@@ -490,7 +584,7 @@ test("xoá tiến độ: giữ hồ sơ, mất việc học, tải lại vẫn m
   for (const k of ["traLoi", "luotHoc"] as const) expect(sau[k], k).toEqual(truoc[k].filter((x) => x.beId === bi));
   expect(sau.tienDo.find((t) => t.beId === bi)).toEqual(truoc.tienDo.find((t) => t.beId === bi));
   expect(sau.tienDo.find((t) => t.beId === na.id)).toBeUndefined();
-  await page.goto("/#/"); await page.getByRole("button", { name: /Na/ }).click();
+  await page.goto("/"); await page.getByRole("button", { name: /Na/ }).click();
   await expect(page.getByLabel("0 sao")).toBeVisible();
 });
 

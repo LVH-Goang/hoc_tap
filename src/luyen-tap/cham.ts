@@ -77,9 +77,17 @@ export function goiY(cau: CauHoi, traLoi: TraLoi): string {
     for (const [sai, lyDo] of Object.entries(cau.loiHayGap ?? {})) if (sai === go || bangNhau(sai, go)) return lyDo;
   }
   // Tự luận: nói đúng chỗ chưa được đầu tiên
-  if (cau.dang === "giai-toan" && Array.isArray(traLoi)) { const sai = chamGiaiToan(cau, traLoi).nhanXet.find((x) => !x.ok); if (sai) return sai.chu; }
+  if (cau.dang === "giai-toan" && Array.isArray(traLoi)) { const sai = chamGiaiToan(cau, traLoi).nhanXet.find((x) => !x.ok);
+    // Tính đúng mà đáp số sai là chọn sai phép tính hoặc còn thiếu bước: nhắc lại cách nghĩ
+    if (sai) return sai.chu.startsWith("Đáp số chưa đúng") ? `${sai.chu} ${cau.giaiThich[0]}` : sai.chu; }
   if (cau.dang === "viet-cau" && typeof traLoi === "string") { const sai = chamVietCau(cau, traLoi).nhanXet.find((x) => !x.ok); if (sai) return sai.chu; }
   return cau.giaiThich[0];
+}
+
+/** Câu trả lời để lưu lâu dài và đồng bộ. Bài viết là chữ tự do của trẻ, có thể có tên hay chuyện riêng, nên chỉ lưu số từ. */
+export function traLoiDeLuu(cau: CauHoi, traLoi: TraLoi): string {
+  if (cau.dang === "viet-cau") return `(bài viết ${String(traLoi).trim().split(/\s+/).filter(Boolean).length} từ)`;
+  return typeof traLoi === "string" ? traLoi : JSON.stringify(traLoi);
 }
 
 export function vietDapAn(cau: CauHoi): string {

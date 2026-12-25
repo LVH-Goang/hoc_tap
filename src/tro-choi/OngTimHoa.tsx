@@ -1,19 +1,18 @@
 /** Trò chơi "Ong tìm hoa": so sánh hai bên rồi đưa ong tới bông mang dấu đúng. */
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { Link } from "react-router";
 import { maMoi } from "../luu-tru/kieu-luu";
 import { ngayCua } from "../luyen-tap/lich-on";
 import { hetGio } from "../luyen-tap/luot";
 import { tiengDung, useDocTo } from "../thanh-phan/am-thanh";
 import { ChuToan } from "../thanh-phan/ChuToan";
-import { HetGio } from "../thanh-phan/TrangThai";
-import { BieuTuong, DenGoiY, MAU, Sao } from "../thanh-phan/Ve";
+import { BieuTuong, DenGoiY, Sao } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
 import { DAU, SO_LUOT, taoVanOng, TEN_DAU, type Dau, type Luot } from "./ong-logic";
-import { dauMan, useGhiTroChoi } from "./useGhiTroChoi";
+import { DauTro, ManKet, ManMo } from "./KhungTro";
+import { MAU, net } from "./mau";
+import { useGhiTroChoi } from "./useGhiTroChoi";
 import "./OngTimHoa.css";
 
-const net = { stroke: MAU.muc, strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 /** Con ong, vẽ trong ô 72×60, đầu quay sang phải */
 const Ong = () => (
@@ -29,7 +28,7 @@ const Ong = () => (
     <path d="M51 40q5 5 10 0" fill="none" />
   </>
 );
-const MAU_HOA = [MAU.qua, MAU.troi, MAU.sao];
+const MAU_HOA = [MAU.qua, MAU.tim, MAU.sao];
 /** Bông hoa sáu cánh có thân và lá, dấu nằm giữa nhuỵ. Ô vẽ 100×140. */
 const Hoa = ({ dau, mau }: { dau: string; mau: string }) => (
   <>
@@ -42,16 +41,16 @@ const Hoa = ({ dau, mau }: { dau: string; mau: string }) => (
 );
 const Nen = () => (
   <svg className="oh-doi" viewBox="0 0 400 90" preserveAspectRatio="none" aria-hidden="true">
-    <path d="M0 50C50 14 130 20 190 52s140-6 210-30v68H0z" fill="#cfe3da" />
+    <path d="M0 50C50 14 130 20 190 52s140-6 210-30v68H0z" fill={MAU["la-non"]} />
     <path d="M0 74c80-22 150-14 220 0s120-2 180-14v30H0z" fill={MAU.la} />
   </svg>
 );
 
 export const tranhOngTimHoa: ReactNode = <>
-  <path d="M0 104q70-24 130-4t110-12v42H0z" fill={MAU.la} />
-  <path d="M0 116h240v14H0z" fill={MAU.dat} />
+  <path d="M-360 98q60-26 120-6t120-6t120 6t120-6t120 6t120-6t120 6v400H-360z" fill={MAU["la-non"]} />
+  <path d="M-400 118h1040v400H-400z" fill={MAU.dat} />
   <g transform="translate(18 34) scale(.66)"><Hoa dau="<" mau={MAU.qua} /></g>
-  <g transform="translate(90 40) scale(.66)"><Hoa dau="=" mau={MAU.troi} /></g>
+  <g transform="translate(90 40) scale(.66)"><Hoa dau="=" mau={MAU.tim} /></g>
   <g transform="translate(160 30) scale(.68)"><Hoa dau=">" mau={MAU.sao} /></g>
   <path d="M24 34c20-22 46 8 62-10s20-8 24-6" fill="none" strokeDasharray="4 7" />
   <g transform="translate(108 0) scale(.82)"><Ong /></g>
@@ -72,37 +71,18 @@ export function OngTimHoa() {
   const batDau = () => { saoDau.current = td.sao; datVan(taoVan(be.lop)); datI(0); datDung([]); datXong(false); };
 
   if (!van) return (
-    <section className="van oh-mo">
-      <div className="van-khung">
-        <div className="oh-canh-mo"><Nen /><svg viewBox="0 0 320 170" {...net} aria-hidden="true">
-          {DAU.map((d, k) => <g key={d} transform={`translate(${10 + k * 105} 40) scale(.92)`}><Hoa dau={d} mau={MAU_HOA[k]} /></g>)}
-          <g transform="translate(128 0) scale(.9)"><Ong /></g>
-        </svg></div>
-        <h2>Đưa ong tới {SO_LUOT} bông hoa nhé!</h2>
-        <p>So hai bên, rồi chạm bông hoa có dấu đúng.</p>
-        <button className="nut chinh to" onClick={batDau}>Thả ong</button>
-      </div>
-    </section>
+    <ManMo ten="Ong tìm hoa" tranh={<svg viewBox="0 0 240 130" {...net} strokeWidth="2" aria-hidden="true">{tranhOngTimHoa}</svg>} tieuDe={<>Đưa ong tới {SO_LUOT} bông hoa nhé!</>}>
+      <p>So hai bên, rồi chạm bông hoa có dấu đúng.</p>
+      <button className="nut chinh to" onClick={batDau}>Thả ong</button>
+    </ManMo>
   );
   if (xong) {
     const tot = dung.filter(Boolean).length;
     return (
-      <section className="van oh-mo" aria-live="polite">
-        <div className="van-khung">
-          <div className="oh-canh-mo"><Nen /><svg viewBox="0 0 320 170" {...net} aria-hidden="true">
-            {DAU.map((d, k) => <g key={d} transform={`translate(${10 + k * 105} 40) scale(.92)`}><Hoa dau={d} mau={MAU_HOA[k]} /></g>)}
-            <g transform="translate(128 0) scale(.9)"><Ong /></g>
-          </svg></div>
-          <h2 ref={dauMan} tabIndex={-1}>Ong về tổ rồi!</h2>
-          <p className="oh-diem">Con chọn đúng ngay <b>{tot}/{dung.length}</b> bông</p>
-          <p className="oh-diem oh-sao"><Sao />Thêm <b>{td.sao - saoDau.current}</b> sao</p>
-          {tot < dung.length && <p>Vườn sẽ nhắc con ôn lại chỗ chưa đúng.</p>}
-          {het() ? <HetGio veVuon /> : <>
-            <button className="nut chinh to" onClick={batDau}>Chơi thêm một ván</button>
-            <Link className="nut phu" to="/tro-choi">Trò khác</Link>
-          </>}
-        </div>
-      </section>
+      <ManKet ten="Ong tìm hoa" kq={dung} tong={SO_LUOT} dat={false} tieuDe="Ong về tổ rồi!" tranh={<svg viewBox="0 0 240 130" {...net} strokeWidth="2" aria-hidden="true">{tranhOngTimHoa}</svg>}
+        diem={<>Con chọn đúng ngay <b>{tot}/{dung.length}</b> bông</>} sao={td.sao - saoDau.current} nghi={het()} nut="Chơi thêm một ván" choiLai={batDau}>
+        {tot < dung.length && <p>Vườn sẽ nhắc con ôn lại chỗ chưa đúng.</p>}
+      </ManKet>
     );
   }
   const cuoi = i + 1 >= SO_LUOT || het();
@@ -144,7 +124,9 @@ function VuonHoa({ so, van, dung, doc, cuoi, tiep }: { so: number; van: Van; dun
   const dai = Math.max(c.trai.length, c.phai.length);
 
   return (
-    <section className="van oh" data-dang-choi onKeyDown={phim}>
+    <>
+    <DauTro ten="Ong tìm hoa" buoc={<>Bông {so + 1}/{SO_LUOT}</>} kq={dung} tong={SO_LUOT} nhan={`Bông ${so + 1} trong ${SO_LUOT}`} />
+    <section className="van hai-cot-tro oh" data-dang-choi onKeyDown={phim}>
       <div className="van-khung oh-de">
         <div className="oh-hang">
           <h2 ref={dau} tabIndex={-1}>Chọn bông hoa đúng</h2>
@@ -155,33 +137,30 @@ function VuonHoa({ so, van, dung, doc, cuoi, tiep }: { so: number; van: Van; dun
           <span className="oh-o" data-kq={xong ? "dung" : undefined}>{xong ? c.dapAn : "?"}</span>
           <p><span><ChuToan>{c.phai}</ChuToan></span></p>
         </div>
-        <ol className="oh-tien" aria-label={`Bông ${so + 1} trong ${SO_LUOT}`}>
-          {Array.from({ length: SO_LUOT }, (_, k) => <li key={k} data-tt={k < dung.length ? (dung[k] ? "ngay" : "sau") : k === so && xong ? (sai.length ? "sau" : "ngay") : undefined} data-dang={k === so || undefined} />)}
-        </ol>
+        <div aria-live="polite" className="oh-phan-hoi">
+          {!xong && sai.length > 0 && <div className="loi goi-y"><DenGoiY /><div><b>Thử lại nhé</b>
+            {(sai.length > 1 ? c.giaiThich : c.giaiThich.slice(0, 1)).map((g) => <p key={g}><ChuToan>{g}</ChuToan></p>)}</div></div>}
+          {xong && <div className="loi dung"><Sao co={40} /><div><b><BieuTuong ten="dung" /> Đúng rồi!</b><p><ChuToan>{`${c.trai} ${c.dapAn} ${c.phai}`}</ChuToan></p></div></div>}
+        </div>
+        {xong && <button type="button" ref={nutTiep} className="nut chinh to" onClick={() => tiep(!sai.length)}>{cuoi ? "Về tổ" : "Bông tiếp theo"}</button>}
       </div>
 
       <div className="oh-vuon">
         <Nen />
         <div className="oh-bay" style={{ left: `${((o < 0 ? 1 : o) + 0.5) * (100 / 3)}%` }} data-dau={o >= 0 || undefined} aria-hidden="true">
-          <svg viewBox="0 0 72 60" {...net}><Ong /></svg>
+          <svg viewBox="0 0 72 60" {...net} strokeWidth="2"><Ong /></svg>
         </div>
         <div className="oh-luong" role="group" aria-label="Chọn bông hoa mang dấu đúng">
           {DAU.map((d, k) => {
             const tt = xong && d === c.dapAn ? "dung" : sai.includes(d) ? "sai" : undefined;
             return <button type="button" key={d} data-tt={tt} aria-disabled={xong || sai.includes(d) || undefined} onClick={() => chon(d)} aria-label={`Dấu ${TEN_DAU[d]}${tt === "sai" ? ", chưa đúng" : ""}`}>
-              <svg viewBox="0 0 100 140" {...net} aria-hidden="true"><Hoa dau={d} mau={MAU_HOA[k]} /></svg>
+              <svg viewBox="0 0 100 140" {...net} strokeWidth="2" aria-hidden="true"><Hoa dau={d} mau={MAU_HOA[k]} /></svg>
               <span>{tt === "dung" && <BieuTuong ten="dung" co={18} />}{tt === "sai" && <BieuTuong ten="sai" co={16} />}{TEN_DAU[d]}</span>
             </button>;
           })}
         </div>
       </div>
-
-      <div aria-live="polite" className="oh-phan-hoi">
-        {!xong && sai.length > 0 && <div className="loi goi-y"><DenGoiY /><div><b>Thử lại nhé</b>
-          {(sai.length > 1 ? c.giaiThich : c.giaiThich.slice(0, 1)).map((g) => <p key={g}><ChuToan>{g}</ChuToan></p>)}</div></div>}
-        {xong && <div className="loi dung"><Sao co={40} /><div><b><BieuTuong ten="dung" /> Đúng rồi!</b><p><ChuToan>{`${c.trai} ${c.dapAn} ${c.phai}`}</ChuToan></p></div></div>}
-      </div>
-      {xong && <button type="button" ref={nutTiep} className="nut chinh to" onClick={() => tiep(!sai.length)}>{cuoi ? "Về tổ" : "Bông tiếp theo"}</button>}
     </section>
+    </>
   );
 }

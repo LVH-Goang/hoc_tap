@@ -1,6 +1,6 @@
 // Máy dùng chung: màn "Hồ sơ của các bé" không được hiện bé của tài khoản khác, để không bị sửa hay xoá nhầm.
 import { expect, test, type Page } from "@playwright/test";
-import { KHOA_PHIEN, dangNhapUI, dem, docKho, lamMotLuot, moMan, rest, taoBeCoDuLieu, taoNguoiDung } from "./chung";
+import { KHOA_PHIEN, dangNhapUI, dem, docKho, lamMotLuot, moMan, rest, taoBeCoDuLieu, taoNguoiDung, quaCong } from "./chung";
 
 const HOP_KHAC = "Máy này còn dữ liệu học của tài khoản khác";
 const vaoChonBe = (page: Page) => expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?", level: 1 })).toBeVisible({ timeout: 20_000 });
@@ -9,7 +9,7 @@ const tieuDeThem = (page: Page) => page.getByRole("heading", { name: "Thêm bé"
 
 /** Đăng xuất ở màn Tài khoản, giữ dữ liệu trên máy */
 async function dangXuatGiu(page: Page) {
-  await page.evaluate(() => { location.hash = "#/tai-khoan"; });
+  await page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(page);
   await expect(page.getByRole("heading", { name: "Tài khoản", exact: true, level: 1 })).toBeVisible({ timeout: 20_000 });
   await page.getByRole("button", { name: "Đăng xuất" }).click();
   await page.getByRole("button", { name: "Đăng xuất, giữ dữ liệu trên máy" }).click();

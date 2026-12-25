@@ -27,6 +27,8 @@ const tim = (page: Page) => page.evaluate(() => {
     const y = Math.min(Math.max(r.top + r.height / 2, 1), cao - 1), x = Math.min(Math.max(r.left + r.width / 2, 1), rong - 1);
     if (r.bottom < 0 || r.top > cao) continue; // chưa tới (cuộn mới thấy)
     const tren = document.elementFromPoint(x, y);
+    // Thanh đầu trang dính khi cuộn (chủ dự án yêu cầu): nút trôi dưới nó thì cuộn lên là thấy, không phải lỗi. Riêng ô đang được chọn thì không được khuất.
+    if (tren?.closest("nav.dau-ph") && scrollY > 0 && e !== document.activeElement) continue;
     if (tren && tren !== e && !e.contains(tren) && !tren.contains(e) && !(e.closest("label")?.contains(tren))) loi.push(`bị che bởi ${mo(tren)}: ${mo(e)}`);
   }
   return [...new Set(loi)];

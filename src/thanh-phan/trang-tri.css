@@ -1,36 +1,34 @@
 /* Đồ đang bày trong khung cảnh thẻ học tiếp */
 .cay-chau { position: relative; display: flex; }
 .do-chau { position: absolute; inset: 0; width: 100%; height: 100%; }
-.vuon .cay-dang-hoc { position: relative; align-self: stretch; justify-content: center; }
 .vuon .cay-dang-hoc > .con-vat, .vuon .cay-dang-hoc > .cay-chau { position: relative; z-index: 1; }
-.do-rao { position: absolute; z-index: 0; left: 50%; bottom: 4px; width: min(100% - 12px, 290px); height: 40px; transform: translateX(-50%); }
+.do-rao { position: absolute; z-index: 0; left: 50%; bottom: 0; width: min(100% - 12px, 290px); height: 40px; transform: translateX(-50%); }
 /* Bạn đứng dưới đất: hai góc, bạn thứ ba đứng trên đồi bên phải. Bướm bay ở góc trên. */
 .do-ban { position: absolute; z-index: 2; width: 42px; height: 42px; }
 .do-ban.cho-0 { left: 4px; bottom: 4px; }
 .do-ban.cho-1 { right: 4px; bottom: 4px; }
-.do-ban.cho-2 { right: 8px; bottom: 50px; }
-.do-ban.bay { left: 10%; top: -24px; }
-/* Điện thoại: thẻ "Học tiếp" nằm ngay dưới khung cảnh, nâng các bạn lên để chân không chạm mép thẻ */
-@media (max-width: 899px) { .do-ban.cho-0, .do-ban.cho-1 { bottom: 14px; } .do-ban.cho-2 { bottom: 60px; } }
+.do-ban.cho-2 { right: 8px; bottom: 56px; }
+.do-ban.bay { left: 10%; top: 14px; }
 
 /* Nút mở hộp đổi đồ: nút phụ, không tranh với nút Học tiếp */
-.nut-do { display: flex; align-items: center; justify-content: center; gap: 12px; width: 100%; max-width: 520px; align-self: center; min-height: 64px; padding: 4px var(--c2); border: 2px solid var(--muc); border-radius: 22px; background: var(--nen); font-weight: 800; }
-.nut-do:active { transform: translateY(3px); }
+.nut-do { display: flex; align-items: center; justify-content: flex-start; gap: 12px; width: 100%; max-width: 520px; align-self: center; min-height: 60px; padding: 2px 10px; border: 0; border-radius: 18px; background: none; font-weight: 800; }
+.nut-do:hover { background: #F6F4E8; }
+.nut-do:active { transform: translateY(1px); }
 
 .hop-hoi:has(.do-loai) { width: min(94vw, 600px); }
 .do-co { display: flex; align-items: center; justify-content: center; gap: 8px; margin: 2px 0 0; }
 .do-co b { font-size: 1.3em; }
 .do-loai h3 { margin: 0 0 8px; font-size: 1em; }
 .do-loai ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); gap: 10px; }
-.do-loai li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border-radius: 18px; background: var(--troi); text-align: center; line-height: 1.25; }
+.do-loai li { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px; border: 1px solid var(--vien); border-radius: 18px; background: var(--nen); text-align: center; line-height: 1.25; }
 .do-loai li[data-bay] { background: var(--la-nhat); box-shadow: inset 0 0 0 2.5px var(--la); }
 .do-loai li > b { flex: 1; font-size: .9em; }
-.do-hinh { display: grid; place-items: center; width: 100%; height: 72px; border-radius: 12px; background: var(--nen); }
-.do-nut { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; border: 2.5px solid var(--muc); border-radius: var(--bo); background: var(--nen); font-weight: 800; white-space: nowrap; }
+.do-hinh { display: grid; place-items: center; width: 100%; height: 72px; border-radius: 12px; background: var(--the); }
+.do-nut { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; min-height: 48px; border: 1.5px solid var(--vien-dam); border-radius: 30px; background: var(--the); font-weight: 800; white-space: nowrap; }
 .do-nut.hoi { background: var(--sao); }
-.do-nut[aria-disabled] { border-style: dashed; border-color: var(--vien); cursor: default; }
-.do-chan { display: flex; flex-direction: column; gap: 4px; text-align: center; }
-.do-chan p { min-height: 1.3em; line-height: 1.3; font-weight: 600; }
-.do-chan .nut { width: 100%; }
+.do-nut[aria-disabled] { border-style: dashed; border-color: var(--vien-dam); cursor: default; }
+.do-chan { flex: 1; display: flex; align-items: center; justify-content: flex-end; gap: 12px; }
+.do-chan p { flex: 1; min-width: 0; min-height: 1.3em; line-height: 1.3; font-weight: 600; }
+.do-chan .nut { flex: none; }
 
-.do-thieu { font-size: .85em; font-weight: 700; color: #2d4560; line-height: 1.2; }
+.do-thieu { font-size: .85em; font-weight: 700; color: var(--chu-phu); line-height: 1.2; }

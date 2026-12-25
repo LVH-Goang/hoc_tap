@@ -1,0 +1,43 @@
+/* Thanh đầu trang của bé: dải trắng hết bề ngang, viền dưới 1px, dính khi cuộn. Từ 900px có menu viên thuốc ở giữa. */
+.san > .khung-dau {
+  position: sticky; top: 0; z-index: 6; align-self: center; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 64px; padding-block: 8px;
+  border-image: linear-gradient(var(--the) calc(100% - 1px), var(--vien) 0) fill 0 // 0 100vw;
+}
+.trang.san > .khung-dau { margin-top: calc(-1 * var(--c2)); }
+.khung-dau .thuong-hieu { display: none; align-items: center; gap: 10px; font-size: 20px; font-weight: 800; color: var(--la); white-space: nowrap; }
+.khung-dau .dau-vuon { display: flex; align-items: center; gap: 8px; flex: 1; width: auto; max-width: none; margin: 0; padding: 0; min-width: 0; }
+.khung-dau .ten-be { display: flex; align-items: center; gap: 8px; flex: 0 1 auto; min-width: 0; min-height: 48px; margin-right: auto; padding: 2px 14px 2px 6px; border: 1.5px solid var(--vien-dam); border-radius: 30px; background: var(--the); font: inherit; font-size: 18px; color: inherit; text-align: left; line-height: 1.2; cursor: pointer; }
+.khung-dau .ten-be:hover, .khung-dau .so-sao:hover { background: #F1EFE2; }
+/* Hai dòng: biệt danh, rồi "Lớp N" chữ nhỏ hơn */
+.khung-dau .ten-be b { min-width: 0; overflow: visible; white-space: normal; overflow-wrap: anywhere; }
+.khung-dau .ten-be b span { display: block; font-size: 15px; font-weight: 600; color: var(--chu-phu); white-space: nowrap; }
+.khung-dau .ten-be .con-vat { width: 38px; height: 38px; }
+.khung-dau .ten-be > svg:last-child { flex: none; opacity: .7; }
+.khung-dau .so-sao { display: flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 12px; border: 0; border-radius: 24px; background: var(--vang); font: inherit; font-size: 18px; font-weight: 800; color: inherit; cursor: pointer; }
+@media (max-width: 379px) { .khung-dau .ten-be { font-size: 17px; padding-right: 8px; } .khung-dau .ten-be .con-vat { width: 32px; height: 32px; } .khung-dau .dau-vuon { gap: 6px; } .khung-dau .so-sao { padding: 0 8px; } }
+/* Điện thoại: bốn mục menu đáy đều nhau, tên mục không xuống dòng */
+@media (max-width: 479px) {
+  .thanh-chinh { gap: 2px; padding-inline: 4px; }
+  .thanh-chinh a { flex: 1 1 0; min-width: 0; font-size: 17px; white-space: nowrap; }
+}
+@media (max-width: 899px) { html:has(.khung-dau) { scroll-padding-top: 76px; } }
+@media (min-width: 900px) {
+  html:has(.khung-dau) { scroll-padding-top: 92px; }
+  .san.san > .khung-dau { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; width: var(--wrap); max-width: none; min-height: 72px; padding-inline: 0; }
+  .khung-dau .thuong-hieu { display: flex; }
+  .khung-dau .thanh-chinh { position: static; border: 0; background: none; padding: 0; gap: 4px; }
+  .khung-dau .thanh-chinh a { flex: none; flex-direction: row; gap: 8px; min-height: 48px; padding: 4px 16px; border-radius: 30px; font-size: 18px; white-space: nowrap; }
+  .khung-dau .thanh-chinh a:hover { background: #F1EFE2; }
+  .khung-dau .thanh-chinh a[aria-current] { background: var(--la); color: #fff; }
+  .khung-dau .dau-vuon { flex: none; justify-content: flex-end; }
+  .khung-dau .ten-be { flex: none; margin: 0; }
+  .khung-dau .ten-be b { width: max-content; max-width: 9em; }
+}
+@media (min-width: 900px) and (max-width: 1279px) {
+  .khung-dau .thuong-hieu { font-size: 0; gap: 0; }
+  .khung-dau .thanh-chinh a { padding-inline: 10px; gap: 6px; font-size: 17px; }
+}
+@media (min-width: 900px) and (max-width: 1049px) {
+  .khung-dau .thanh-chinh a { padding-inline: 7px; } .khung-dau .thanh-chinh a svg { width: 20px; height: 20px; }
+  .khung-dau .ten-be, .khung-dau .so-sao { font-size: 16px; } .khung-dau .dau-vuon { gap: 5px; }
+}

@@ -1,6 +1,5 @@
 /** Trò "Xếp câu": chạm từng tiếng theo thứ tự thành câu, mỗi tiếng đặt xuống là ếch nhảy thêm một lá sen. */
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { Link } from "react-router";
 import { maMoi } from "../luu-tru/kieu-luu";
 import { ngayCua } from "../luyen-tap/lich-on";
 import { hetGio } from "../luyen-tap/luot";
@@ -8,17 +7,18 @@ import { tiengDung, useDocTo } from "../thanh-phan/am-thanh";
 import { HetGio } from "../thanh-phan/TrangThai";
 import { BieuTuong, BinhTuoi, Cay, ConVat, DenGoiY } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
+import { DauTro, ManKet } from "./KhungTro";
+import { MAU, net } from "./mau";
 import { useGhiTroChoi } from "./useGhiTroChoi";
 import { soDungDau, taoVanXep, xepDung, type CauXep } from "./xep-cau-logic";
 import "./XepCau.css";
 
-const net = { stroke: "var(--muc)", strokeWidth: 2.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 
 const La = ({ x, y, r = 14, qua }: { x: number; y: number; r?: number; qua?: boolean }) =>
-  <path d={`M${x} ${y}l${r} ${-r * 0.28}a${r} ${r * 0.45} 0 1 1 ${-r * 0.45} ${-r * 0.12}z`} fill={qua ? "var(--la)" : "var(--la-nhat)"} />;
+  <path d={`M${x} ${y}l${r} ${-r * 0.28}a${r} ${r * 0.45} 0 1 1 ${-r * 0.45} ${-r * 0.12}z`} fill={qua ? MAU.la : MAU["la-non"]} />;
 const Hoa = ({ x, y }: { x: number; y: number }) => <g transform={`translate(${x} ${y})`}>
-  {[0, 72, 144, 216, 288].map((g) => <circle key={g} cy="-7" r="6" fill="var(--qua)" transform={`rotate(${g})`} />)}
-  <circle r="5" fill="var(--sao)" />
+  {[0, 72, 144, 216, 288].map((g) => <circle key={g} cy="-7" r="6" fill={MAU.qua} transform={`rotate(${g})`} />)}
+  <circle r="5" fill={MAU.sao} />
 </g>;
 
 /** Con suối: mỗi tiếng là một lá sen, ếch đứng ở lá của tiếng vừa đặt; đúng cả câu thì sang tới bờ hoa */
@@ -30,12 +30,12 @@ function Suoi({ so, dat, toi }: { so: number; dat: number; toi: boolean }) {
   const y = toi ? 20 : dat ? cao(dat) - 40 : 32;
   return (
     <svg className="xc-suoi" viewBox="0 0 360 92" aria-hidden="true" {...net}>
-      <rect x="-5" y="-5" width="370" height="102" fill="var(--troi)" stroke="none" />
-      <path d="M-5 48c40-8 80 6 125 0s90-10 130 0 80 4 115-2v51H-5z" fill="var(--nen)" opacity="0.55" stroke="none" />
+      <rect x="-5" y="-5" width="370" height="700" fill={MAU.troi} stroke="none" />
+      <path d="M-5 48c40-8 80 6 125 0s90-10 130 0 80 4 115-2v600H-5z" fill={MAU.nen} opacity="0.55" stroke="none" />
       <path d="M80 56q8-5 16 0M190 84q8-5 16 0M262 54q8-5 16 0" fill="none" />
       {Array.from({ length: so }, (_, i) => <La key={i} x={viTri(i + 1)} y={cao(i + 1)} r={Math.min(18, buoc * (soLe ? 0.75 : 0.46))} qua={i < dat} />)}
-      <path d="M-5 58c24-6 48 2 52 16 3 10-2 18-6 23H-5z" fill="var(--dat)" /><path d="M-5 58c24-6 48 2 52 16-18-6-36-6-52-1z" fill="var(--la)" />
-      <path d="M365 54c-28-8-56 2-58 20-2 10 4 18 10 23h48z" fill="var(--dat)" /><path d="M365 54c-28-8-56 2-58 20 18-8 38-8 58-3z" fill="var(--la)" />
+      <path d="M-5 58c24-6 48 2 52 16 3 10-2 18-6 23v600H-5z" fill={MAU.dat} /><path d="M-5 58c24-6 48 2 52 16-18-6-36-6-52-1z" fill={MAU.la} />
+      <path d="M365 54c-28-8-56 2-58 20-2 10 4 18 10 23v600h48z" fill={MAU.dat} /><path d="M365 54c-28-8-56 2-58 20 18-8 38-8 58-3z" fill={MAU.la} />
       <Hoa x={348} y={32} /><path d="M348 40v20" fill="none" />
       <g className="xc-ech" style={{ transform: `translate(${x - 22}px, ${y}px)` }}><ConVat ma="ech" co={44} /></g>
     </svg>
@@ -44,12 +44,12 @@ function Suoi({ so, dat, toi }: { so: number; dat: number; toi: boolean }) {
 
 /** Tranh ở thẻ trò chơi, vẽ trong ô 240×130 */
 export const tranhXepCau: ReactNode = <>
-  <path d="M0 78c40-8 80 6 120 0s80-8 120 0v52H0z" fill="var(--nen)" opacity="0.6" stroke="none" />
+  <path d="M-400 78H0c40-8 80 6 120 0s80-8 120 0h400v400H-400z" fill={MAU.troi} />
   <La x={52} y={106} r={30} qua /><La x={122} y={112} r={30} qua /><La x={194} y={102} r={30} />
   <g transform="translate(94 56)"><ConVat ma="ech" co={58} /></g>
   {[["Bé", 20, -8], ["đi", 96, 4], ["học.", 164, -5]].map(([t, x, g]) => <g key={t} transform={`rotate(${g} ${+x + 28} 32)`}>
-    <rect x={x as number} y="14" width="58" height="36" rx="10" fill="var(--nen)" />
-    <text x={+x + 29} y="39" fontSize="21" fontWeight="800" textAnchor="middle" fill="var(--muc)" stroke="none">{t}</text>
+    <rect x={x as number} y="14" width="58" height="36" rx="10" fill={MAU.nen} />
+    <text x={+x + 29} y="39" fontSize="21" fontWeight="800" textAnchor="middle" fill={MAU.muc} stroke="none">{t}</text>
   </g>)}
 </>;
 
@@ -66,8 +66,8 @@ function Van({ choiLai, vanMoi }: { choiLai: () => void; vanMoi: boolean }) {
   const [vi, datVi] = useState(0);
   const [kq, datKq] = useState<boolean[]>([]);
 
-  if (nghi) return <HetGio veVuon />;
-  if (vi >= cau.length) return <Xong dung={kq.filter(Boolean).length} tong={cau.length} choiLai={choiLai} />;
+  if (nghi) return <><DauTro ten="Xếp câu" /><HetGio veVuon /></>;
+  if (vi >= cau.length) return <Xong kq={kq} tong={cau.length} choiLai={choiLai} />;
   return <Cau key={vi} nhanTieuDiem={vi > 0 || vanMoi} c={cau[vi]} vi={vi} tong={cau.length} kq={kq} luotId={luotId}
     ghiKq={(d) => datKq((k) => [...k, d])}
     sang={() => {
@@ -129,22 +129,21 @@ function Cau({ nhanTieuDiem, c, vi, tong, kq, luotId, ghiKq, sang }: PropCau) {
   const tiep = () => { if (performance.now() - moKq.current >= 350) sang(); }; // bấm đúp không được bỏ qua đáp án
 
   return (
-    <section className="van xc" data-dang-choi onKeyDown={(e) => { if (e.key === "Backspace" && dat.length) { e.preventDefault(); bo(dat[dat.length - 1]); } }}>
+    <>
+    <DauTro ten="Xếp câu" buoc={`Câu ${vi + 1}/${tong}`} kq={kq} tong={tong} vt={vi} nhan={`Đã xếp đúng ngay ${kq.filter(Boolean).length} trên ${tong} câu`} />
+    <section className="van hai-cot-tro xc" data-dang-choi onKeyDown={(e) => { if (e.key === "Backspace" && dat.length) { e.preventDefault(); bo(dat[dat.length - 1]); } }}>
       <div className="xc-canh">
-        <Suoi so={c.the.length} dat={dat.length} toi={trung} />
-        <ol className="xc-moc" aria-label={`Đã xếp đúng ngay ${kq.filter(Boolean).length} trên ${tong} câu`}>
-          {Array.from({ length: tong }, (_, i) => <li key={i} data-tt={i < kq.length ? (kq[i] ? "hoa" : "la") : undefined} data-dang={i === vi || undefined} />)}
-        </ol>
-      </div>
-      <div className="xc-de">
-        <div>
-          <h2 ref={dau} tabIndex={-1}>Xếp thành câu</h2>
-          <p>Câu {vi + 1}/{tong}</p>
-          <p><span>Chữ hoa đứng đầu,</span> <span>dấu chấm đứng cuối</span></p>
+        <div className="xc-de">
+          <div>
+            <h2 ref={dau} tabIndex={-1}>Xếp thành câu</h2>
+            <p><span>Chữ hoa đứng đầu,</span> <span>dấu chấm đứng cuối</span></p>
+          </div>
+          {doc && <button type="button" className="nut-tron" aria-label="Nghe cả câu" onClick={() => doc(c.cau)}><BieuTuong ten="loa" /></button>}
         </div>
-        {doc && <button type="button" className="nut-tron" aria-label="Nghe cả câu" onClick={() => doc(c.cau)}><BieuTuong ten="loa" /></button>}
+        <Suoi so={c.the.length} dat={dat.length} toi={trung} />
       </div>
 
+      <div className="van-khung xc-ban">
       <div className="xc-khay" data-tt={trung ? "dung" : het ? "xem" : undefined}>
         <ol aria-label="Câu của con">
           {(het ? c.dapAn[0] : chu).map((t, k) => <li key={het ? `x${k}` : dat[k]}>
@@ -170,23 +169,20 @@ function Cau({ nhanTieuDiem, c, vi, tong, kq, luotId, ghiKq, sang }: PropCau) {
         {khoa ? <button key="tiep" ref={nut} type="button" className="nut chinh" onClick={tiep}>{vi + 1 < tong ? "Câu tiếp" : "Xem kết quả"}</button>
           : <button key="kiem" ref={nut} type="button" className="nut chinh" disabled={!du} onClick={kiemTra}>Xong rồi</button>}
       </footer>
+      </div>
     </section>
+    </>
   );
 }
 
-function Xong({ dung, tong, choiLai }: { dung: number; tong: number; choiLai: () => void }) {
-  const dau = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { dau.current?.focus({ preventScroll: true }); }, []);
+function Xong({ kq, tong, choiLai }: { kq: boolean[]; tong: number; choiLai: () => void }) {
+  const { be, td } = useBe();
+  const dung = kq.filter(Boolean).length, nghi = hetGio(be.phutMoiNgay, td, ngayCua(new Date()));
   return (
-    <section className="van xc">
-      <div className="van-khung xc-ket">
-        <div className="xc-thuong"><Cay trangThai={dung >= tong * 0.8 ? "vung" : "dang-luyen"} co={120} /><ConVat ma="ech" co={96} /><BinhTuoi co={64} /></div>
-        <h2 ref={dau} tabIndex={-1}>Ếch cảm ơn con!</h2>
-        <p className="xc-diem"><b>{dung} / {tong}</b> câu xếp đúng ngay lần đầu</p>
-        <p>Nghỉ mắt một chút rồi chơi tiếp cũng được.</p>
-        <button type="button" className="nut chinh" onClick={choiLai}>Chơi ván mới</button>
-        <Link className="nut phu" to="/tro-choi">Chọn trò khác</Link>
-      </div>
-    </section>
+    <ManKet ten="Xếp câu" kq={kq} tong={tong} tieuDe="Ếch cảm ơn con!" nghi={nghi} nut="Chơi ván mới" khac="Chọn trò khác" choiLai={choiLai}
+      tranh={<><Cay trangThai={dung >= tong * 0.8 ? "vung" : "dang-luyen"} co={130} /><ConVat ma="ech" co={96} /><BinhTuoi co={84} /></>}
+      diem={<><b>{dung} / {tong}</b> câu xếp đúng ngay lần đầu</>}>
+      {!nghi && <p>Nghỉ mắt một chút rồi chơi tiếp cũng được.</p>}
+    </ManKet>
   );
 }

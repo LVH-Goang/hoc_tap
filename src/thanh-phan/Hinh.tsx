@@ -212,6 +212,48 @@ export function Hinh({ h }: { h: DuLieuHinh }) {
         </Khung>
       );
     }
+    case "khai-trien": {
+      // Viền ngoài nét liền, nếp gấp nét đứt; ô đánh số theo thứ tự trong mảng để đề gọi tên được từng ô
+      const cot = Math.max(...h.o.map((x) => x[0])) + 1, hang = Math.max(...h.o.map((x) => x[1])) + 1, o = Math.min(60, 300 / cot, 240 / hang);
+      const co = (x: number, y: number) => h.o.some((k) => k[0] === x && k[1] === y), X = (x: number) => 6 + x * o, Y = (y: number) => 6 + y * o;
+      let lien = "", gap = "";
+      for (const [x, y] of h.o) {
+        const tren = `M${X(x)} ${Y(y)}h${o}`, duoi = `M${X(x)} ${Y(y + 1)}h${o}`, trai = `M${X(x)} ${Y(y)}v${o}`, phai = `M${X(x + 1)} ${Y(y)}v${o}`;
+        if (co(x, y + 1)) gap += duoi; else lien += duoi;
+        if (co(x + 1, y)) gap += phai; else lien += phai;
+        if (!co(x, y - 1)) lien += tren;
+        if (!co(x - 1, y)) lien += trai;
+      }
+      return (
+        <Khung rong={cot * o + 12} cao={hang * o + 12} moTa={`Hình khai triển gồm ${h.o.length} ô vuông bằng nhau trên lưới ${hang} hàng, ${cot} cột. ${h.o.map(([x, y], i) => `Ô ${i + 1} ở hàng ${y + 1}, cột ${x + 1}`).join("; ")}.`}>
+          {h.o.map(([x, y], i) => <rect key={i} x={X(x)} y={Y(y)} width={o} height={o} fill={NHAT.la} stroke="none" />)}
+          <path d={gap} strokeDasharray="5 6" strokeWidth="1.8" /><path d={lien} />
+          {h.o.map(([x, y], i) => <Chu key={i} x={X(x) + o / 2} y={Y(y) + o / 2} co={22}>{i + 1}</Chu>)}
+        </Khung>
+      );
+    }
+    case "khai-trien-tru": {
+      // Cạnh ngang của hình chữ nhật bằng chu vi đáy, nên cuộn lại thì vừa khít quanh hai hình tròn
+      const chuVi = h.duongKinh * 3.14, k = Math.min(300 / chuVi, 250 / (h.cao + h.duongKinh * 2)), W = chuVi * k, H = h.cao * k, r = (h.duongKinh * k) / 2, x = 6 + W / 2, y = 6 + r * 2;
+      return (
+        <Khung rong={W + 12} cao={H + r * 4 + 12} moTa="Hình khai triển gồm 1 hình chữ nhật và 2 hình tròn bằng nhau. Hai hình tròn dính vào hai cạnh đối diện của hình chữ nhật.">
+          <rect x={6} y={y} width={W} height={H} fill={NHAT.la} /><circle cx={x} cy={y - r} r={r} fill={NHAT.troi} /><circle cx={x} cy={y + H + r} r={r} fill={NHAT.troi} />
+        </Khung>
+      );
+    }
+    case "khai-trien-hop": {
+      // Bốn mặt xung quanh thành một dãy, hai đáy dính vào mặt trước. Hai mặt đối diện cùng màu
+      const ghi = h.donVi, k = Math.min((ghi ? 250 : 300) / ((h.dai + h.rong) * 2), 240 / (h.cao + h.rong * 2)), A = h.dai * k, B = h.rong * k, C = h.cao * k, x = 6 + B, y = 6 + B, p = 6 + (A + B) * 2;
+      const mat = [[6, y, B, C, NHAT.sao], [x, y, A, C, NHAT.la], [x + A, y, B, C, NHAT.sao], [x + A + B, y, A, C, NHAT.la], [x, 6, A, B, NHAT.troi], [x, y + C, A, B, NHAT.troi]] as const;
+      return (
+        <Khung rong={p + (ghi ? 58 : 6)} cao={C + B * 2 + (ghi ? 38 : 12)} moTa={`Hình khai triển gồm 6 hình chữ nhật, chia thành 3 cặp bằng nhau. Bốn hình nối thành một dãy ngang, một hình dính phía trên và một hình dính phía dưới.${ghi ? ` Ba kích thước là ${h.dai} ${ghi}, ${h.rong} ${ghi}, ${h.cao} ${ghi}.` : ""}`}>
+          {mat.map(([mx, my, w, c, to], i) => <rect key={i} x={mx} y={my} width={w} height={c} fill={to} stroke="none" />)}
+          <path d={`M${x} ${y}h${A}v${C}h${-A}zM${x + A + B} ${y}v${C}`} strokeDasharray="5 6" strokeWidth="1.8" />
+          <path d={`M${x} ${y}V6h${A}V${y}H${p}v${C}H${x + A}v${B}h${-A}v${-B}H6V${y}z`} />
+          {ghi && <><Chu x={x + A / 2} y={y + C + B + 18} co={18}>{`${h.dai} ${ghi}`}</Chu><Chu x={x + A + 8} y={y + C + B / 2 + 4} neo="start" co={18}>{`${h.rong} ${ghi}`}</Chu><Chu x={p + 8} y={y + C / 2} neo="start" co={18}>{`${h.cao} ${ghi}`}</Chu></>}
+        </Khung>
+      );
+    }
     case "gap-khuc": {
       // Mỗi đoạn nghiêng cùng một góc nên chiều dài nét vẽ đúng tỉ lệ với số đo
       const nghieng = 0.62, tong = h.doan.reduce((a, d) => a + d, 0), k = Math.min(280 / tong, 78 / (Math.max(...h.doan) * nghieng));

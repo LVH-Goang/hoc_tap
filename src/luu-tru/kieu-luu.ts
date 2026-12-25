@@ -48,6 +48,8 @@ export const sBe = z.object({
   phutMoiNgay: z.number().optional(),
 });
 export type Be = z.infer<typeof sBe>;
+/** Mỗi nhà, mỗi máy tối đa 3 bé (chủ dự án quyết ngày 24/12/2026). Máy chủ chặn cùng số này ở public.bao_ve_be. */
+export const TOI_DA_BE = 3;
 /** Biệt danh để so trùng: bỏ khoảng trắng hai đầu, gộp dấu (NFC), không phân biệt hoa thường */
 export const chuanTen = (s: string) => s.trim().normalize("NFC").toLocaleLowerCase("vi");
 /** Hai bé trùng cả biệt danh lẫn hình: người nhà không phân biệt được */

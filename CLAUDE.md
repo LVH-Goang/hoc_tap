@@ -25,6 +25,7 @@ Yêu cầu đầy đủ nằm ở `TAI_LIEU_WEB_HOC_TAP.md` (gọi tắt là "t�
 | `npm run kiem-tra-toan` | Mỗi bài Toán 500 câu, tính lại đáp án độc lập |
 | `npm run xem-cau -- T3-10 10` | In câu hỏi mẫu để đọc như học sinh |
 | `npm run test:e2e` | Build rồi test trên trình duyệt, thư mục `e2e/` |
+| `npm run sao-luu` | Sao lưu cơ sở dữ liệu trên máy này vào `ban-luu/`, tự khôi phục thử |
 | `npm run build:phat-hanh` | Bản phát hành, phải dừng nếu còn nội dung chưa duyệt |
 
 Có thêm sau: `npm run kiem-tra-noi-dung` (chặng 2), `npx supabase db reset` và `npx supabase test db` (chặng 1B, cần Docker đang chạy).
@@ -42,7 +43,7 @@ Có thêm sau: `npm run kiem-tra-noi-dung` (chặng 2), `npx supabase db reset` 
 9. Không sửa file ngoài thư mục này.
 10. Giao diện, tên biến và chú thích bằng tiếng Việt. Số viết kiểu Việt Nam: `3,5`, `12 000`, `×`, `:`.
 11. Báo thật: lệnh nào chưa chạy, phần nào chưa kiểm tra thì nói rõ.
-12. Giao diện nào làm ra hay sửa cũng phải đẹp và tạo hứng khởi, không để kiểu mặc định: bố cục rõ, màu và chiều sâu theo phong cách khu vườn (như màn Vườn, Bài học, chọn bé). Đẹp bằng bố cục, không rải hình trang trí lặp lại. Chụp ảnh tự xem trước khi báo xong.
+12. Giao diện nào làm ra hay sửa cũng phải đẹp và tạo hứng khởi, không để kiểu mặc định: bố cục rõ, theo đúng `PHONG_CACH.md` (chủ dự án chọn ngày 24/12/2026, thay kiểu khu vườn cũ). Đẹp bằng bố cục, không rải hình trang trí lặp lại. Chụp ảnh tự xem trước khi báo xong.
 
 ## Chia việc
 
@@ -76,11 +77,20 @@ Việc nhỏ chỉ vài file thì agent chính tự làm, không cần giao. Vi�
 
 **Skill:** `chia-viec`, `sua-loi`, `them-bai-toan`, `them-noi-dung`, `lam-man-hinh`, `them-bang-api`, `kiem-tra-chang`.
 
-## Hiện trạng (18/12/2026, cập nhật hoặc xoá khi đã khác)
+## Hiện trạng (24/12/2026, cập nhật hoặc xoá khi đã khác)
 
 - Chặng 1 đủ phần: khung web, 61 bài Toán có bộ sinh đề và bài giảng, máy kiểm tra, test logic, test trình duyệt, `HUONG_DAN.md`; phản biện không có lỗi Nặng.
 - Chặng 1B xong (18/12/2026) trên Supabase cục bộ, chưa nối dự án thật. Lệnh: `npm run test:e2e-1b` (hoặc `node scripts/chay-1b.mjs`), `npx supabase test db`, `npm run kiem-tra-khoa`. Trước khi cho người ngoài dùng còn: pháp lý, SMTP và CAPTCHA, máy điện thoại thật, thử tải. Việc mở: xem `KE_HOACH_DEM.md` mục Nhật ký.
-- Chặng 2, 3 đã làm nhưng chưa ghi xong. Chặng 4 đã làm (18/12/2026), đang kiểm chứng; chi tiết và việc cần quyết ở `KE_HOACH_DEM.md`. Chặng 5 đã làm (18/12/2026): 40 bài và 10 bài ôn Tiếng Anh, tranh từ vựng, bài học 5 bước; đang kiểm chứng. Chặng 6 đã viết (22/12/2026): hợp đồng `src/luu-tru/thanh-toan.ts`, migration `20261222000000_chang_6.sql`, ba Edge, cổng giả lập, 7 màn hình (`ThanhToan*`, `QuanTri*`), test logic và e2e quản trị qua; **migration, pgTAP và Edge chưa chạy lần nào vì Docker tắt**, nên chưa đủ điều kiện xong. Xem `HUONG_DAN_BACKEND.md` mục 11. `npm run test:e2e` build có `VITE_THANH_TOAN_GIA_LAP=1`; `build:phat-hanh` chặn nếu bản giả lập lọt vào `dist`. Muốn xem màn phụ huynh 11–14 không cần Supabase: build với cờ đó và đặt `localStorage["gia-lap-tai-khoan"]="1"`.
+- Chặng 2, 3 đã làm nhưng chưa ghi xong. Chặng 4 đã làm (18/12/2026), đang kiểm chứng; chi tiết và việc cần quyết ở `KE_HOACH_DEM.md`. Chặng 5 đã làm (18/12/2026): 40 bài và 10 bài ôn Tiếng Anh, tranh từ vựng, bài học 5 bước; đang kiểm chứng. Chặng 6 đã viết (22/12/2026): hợp đồng `src/luu-tru/thanh-toan.ts`, migration `20261222000000_chang_6.sql`, ba Edge, cổng giả lập, 7 màn hình (`ThanhToan*`, `QuanTri*`), test logic và e2e quản trị qua; ngày 24/12/2026 đã chạy migration, `npx supabase test db`, `node scripts/thu-edge-chang-6.mjs` và đăng nhập quản trị bằng TOTP thật (`e2e-1b/quan-tri.spec.ts`) trên máy này. Web đang miễn phí. Bán gói bật bằng một biến `VITE_BAT_THANH_TOAN=1` trong `.env` (`src/luu-tru/bat-thanh-toan.ts`): mua bằng mã VietQR, nhận báo có từ SePay, khoá bài từ bài thứ 4 mỗi môn (`src/luyen-tap/khoa-goi.ts`, `src/goi-hoc.tsx`); đã thử trọn luồng với Supabase cục bộ (`BAN_GOI=1 node scripts/chay-1b.mjs`), chưa thử ngân hàng thật. Sau `npx supabase start` phải `docker stop supabase_edge_runtime_hoc_tap` trước khi chạy `thu-edge-chang-6.mjs`. Xem `HUONG_DAN_BACKEND.md` mục 11. `npm run test:e2e` build có `VITE_THANH_TOAN_GIA_LAP=1`; `build:phat-hanh` chặn nếu bản giả lập lọt vào `dist`. Muốn xem màn phụ huynh 11–14 không cần Supabase: build với cờ đó và đặt `localStorage["gia-lap-tai-khoan"]="1"`.
+- Mở rộng 24/12/2026: 70 bài Toán (B2b), Tiếng Việt 12 bài mỗi lớp (B2b), Tự nhiên và Xã hội, Khoa học, Tin học (B3b, file `*-them.json`), Kế hoạch hôm nay, kiểm tra đầu vào, Sổ câu sai (C9d). Phạm vi B2b, B3b do AI đề xuất, giáo viên phải đối chiếu.
+- Mỗi máy và mỗi gia đình tối đa 3 bé (`TOI_DA_BE` ở `src/luu-tru/kieu-luu.ts` và migration `20261224000000_toi_da_3_be.sql`); nơi đã có hơn 3 bé vẫn giữ, chỉ không thêm được.
+- Tài khoản phụ huynh (24/12/2026): đăng ký bằng tên và mật khẩu, không email; quên thì tự đặt lại bằng mã khôi phục; quản trị cấp tài khoản và tích VIP ở `/quan-tri/tai-khoan`; tạo quản trị trên máy này bằng `npm run tao-quan-tri -- <ten>`. Chi tiết: `HUONG_DAN_BACKEND.md` mục 11.
+- Giấy khen (học xong môn, xong lớp, đủ 12 ngày trong tháng), Thưởng tháng (`/thuong-thang`, `/quan-tri/thuong`) và Báo cáo quản trị (`/quan-tri/bao-cao`) làm ngày 24/12/2026. Chi tiết: `HUONG_DAN_BACKEND.md` mục 11.
+- Khoá bài ở máy chủ (24/12/2026): bản bán gói không đóng nội dung trả phí (trừ Toán) vào web, Edge Function `noi-dung-tra-phi` mới gửi. Tách ở `scripts/tach-noi-dung.ts`, plugin trong `vite.config.ts`, ghép lại ở `src/noi-dung/index.ts`; đưa web lên thì đưa cả hàm. Chi tiết: `HUONG_DAN_BACKEND.md` mục 11.
+- Trang quản trị mở rộng (24/12/2026): tổng quan, chi tiết nhà, khoá, xoá, hoàn tiền, giá gói, thông báo, nhật ký. Mục soạn câu hỏi trên web đã làm rồi bỏ theo ý chủ dự án (25/12/2026): câu hỏi nằm trong `src/noi-dung`, cần thêm thì chủ dự án nhờ Claude soạn (skill `them-noi-dung`); bản cất ở `anh-chup/cat-them-cau-hoi`. Chi tiết: `HUONG_DAN_BACKEND.md` mục 11.
+- Báo câu sai (`/phu-huynh/bao-cau`, `/quan-tri/cau-bao`), cài và đổi mã xác thực trên web (`/quan-tri/ma-xac-thuc`), sao lưu hằng ngày (`npm run sao-luu`) làm ngày 25/12/2026. Trên máy này dùng `npx supabase migration up`, không chạy `db reset`: cơ sở dữ liệu có tài khoản chủ dự án tự tạo. Chi tiết: `HUONG_DAN_BACKEND.md` mục 7 và 11.
+- `npm run test:e2e` đóng gói bản giả lập vào `dist-thu`, không còn ghi đè `dist`.
+- Địa chỉ web không có `#` (BrowserRouter, `base: "/"`): nơi đặt web phải trả `index.html` cho mọi đường dẫn. Trong e2e, `page.goto` nay là tải lại trang; muốn đổi màn hình mà giữ phiên trong bộ nhớ thì dùng `diToi` ở `e2e/chung.ts`.
 - Máy ít RAM: chạy lần lượt từng bộ e2e; `khong-tran` thỉnh thoảng hỏng vì `index-*.js` bị huỷ giữa lúc chuyển trang (chưa tái hiện được), chạy lại với `--workers=2`.
 - Mọi bài còn `cho-duyet`, nên `npm run build:phat-hanh` dừng lại là đúng.
 - Việc giáo viên cần quyết: giới hạn lượt nhớ lớp 3 (đang để không quá hai lượt, không liên tiếp), bài hai xe gặp nhau và đuổi nhau ở T5-12, cách gợi ý bài lời văn lớp 1–2.

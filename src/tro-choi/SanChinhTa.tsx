@@ -9,7 +9,8 @@ import { BieuTuong, DenGoiY } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
 import { taoVanSan } from "./chinh-ta-logic";
 import { useGhiTroChoi } from "./useGhiTroChoi";
-import { DauVan, KetThucVan, LaBien } from "./VeTroChoi";
+import { DauTro } from "./KhungTro";
+import { KetThucVan, LaBien } from "./VeTroChoi";
 import "./tro-choi-2.css";
 
 export function SanChinhTa() {
@@ -42,9 +43,9 @@ function Van({ choiLai, vanMoi }: { choiLai: () => void; vanMoi: boolean }) {
   }, [vi, !!doc]); // eslint-disable-line
   useEffect(() => { if (khoa) { moKq.current = performance.now(); tiep.current?.focus({ preventScroll: true }); tiep.current?.scrollIntoView({ block: "nearest" }); } }, [khoa]);
 
-  if (nghi) return <section className="tc2"><HetGio veVuon /></section>;
+  if (nghi) return <><DauTro ten="Săn chính tả" /><HetGio veVuon /></>;
   const dungNgay = kq.filter(Boolean).length;
-  if (!c) return <KetThucVan ten="Săn chính tả" dung={dungNgay} tong={cau.length} loi="câu chọn đúng ngay lần đầu" choiLai={choiLai} />;
+  if (!c) return <KetThucVan ten="Săn chính tả" dung={dungNgay} tong={cau.length} kq={kq} loi="câu chọn đúng ngay lần đầu" choiLai={choiLai} />;
 
   const chon = (x: string) => {
     if (khoa || daSai.includes(x)) return;
@@ -60,11 +61,9 @@ function Van({ choiLai, vanMoi }: { choiLai: () => void; vanMoi: boolean }) {
   };
 
   return (
-    <section className="tc2 tc2-san" data-dang-choi>
-      <DauVan ten="Săn chính tả" buoc={`Câu ${vi + 1}/${cau.length}`} />
-      <ol className="tc2-gio" aria-label={`Đã đúng ngay ${dungNgay} trên ${cau.length} câu`}>
-        {cau.map((_, i) => <li key={i} data-tt={i < kq.length ? (kq[i] ? "qua" : "la") : undefined} data-dang={i === vi || undefined} />)}
-      </ol>
+    <>
+    <DauTro ten="Săn chính tả" buoc={`Câu ${vi + 1}/${cau.length}`} kq={kq} tong={cau.length} vt={vi} nhan={`Đã đúng ngay ${dungNgay} trên ${cau.length} câu`} />
+    <section className="van van-khung tc2 tc2-san" data-dang-choi>
       <div className="tc2-de">
         <h2 ref={deBai} tabIndex={-1}>{c.de}</h2>
         {doc && <button type="button" className="nut-tron" aria-label="Đọc to" onClick={() => doc(c.doc)}><BieuTuong ten="loa" /></button>}
@@ -87,5 +86,6 @@ function Van({ choiLai, vanMoi }: { choiLai: () => void; vanMoi: boolean }) {
       </div>
       {khoa && <footer className="chan"><button ref={tiep} type="button" className="nut chinh" onClick={sang}>{vi + 1 < cau.length ? "Câu tiếp" : "Xem kết quả"}</button></footer>}
     </section>
+    </>
   );
 }

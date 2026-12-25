@@ -1,3 +1,5 @@
+import { MaTaiKhoan } from "../thanh-phan/MaTaiKhoan";
+import { ghiHanGoi } from "../luu-tru/goi-da-mua";
 import { useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useNavigate } from "react-router";
 import { beGiuKhiXoaTaiKhoan } from "../luu-tru/hoc-thu";
@@ -8,30 +10,36 @@ import { useTaiKhoan } from "../tai-khoan";
 import { useDocTo } from "../thanh-phan/am-thanh";
 import { Bt, CanPhien, DongLoi, DongThanhCong, LoiMuc, HopHoi, KhungPhuHuynh, ONhapChu, ONhapMatKhau, ThanhTrangThaiDongBo, cauLoiApi, cauLoiDangNhap, denOLoi, dungEmail, useDangXuLy } from "../thanh-phan/PhuHuynh";
 import { useVuon } from "../vuon";
+import { CongPhuHuynh } from "./GocPhuHuynh";
 import { tenKemLop } from "../thanh-phan/DauTrang";
 
 /** Màn hình 10 (C13b): đổi email, mật khẩu, đồng bộ, tải và xoá dữ liệu, đăng xuất */
 export function TaiKhoan() {
-  return <CanPhien>{(p) => <NoiDung phien={p} />}</CanPhien>;
+  return <CanPhien>{(p) => <CongPhuHuynh loiVe><NoiDung phien={p} /></CongPhuHuynh>}</CanPhien>;
 }
 
 const PHUT_DANG_NHAP_LAI = 5;
 
 function NoiDung({ phien }: { phien: PhienPhuHuynh }) {
   return (
-    <KhungPhuHuynh tieuDe="Tài khoản" moTa={<>Đang đăng nhập bằng <b className="email-hien">{phien.email}</b></>}>
-      <Link className="nut chinh" to="/">Về chọn bé</Link>
+    <KhungPhuHuynh tieuDe="Tài khoản" moTa={<>Đang đăng nhập bằng <b className="email-hien">{phien.tenDangNhap ?? phien.email}</b></>} lop="tk">
+      <Link className="nut chinh tk-ve" to="/">Về chọn bé</Link>
+      <div className="tk-cot">
       <Muc ten="Hồ sơ các bé">
         <p>Thêm bé, sửa biệt danh, hình con{"\u00a0"}vật, lớp, hoặc xoá riêng một bé.</p>
         <Link className="nut" to="/ho-so-be">Mở hồ sơ các bé</Link>
       </Muc>
-      <PhanEmail />
-      <PhanMatKhau />
+      {!phien.tenDangNhap && <PhanEmail />}
+      <PhanMatKhau ten={phien.tenDangNhap} />
+      {phien.tenDangNhap && <PhanMaKhoiPhuc ten={phien.tenDangNhap} />}
+      <PhanDangXuat />
+      </div>
+      <div className="tk-cot">
       <PhanDongBo />
       <PhanDuLieu />
       <PhanNoiDung />
       <PhanGiongDoc />
-      <PhanDangXuat />
+      </div>
       <PhanXoa phien={phien} />
     </KhungPhuHuynh>
   );
@@ -104,7 +112,8 @@ function PhanEmail() {
 }
 
 // ---------- Đổi mật khẩu ----------
-function PhanMatKhau() {
+function PhanMatKhau({ ten }: { ten?: string }) {
+  const [ma, datMa] = useState(""), [maLoi, datMaLoi] = useState(false);
   const { dv } = useTaiKhoan();
   const [mo, datMo] = useState(false), [mk, datMk] = useState(""), [mkHt, datMkHt] = useState(""), [loiMkHt, datLoiMkHt] = useState(""), [xong, datXong] = useState(false);
   const [loiMk, datLoiMk] = useState(""), [loiChung, datLoiChung] = useState("");
@@ -125,12 +134,16 @@ function PhanMatKhau() {
         else datLoiChung(cauLoiDangNhap(r.loi, "mat-khau"));
         return;
       }
+      // Tài khoản dùng tên: mã khôi phục cũ có thể nằm chung chỗ với mật khẩu cũ, nên đổi mật khẩu là đổi luôn mã
+      if (ten) { const m = await dv.xinMaKhoiPhuc(ten, mk); datMa(m.ok ? m.gt.maKhoiPhuc : ""); datMaLoi(!m.ok); }
       datXong(true); datMo(false); datMk(""); datMkHt("");
     });
   }
   return (
     <Muc ten="Mật khẩu">
       {xong && <DongThanhCong>Đã đổi mật khẩu.</DongThanhCong>}
+      {ten && ma && <><p>Mã khôi phục cũng đổi theo, mã cũ hết dùng.</p><MaTaiKhoan ten={ten} ma={ma} /><button type="button" className="nut chinh" onClick={() => datMa("")}>Đã giữ mã</button></>}
+      {maLoi && <DongLoi>Chưa đổi được mã khôi phục, mã cũ vẫn dùng được. Vào mục Mã khôi phục bên dưới để lấy mã mới nhé.</DongLoi>}
       {mo ? (
         <form onSubmit={gui} noValidate aria-busy={dang} className="form-con">
           {loiChung && <LoiMuc>{loiChung}</LoiMuc>}
@@ -140,6 +153,34 @@ function PhanMatKhau() {
           <button type="button" className="nut phu" onClick={() => { datMo(false); datMk(""); datMkHt(""); datLoiMk(""); datLoiMkHt(""); datLoiChung(""); }}>Huỷ</button>
         </form>
       ) : <button className="nut" onClick={() => { datMo(true); datXong(false); }}>Đổi mật khẩu</button>}
+    </Muc>
+  );
+}
+
+// ---------- Mã khôi phục: làm mất thì lấy mã mới bằng mật khẩu đang dùng ----------
+function PhanMaKhoiPhuc({ ten }: { ten: string }) {
+  const { dv } = useTaiKhoan();
+  const [mo, datMo] = useState(false), [mk, datMk] = useState(""), [loi, datLoi] = useState(""), [ma, datMa] = useState("");
+  const { dang, chay } = useDangXuLy();
+  async function gui(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    if (!mk) { datLoi("Gõ mật khẩu hiện tại nhé"); denOLoi(e); return; }
+    datLoi("");
+    await chay(async () => {
+      const r = await dv.xinMaKhoiPhuc(ten, mk);
+      if (r.ok) { datMa(r.gt.maKhoiPhuc); datMo(false); datMk(""); } else datLoi(cauLoiDangNhap(r.loi, "mat-khau"));
+    });
+  }
+  return (
+    <Muc ten="Mã khôi phục">
+      {ma ? <><MaTaiKhoan ten={ten} ma={ma} /><button type="button" className="nut chinh" onClick={() => datMa("")}>Đã giữ mã</button></>
+        : mo ? (
+          <form onSubmit={gui} noValidate aria-busy={dang} className="form-con">
+            <ONhapMatKhau nhan="Mật khẩu hiện tại" name="mat-khau-hien-tai-ma" value={mk} onChange={(e) => datMk(e.target.value)} loi={loi} goiY="Có mã mới thì mã cũ hết dùng." />
+            <button className="nut" disabled={dang}>{dang ? "Đang tạo…" : "Tạo mã mới"}</button>
+            <button type="button" className="nut phu" onClick={() => { datMo(false); datMk(""); datLoi(""); }}>Huỷ</button>
+          </form>
+        ) : <><p>Dùng để tự đặt mật khẩu mới khi quên. Làm mất mã thì lấy mã khác ở đây.</p><button className="nut" onClick={() => datMo(true)}>Lấy mã mới</button></>}
     </Muc>
   );
 }
@@ -290,11 +331,11 @@ function PhanXoa({ phien }: { phien: PhienPhuHuynh }) {
       try { await xoaDuLieuMay(giu); }
       catch {
         // Tài khoản đã xoá nên màn này không còn phiên để hiện: nhắn sang màn đăng nhập
-        await dv.dangXuat();
+        await dv.dangXuat(); ghiHanGoi(undefined);
         di("/dang-nhap", { replace: true, state: { nhan: "Tài khoản đã được xoá trên máy chủ, nhưng máy này không xoá được dữ liệu của bé. Hãy xoá dữ liệu trang web trong cài đặt trình duyệt." } });
         return;
       }
-      await dv.dangXuat();
+      await dv.dangXuat(); ghiHanGoi(undefined);
       di("/", { replace: true });
     });
   };
@@ -352,7 +393,7 @@ function PhanDangXuat() {
       try { await xoaDuLieuMay((await dv.beCuaTaiKhoanKhac(kho())).map((b) => b.id)); }
       catch { datLoiXoa("Máy không ghi được dữ liệu nên chưa xoá được. Bạn vẫn đang đăng nhập, thử lại nhé."); return; }
     }
-    await dv.dangXuat();
+    await dv.dangXuat(); ghiHanGoi(undefined);
     di("/", { replace: true });
   });
   return (

@@ -1,6 +1,6 @@
 # Hướng dẫn dùng web "Khu vườn của em"
 
-Bản này có khung web, Toán và Tiếng Việt lớp 1–5, Tiếng Anh lớp 1–5 (40 bài và 10 bài ôn, chờ duyệt), Tự nhiên và Xã hội (lớp 1–3), Khoa học (lớp 4–5), Tin học và Công nghệ (lớp 3–5), 10 trò chơi, Góc học, đề kiểm tra tự luyện, đồ trang trí vườn, góc phụ huynh, tài khoản và đồng bộ (mới chạy trên máy này, xem `HUONG_DAN_BACKEND.md`). Chưa có Lịch sử và Địa lí, thanh toán.
+Bản này có khung web, Toán và Tiếng Việt lớp 1–5, Tiếng Anh lớp 1–5 (40 bài và 10 bài ôn, chờ duyệt), Tự nhiên và Xã hội (lớp 1–3), Khoa học (lớp 4–5), Tin học và Công nghệ (lớp 3–5), 10 trò chơi, Góc học, đề kiểm tra tự luyện, đồ trang trí vườn, góc phụ huynh, tài khoản và đồng bộ (mới chạy trên máy này, xem `HUONG_DAN_BACKEND.md`). Phần bán gói học đã làm nhưng đang tắt. Chưa có Lịch sử và Địa lí.
 
 Mọi bài đang ở trạng thái **chờ duyệt**. Máy đã tính lại đáp án, nhưng chưa có giáo viên nào đọc. Nhờ giáo viên tiểu học xem trước khi cho nhiều bé dùng.
 
@@ -20,13 +20,13 @@ Giữ phím Ctrl và bấm vào địa chỉ hiện ra, thường là `http://lo
 ## 2. Bé dùng thế nào
 
 1. Chọn con vật và lớp. Biệt danh để trống cũng được, không cần tên thật.
-2. Trong vườn chọn môn (mỗi môn mẫu có 2 bài cho mỗi lớp; Tiếng Anh xem đoạn "Bài Tiếng Anh" bên dưới), bấm **Bắt đầu học**, xem bài giảng 3–6 bước. Bài viết văn (V2-06, V3-06, V4-06, V5-06) không chấm và không lưu bài viết: bé viết vào vở rồi cùng bố mẹ đánh dấu bảng tự kiểm tra; bài này vẫn có phần luyện câu.
+2. Trong vườn chọn môn (Tiếng Anh xem đoạn "Bài Tiếng Anh" bên dưới), bấm **Bắt đầu học**, xem bài giảng 3–6 bước. Bài viết văn (V2-06, V3-06, V4-06, V5-06) không chấm và không lưu bài viết: bé viết vào vở rồi cùng bố mẹ đánh dấu bảng tự kiểm tra; bài này vẫn có phần luyện câu.
 
    **Bài Tiếng Anh** có 5 bước: nghe và nhìn từ mới, chọn hình (luyện nhanh, không tính điểm), nghe mẫu câu, làm 10 câu, nói theo (bé tự chọn "Nói được" hoặc "Nghe lại"; web không ghi âm). Web đọc bằng giọng Tiếng Anh có sẵn trên máy. Máy không có giọng đó thì lượt làm không có câu nghe và Góc phụ huynh báo một dòng; bé nghe kém có thể bấm "Hiện chữ". Chưa có file thu giọng người; danh sách cần thu nằm ở `can-thu-am.csv` (tạo bằng `npm run kiem-tra-noi-dung`).
 3. Làm 10 câu. Sai lần đầu có gợi ý và được làm lại. Sai lần hai thì xem cách làm rồi làm một câu tương tự.
 4. Xem kết quả. Đúng từ 8 câu trở lên ở hai ngày khác nhau thì cây nở hoa.
 
-Câu sai được hẹn hỏi lại sau 1, 3, 7, 14 ngày: tới hẹn, mỗi lượt 10 câu có tối đa 2 câu ôn cùng môn. Đang làm dở mà mở bài khác thì lượt cũ vẫn được giữ, mở lại bài đó là làm tiếp.
+Câu sai được hẹn hỏi lại sau 1, 3, 7 ngày, đúng đủ ba lần thì thôi: tới hẹn, mỗi lượt 10 câu có tối đa 2 câu ôn cùng môn. Đang làm dở mà mở bài khác thì lượt cũ vẫn được giữ, mở lại bài đó là làm tiếp.
 
 Nhiều bé dùng chung một máy được: bấm vào con vật ở góc trên để mở Góc của em, rồi bấm Đổi bé.
 
@@ -34,17 +34,18 @@ Nhiều bé dùng chung một máy được: bấm vào con vật ở góc trên
 
 **Góc của em:** bé bấm con vật của mình ở khu vườn để xem sao, số cây đã nở hoa, số câu làm hôm nay, huy hiệu, và đổi bé.
 
-**Sửa hoặc xoá bé:** sửa biệt danh, con vật, lớp chỉ có ở bản nối tài khoản, trong **Phụ huynh > hồ sơ các bé**. Xoá bé hoặc xoá tiến độ của bé chưa thuộc tài khoản: **Phụ huynh > Sao lưu và xoá dữ liệu**. Đã xoá là mất hẳn.
+**Sửa hoặc xoá bé:** đổi lớp trong **Góc phụ huynh**. Sửa biệt danh, con vật ở bản nối tài khoản, trong **Phụ huynh > hồ sơ các bé**. Xoá bé hoặc xoá tiến độ của bé chưa thuộc tài khoản: **Phụ huynh > Sao lưu và xoá dữ liệu**. Đã xoá là mất hẳn.
 
-**Góc phụ huynh:** bấm **Phụ huynh** ở màn chọn bé (máy chưa có bé thì nút nằm dưới màn tạo bé), đọc số viết bằng chữ rồi bấm đúng số. Cổng này chỉ để bé không bấm nhầm, không phải bảo mật; phụ huynh còn đăng nhập thì ai đọc được số cũng vào được hồ sơ và tài khoản, nên đăng xuất sau khi dùng. Trong góc phụ huynh có nút **Quay lại** và **Trang chủ** ở trên cùng.
+**Góc phụ huynh:** bấm **Phụ huynh** ở màn chọn bé (máy chưa có bé thì nút nằm dưới màn tạo bé), gõ PIN 4 số. Lần đầu thì đặt PIN và ghi lại mã khôi phục. Quên PIN thì dùng mã; mất cả hai thì xin bỏ PIN và chờ 24 giờ. PIN chỉ để bé không vào nhầm; máy dùng chung thì nên đăng xuất sau khi dùng. Trong góc phụ huynh có nút **Quay lại** và **Trang chủ** ở trên cùng.
 
 - **Báo cáo học tập:** 7 hoặc 30 ngày: phút học, số câu, bài vững, bài cần luyện, lỗi hay gặp. Phút chỉ tính lúc bé làm câu hỏi.
 - **Số phút học mỗi ngày:** chọn 15, 30, 45, 60 phút, Không giới hạn, hoặc Tuỳ chỉnh (1 đến 1440); bấm nút chọn là lưu ngay. Hết giờ, bé làm xong câu đang làm rồi được nhắc nghỉ.
 - **In phiếu bài tập:** chọn lớp, bài, số câu, bấm tạo rồi **In phiếu**, khổ A4, đáp án ở trang riêng. Muốn lưu PDF thì chọn "Lưu dưới dạng PDF" trong hộp in. Bài biểu đồ quạt (T5-13) và câu phải nhìn màu không in được.
 - **Sao lưu:** tải file dữ liệu về; ở máy khác chọn file đó để nhập, dữ liệu được gộp, không ghi đè. File tối đa 50 triệu kí tự (khoảng 50 MB), có biệt danh và việc học của bé nên cất cẩn thận. Máy chưa có bé nào vẫn vào được để nhập file.
+- **Báo câu sai** (cần đăng nhập): thấy câu nào chưa đúng thì bấm "Ba mẹ thấy câu này sai?" ở phần xem cách làm hoặc trong Sổ câu sai. Người soạn xem lại rồi sửa ở bản web sau.
 - Bài có nhãn **Bản thử** chưa được giáo viên duyệt.
 
-**Tài khoản** (chỉ bản nối tài khoản, xem `HUONG_DAN_BACKEND.md`): trong góc phụ huynh bấm đăng nhập hoặc đăng ký, nhập mã gửi qua email, đồng ý lưu dữ liệu, rồi tạo hồ sơ bé hoặc chuyển bé đang học thử vào tài khoản. Trong **Tài khoản** có đồng bộ, tải dữ liệu, đăng xuất (máy dùng chung nên chọn xoá dữ liệu trên máy) và xoá toàn bộ.
+**Tài khoản** (chỉ bản nối tài khoản, xem `HUONG_DAN_BACKEND.md`): trong góc phụ huynh bấm đăng nhập hoặc đăng ký bằng tên và mật khẩu, giữ mã khôi phục web đưa, đồng ý lưu dữ liệu, rồi tạo hồ sơ bé hoặc chuyển bé đang học thử vào tài khoản. Trong **Tài khoản** có đồng bộ, tải dữ liệu, đăng xuất (máy dùng chung nên chọn xoá dữ liệu trên máy) và xoá toàn bộ.
 
 **Nút đọc to** chỉ hiện khi máy có sẵn giọng tiếng Việt. Web không dùng giọng trực tuyến, vì loại đó gửi chữ lên máy chủ của hãng khác. Nếu không thấy nút, thêm giọng tiếng Việt trong phần cài đặt ngôn ngữ hoặc giọng nói của máy rồi mở lại trình duyệt.
 
@@ -160,6 +161,8 @@ Trước đó bảo đảm **không còn file `.env`** trỏ tới máy chủ tr
 1. Chạy `npm run build:phat-hanh`. Web nằm trong thư mục `dist`.
 2. Làm theo mục C16 của `TAI_LIEU_WEB_HOC_TAP.md`: đưa code lên GitHub dạng riêng tư, nối với Cloudflare, thư mục `dist`. Ô lệnh build ghi `npm run build:phat-hanh`, không ghi `npm run build`: nhờ vậy nội dung chưa duyệt không lên mạng được.
 3. Mở link thử trên điện thoại, học một bài, bật chế độ máy bay rồi mở lại để thử học khi mất mạng.
+
+Địa chỉ web không có dấu `#` (ví dụ `/vuon`), nên nơi đặt web phải trả về `index.html` cho mọi đường dẫn không phải file. Cloudflare Pages tự làm việc này; Workers Static Assets thì đặt `not_found_handling = "single-page-application"`. Web phải nằm ở gốc tên miền, không đặt trong thư mục con. Thử bằng cách mở thẳng `/vuon` và bấm tải lại.
 
 Bạn tự tạo tài khoản và bấm đưa lên mạng. Học khi mất mạng chỉ chạy với địa chỉ `https://`.
 

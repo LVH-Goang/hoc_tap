@@ -3,7 +3,7 @@
 // "Mất mạng" = chặn mọi yêu cầu tới Supabase (trang vẫn tải được từ máy chạy web).
 import { moCong } from "../e2e/chung";
 import { expect, test, type BrowserContext, type Page, type Route } from "@playwright/test";
-import { KHOA_PHIEN, MAT_KHAU, ORIGIN_SB, dangNhapApi, dangNhapUI, dem, docCaiDat, docKho, docMa, donDep, emailMoi, lamMotLuot, moMan, taoBeCoDuLieu, taoNguoiDung } from "./chung";
+import { KHOA_PHIEN, MAT_KHAU, ORIGIN_SB, dangNhapApi, dangNhapUI, dem, docCaiDat, docKho, docMa, donDep, emailMoi, lamMotLuot, moMan, taoBeCoDuLieu, taoNguoiDung, quaCong } from "./chung";
 
 const chanSupabase = async (ctx: BrowserContext) => {
   const h = (r: Route) => r.abort("connectionrefused");
@@ -13,7 +13,7 @@ const chanSupabase = async (ctx: BrowserContext) => {
 };
 const vaoChonBe = (page: Page) => expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?", level: 1 })).toBeVisible({ timeout: 20_000 });
 const hashTaiKhoan = async (page: Page) => {
-  await page.evaluate(() => { location.hash = "#/tai-khoan"; });
+  await page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(page);
   await expect(page.getByRole("heading", { name: "Tài khoản", exact: true, level: 1 })).toBeVisible({ timeout: 20_000 });
 };
 const chuaGuiThat = async (page: Page) => {
@@ -39,7 +39,7 @@ test("(V-I) trên máy có bé của chính tài khoản còn phần chưa gửi
     await page.getByRole("radio", { name: "Lớp 1" }).check({ force: true });
     await page.getByLabel(/Biệt danh/).fill("Thu");
     await page.getByRole("button", { name: "Vào vườn" }).click();
-    await page.waitForURL(/#\/vuon/);
+    await page.waitForURL(/\/vuon/);
     await lamMotLuot(page, "T1-01");
     await moMan(page, "/dang-ky", "Tạo tài khoản phụ huynh");
     await page.getByLabel("Email").fill(email);
@@ -55,13 +55,15 @@ test("(V-I) trên máy có bé của chính tài khoản còn phần chưa gửi
     await expect(tieuDe).toBeVisible();
     // Mất mạng; tạo thêm bé Na của chính tài khoản (có chủ ngay) và học một lượt
     const bo = await chanSupabase(context);
-    await page.evaluate(() => { location.hash = "#/be-moi"; });
+    await page.evaluate(() => { history.pushState(null, "", "/be-moi"); dispatchEvent(new PopStateEvent("popstate")); });
     await page.getByRole("radio", { name: "Lớp 2" }).check({ force: true });
     await page.getByLabel(/Biệt danh/).fill("Na");
     await page.getByRole("button", { name: "Vào vườn" }).click();
-    await page.waitForURL(/#\/vuon/);
-    await lamMotLuot(page, "T2-01");
+    await page.waitForURL(/\/vuon/);
     const idNa = (await docKho(page, "be")).find((b) => b.bietDanh === "Na")!.id as string;
+    // lamMotLuot tải lại trang: đợi máy nhớ bé Na là bé đang học, không thì lượt này tính cho bé Thu. Không đợi chủ của bé: chủ phải được ghi ngay.
+    await expect.poll(() => docCaiDat(page, "beDangHoc")).toBe(idNa);
+    await lamMotLuot(page, "T2-01");
     const chuaCuaNa = async () => {
       const tl = (await docKho(page, "traLoi")).filter((x) => x.beId === idNa && x.daGui !== true && x.biTuChoi !== true).length;
       const lh = (await docKho(page, "luotHoc")).filter((x) => x.beId === idNa && x.daGui !== true && x.biTuChoi !== true).length;
@@ -70,7 +72,8 @@ test("(V-I) trên máy có bé của chính tài khoản còn phần chưa gửi
     const chuaNa = await chuaCuaNa();
     expect(chuaNa, "bé Na học lúc mất mạng còn 11 dòng chưa gửi (10 câu và 1 lượt)").toBeGreaterThanOrEqual(11);
     // Vào lại màn chuyển tiến độ: chỉ liệt kê bé học thử
-    await page.evaluate(() => { location.hash = "#/chuyen-tien-do"; });
+    await page.evaluate(() => { history.pushState(null, "", "/chuyen-tien-do"); dispatchEvent(new PopStateEvent("popstate")); });
+    await quaCong(page); // màn này nay cũng sau cổng PIN
     await expect(tieuDe).toBeVisible({ timeout: 20_000 });
     const ds = page.getByRole("list", { name: "Các bé trên máy này" });
     await expect(ds).toContainText("Thu");
@@ -100,7 +103,7 @@ test("(V-F) học lúc mất mạng, tải lại trang vẫn mất mạng, rồi
     const truoc = await dem(u.phien, "tra_loi");
     await dangNhapUI(page, u.email);
     await vaoChonBe(page);
-    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/#\/vuon/);
+    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/\/vuon/);
     const bo = await chanSupabase(context);
     await lamMotLuot(page, "T2-01");
     expect(await chuaGuiThat(page)).toBeGreaterThanOrEqual(11);

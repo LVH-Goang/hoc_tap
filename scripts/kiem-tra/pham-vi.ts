@@ -100,6 +100,13 @@ export const PHAM_VI: Record<string, Luat[]> = {
   "T2-10": [den(100), ...L2],
   "T2-11": [...L2, soBuoc(1, 1)],
 
+  "T2-12": [den(100), ...L2, chiPhep("+", "−"), ({ d }) => {
+    // không quá 4 nhóm, xét ở bảng, khung, biểu đồ và các loại hình
+    const h = d.hinh, n = h?.loai === "bang" ? h.hang.length : h?.loai === "dem-vat" ? h.nhom.length : h?.loai === "bieu-do-tranh" ? h.muc.length : h?.loai === "cac-hinh" ? new Set(h.hinh).size : 0;
+    const day = /: ([^.:?]+, [^.:?]+)\./.exec(d.de), m = Math.max(n, day ? new Set(day[1].split(", ")).size : 0);
+    return m > 4 ? [`có ${m} nhóm, cho phép 4`] : [];
+  }],
+
   "T3-01": L3,
   "T3-02": [den(20), ...L3],
   "T3-03": [...L3, chiPhep("+", "−"), nho(0, 2, true)],
@@ -114,6 +121,8 @@ export const PHAM_VI: Record<string, Luat[]> = {
   "T3-11": [...L3, donVi("mm", "cm", "m", "g", "kg", "ml", "lít", "°C", "độ", "phút", "giờ", "ngày", "tháng", "năm")],
   "T3-12": [den(1000), ...L3],
   "T3-13": [...L3, soBuoc(1, 2)],
+
+  "T3-14": [...L3, donVi("cm"), chiPhep("×", ":", "−"), soBuoc(0, 1)],
 
   "T4-01": L4,
   "T4-02": [...L4, chiPhep("+", "−"), nho(0, 3, true)],
@@ -133,6 +142,17 @@ export const PHAM_VI: Record<string, Luat[]> = {
   "T4-13": L4,
   "T4-14": [...L4, nhanChia(99), soBuoc(2, 3)],
 
+  "T4-15": [den(100000), chiaHet, nhanChia(99), chiPhep("×", ":"), ({ d, phep }) => {
+    const ps = [d.de, ...d.veTrai].flatMap(phanSoTrong), n = Math.max(1, ps.length), dem = (p: string) => phep.filter((x) => x.p === p).length;
+    return [
+      ...ps.filter(([a, b]) => a >= b).map((x) => `${x.join("/")} không bé hơn 1`),
+      ...(dem(":") > n || dem("×") > n ? [`${dem(":")} phép chia và ${dem("×")} phép nhân cho ${n} phân số`] : []),
+    ];
+  }],
+  // câu nối tìm một phần rồi nhân cho từng vế
+  "T4-16": [...L4, nhanChia(99), chiPhep("×", ":"), (x) => (x.d.dang === "noi" ? [] : soBuoc(0, 2)(x))],
+  "T4-17": [den(100), ...L4, chiPhep("+", "−")],
+
   // mẫu chung là tích hai mẫu, giữ tích không quá 100
   "T5-01": [({ d }) => { const m = phanSoTrong(d.de).map((x) => x[1]); return m.length === 2 && m[0] * m[1] > 100 ? [`mẫu chung ${m[0] * m[1]} quá lớn`] : []; }],
   "T5-02": [thapPhan(3)],
@@ -149,4 +169,15 @@ export const PHAM_VI: Record<string, Luat[]> = {
   "T5-12": [chiaHet],
   "T5-13": [],
   "T5-14": [soBuoc(1, 4)],
+  // chỉ nhận biết: không có phép tính nào
+  "T5-15": [soTuNhien, donVi("cm"), soBuoc(0, 0), ({ d }) => (d.hinh?.loai === "khai-trien" && d.hinh.o.length !== 6 ? [`hình khai triển có ${d.hinh.o.length} ô`] : [])],
+  "T5-16": [den(10000000), ({ phep }) => (phep.length > 2 ? [`phải bấm ${phep.length} phép tính`] : [])],
+  "T5-17": [den(100000), soTuNhien, chiaHet, donVi("ngày", "giờ", "phút", "giây"),
+    ({ phep }) => phep.filter((p) => (p.p === "×" || p.p === ":") && ![60n, 24n].includes(p.b.t) && lon(p.b, 9)).map((p) => `${ghi(p)}: số ${p.p === ":" ? "chia" : "nhân"} có hơn một chữ số`)],
+  // tỉ số của số lần và tổng số lần nên không quá 1; bài không gọi là xác suất. Câu đúng sai được nêu tỉ số viết ngược.
+  "T5-18": [({ d, so }) => [
+    ...so.filter((x) => d.dang !== "dung-sai" && !nguyen(x) && lon(x, 1)).map((x) => `tỉ số ${viet(x)} lớn hơn 1`),
+    ...so.filter((x) => nguyen(x) && lon(x, 100)).map((x) => `số lần ${viet(x)} vượt quá 100`),
+    ...(/xác suất/i.test(d.de) ? ["đề dùng từ xác suất"] : []),
+  ]],
 };

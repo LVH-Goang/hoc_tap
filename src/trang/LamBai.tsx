@@ -1,29 +1,42 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Link, Navigate, useParams } from "react-router";
+import { Navigate, useLocation, useParams } from "react-router";
 import { CauTraLoi, DapAnTranh, daDu } from "../cau-hoi/CauTraLoi";
 import type { CauHoi, TraLoi } from "../kieu";
+import { danhDauViec } from "../luu-tru/ke-hoach-ngay";
 import { gioUtc, type Luot } from "../luu-tru/kieu-luu";
-import { cham, goiY, nhacVietHoa, vietDapAn } from "../luyen-tap/cham";
+import { cham, goiY, nhacVietHoa, traLoiDeLuu, vietDapAn } from "../luyen-tap/cham";
 import { ngayCua } from "../luyen-tap/lich-on";
-import { congGio, dungCau, ghiTraLoi, hatCauTuongTu, hetGio, lapLuotHoc, luotHopLe, moLuot, sangCau } from "../luyen-tap/luot";
+import { coLuotDo, congGio, dungCau, ghiTraLoi, hatCauTuongTu, hetGio, lapLuotHoc, luotHopLe, moLuot, sangCau } from "../luyen-tap/luot";
 import { NGUON } from "../luyen-tap/nguon";
-import { BAI, monCuaBai } from "../noi-dung";
+import { BAI, monCuaBai, thieuNoiDung } from "../noi-dung";
 import { chiTiengViet, tiengDung, useDocTo, useGiong } from "../thanh-phan/am-thanh";
+import { BaiDoc } from "../thanh-phan/BaiDoc";
 import { ChuToan, DeBai } from "../thanh-phan/ChuToan";
+import { DauHoc } from "../thanh-phan/DauHoc";
 import { Hinh } from "../thanh-phan/Hinh";
 import { HetGio } from "../thanh-phan/TrangThai";
-import { BieuTuong, Cay, DenGoiY } from "../thanh-phan/Ve";
+import { NutBaoCau } from "../thanh-phan/NutBaoCau";
+import { BieuTuong, Cay, ConVat, DenGoiY, Sao } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
+import { ManChanBai } from "../thanh-phan/ManKhoa";
+import { useChanBai } from "../goi-hoc";
 import { CapNutNghe } from "./BaiTiengAnh";
-import { nhoMon } from "./mon";
+import { TEN_NGAN, nhoMon } from "./mon";
+import "./hoc.css";
+import "./bao-cau-sai.css";
 import "./tieng-anh.css";
+
+/** Dòng chốt sau khi bé làm đúng. Câu đúng-sai có lời giải mở đầu bằng "Sai." hay "Đúng.": đứng ngay sau "Đúng rồi!" thì bé dễ hiểu ngược. */
+const ketLuan = (cau: CauHoi) => { const g = cau.giaiThich[cau.giaiThich.length - 1]; return cau.dang === "dung-sai" ? g.replace(/^Đúng\. /, "").replace(/^Sai\. /, "Câu trên nói sai. ") : g; };
 
 export function LamBai() { const { ma = "" } = useParams(); return <LamMotBai key={ma} ma={ma} />; }
 
 function LamMotBai({ ma }: { ma: string }) {
   const { be, td, capNhat } = useBe();
-  const bai = Object.hasOwn(BAI, ma) ? BAI[ma] : undefined; // #/bai/constructor không phải bài
-  const luot = td.luot?.maBai === ma && luotHopLe(td.luot) ? td.luot : null;
+  const bai = Object.hasOwn(BAI, ma) ? BAI[ma] : undefined; // /bai/constructor không phải bài
+  // Lượt ôn mượn mã bài của câu đầu tiên: chỉ hiện khi vào từ trang Ôn tập, còn mở chính bài đó thì được lượt của bài
+  const tuOnTap = !!(useLocation().state as { luotOn?: boolean } | null)?.luotOn;
+  const luot = td.luot?.maBai === ma && (td.luot.loai === "on") === tuOnTap && luotHopLe(td.luot) ? td.luot : null;
   const [xong, datXong] = useState(false);
   // Bài Tiếng Anh: đợi danh sách giọng về rồi mới lập lượt; máy không có giọng thì lượt mới không có câu nghe
   const laAnh = ma.startsWith("A"), { trangThai: giong } = useGiong();
@@ -32,18 +45,26 @@ function LamMotBai({ ma }: { ma: string }) {
   // Câu đang làm dở thì cho làm xong rồi mới nhắc nghỉ
   const dangDoCau = !!luot && luot.ketQua.length > luot.viTri;
   const dung = nghi && !dangDoCau;
+  const goi = useChanBai(ma), chan = goi !== "mo" && !tuOnTap && !xong && (thieuNoiDung(ma) || !coLuotDo(td, ma));
   useEffect(() => {
-    if (bai && NGUON[ma] && !luot && !xong && !dung && !doiGiong) capNhat((t) => moLuot(t, ma, be.lop, Date.now() % 1_000_000_000, new Date(), laAnh && giong === "khong"));
-  }, [bai, luot, xong, dung, ma, be.lop, capNhat, doiGiong, laAnh, giong]);
+    if (bai && NGUON[ma] && !chan && !tuOnTap && !luot && !xong && !dung && !doiGiong) capNhat((t) => moLuot(t, ma, be.lop, Date.now() % 1_000_000_000, new Date(), laAnh && giong === "khong"));
+  }, [bai, luot, chan, xong, dung, ma, be.lop, capNhat, doiGiong, laAnh, giong, tuOnTap]);
   const danhSach = "/vuon";
   if (!bai) return <Navigate to={danhSach} replace />;
-  nhoMon(be.id, monCuaBai(ma));
+  if (!tuOnTap) nhoMon(be.id, monCuaBai(ma));
+  if (chan) return <ManChanBai chan={goi} tenBai={bai.ten} lop={be.lop} />;
   if (!NGUON[ma]) return <Navigate to={`/bai/${ma}`} replace />;
   if (xong) return <Navigate to="/ket-qua" replace />;
   if (dung) return <main className="trang giua" data-lop={be.lop}><HetGio veVuon /></main>;
+  if (!luot && tuOnTap) return <Navigate to="/on-tap" replace />; // lượt ôn đã xong hoặc không còn dựng lại được
   if (!luot) return doiGiong ? <main className="trang giua" data-lop={be.lop} aria-busy="true"><Cay trangThai="dang-luyen" co={96} /><p role="status">Đang chuẩn bị giọng đọc…</p></main> : null;
   return <MotCau key={`${luot.id}-${luot.viTri}-${luot.hatTuongTu}`} luot={luot} xongLuot={() => datXong(true)} />;
 }
+
+/** Ô gõ đầu tiên của câu: đặt con trỏ sẵn ở đây */
+const O_GO = ".o-dien, .o-dien-tu, .o-tl, .o-viet";
+/** Bài viết câu: máy chỉ kiểm hình thức nên không khen "Đúng rồi" */
+const DU_PHAN = "Đủ các phần máy kiểm được!", DOC_BO_ME = "Máy chưa hiểu nghĩa câu văn. Con đọc cho bố mẹ nghe nhé.";
 
 type Pha = "lam" | "goi-y" | "dung" | "giai-thich";
 
@@ -65,7 +86,9 @@ function MotCau({ luot, xongLuot }: { luot: Luot; xongLuot: () => void }) {
   // Theo bài của CÂU, vì câu ôn có thể thuộc bài khác bài đang làm
   const doc = useDocTo(c.maBai);
   const giay = useDongHoBam();
+  const khoaCau = `${luot.id}-${luot.viTri}-${luot.hatTuongTu}`, xemCach = (useLocation().state as { xemCach?: string } | null)?.xemCach === khoaCau; // vừa quay lại từ màn báo câu
   const cau: CauHoi = useMemo(() => dungCau(laTuongTu ? { ...c, hat: luot.hatTuongTu! } : c), [c, laTuongTu, luot.hatTuongTu]);
+  const laViet = cau.dang === "viet-cau";
   const daCoKq = luot.ketQua[luot.viTri];
   // Câu nghe (C9c): không hiện lời trước khi trả lời, trừ khi bé bấm "Hiện chữ" hoặc máy không có giọng
   const giongNghe = useGiong(cau.doc?.ngonNgu);
@@ -74,8 +97,10 @@ function MotCau({ luot, xongLuot }: { luot: Luot; xongLuot: () => void }) {
   const docViet = useDocTo();
   const docDe = laAnh && docViet && chiTiengViet(cau.de) ? () => docViet(cau.de) : null;
   const [troGiup, datTroGiup] = useState(false);
-  const [pha, datPha] = useState<Pha>(() => luot.xongCau ? "dung" : laTuongTu ? "lam" : luot.daSai >= 2 ? "giai-thich" : luot.daSai === 1 ? "goi-y" : "lam");
+  const [pha, datPha] = useState<Pha>(() => luot.xongCau ? "dung" : laTuongTu ? (xemCach ? "giai-thich" : "lam") : luot.daSai >= 2 ? "giai-thich" : luot.daSai === 1 ? "goi-y" : "lam");
   const [loiGoiY, datLoiGoiY] = useState(() => cau.giaiThich[0]);
+  // Tự luận: khối "Máy xem giúp con" ngay trên đã ghi từng chỗ, ở đây chỉ nói phần chưa có (cách nghĩ) hoặc việc cần làm
+  const chuGoiY = !laViet && cau.dang !== "giai-toan" ? loiGoiY : loiGoiY.includes(cau.giaiThich[0]) ? cau.giaiThich[0] : "Con sửa những chỗ có dấu\u00a0! ở trên rồi trả lời lại.";
   const [traLoi, datTraLoi] = useState<TraLoi | null>(null);
   const [traLoiSai, datTraLoiSai] = useState<TraLoi | null>(null); // còn tô đỏ tới khi bé chọn câu khác
   const doiTraLoi = (x: TraLoi | null) => { datTraLoi(x); if (x !== null) datTraLoiSai(null); };
@@ -83,8 +108,8 @@ function MotCau({ luot, xongLuot }: { luot: Luot; xongLuot: () => void }) {
   const nutTiep = useRef<HTMLButtonElement>(null), deBai = useRef<HTMLHeadingElement>(null), form = useRef<HTMLFormElement>(null), phanHoi = useRef<HTMLDivElement>(null), chan = useRef<HTMLElement>(null);
 
   // Đọc đúng phần đang hiện: đề và lựa chọn, gợi ý, hay cách làm
-  const loi = (p: Pha, g = loiGoiY) => p === "goi-y" ? `Thử lại nhé. ${g}` : p === "dung" ? `Đúng rồi! ${cau.giaiThich[cau.giaiThich.length - 1]}`
-    : p === "giai-thich" ? `Cùng xem cách làm. ${cau.giaiThich.join(" ")} Đáp án: ${vietDapAn(cau)}`
+  const loi = (p: Pha, g = loiGoiY) => p === "goi-y" ? `Thử lại nhé. ${g}` : p === "dung" ? (laViet ? `${DU_PHAN} ${DOC_BO_ME}` : `Đúng rồi! ${ketLuan(cau)}`)
+    : p === "giai-thich" ? `Cùng xem cách làm. ${cau.giaiThich.join(" ")} ${laViet ? "" : "Đáp án: "}${vietDapAn(cau)}`
       : [monCuaBai(c.maBai) === "toan" ? cau.de : cau.de.replace(/…/g, " chỗ trống "),
         ...(cau.dang === "noi" ? [...cau.veTrai, ...cau.luaChon] : cau.dang === "chon" || cau.dang === "sap-xep" ? cau.luaChon : [])].join(". ");
   const coDoc = !!doc, tuDoc = be.lop === 1 && be.amThanh;
@@ -101,8 +126,8 @@ function MotCau({ luot, xongLuot }: { luot: Luot; xongLuot: () => void }) {
   useEffect(() => { if (tuDoc && (pha === "lam" || pha === "giai-thich")) doc?.(loi(pha)); }, [coDoc, pha]); // eslint-disable-line
   useEffect(() => {
     moPha.current = performance.now();
-    if (pha === "lam") { const o = form.current?.querySelector<HTMLElement>(".o-dien, .o-dien-tu"); (o ?? deBai.current)?.focus({ preventScroll: true }); }
-    if (pha === "goi-y") (form.current?.querySelector<HTMLElement>(".o-dien, .o-dien-tu") ?? deBai.current)?.focus({ preventScroll: true });
+    if (pha === "lam") { const o = form.current?.querySelector<HTMLElement>(O_GO); (o ?? deBai.current)?.focus({ preventScroll: true }); }
+    if (pha === "goi-y") (form.current?.querySelector<HTMLElement>(O_GO) ?? deBai.current)?.focus({ preventScroll: true });
     if (pha === "dung" || pha === "giai-thich") nutTiep.current?.focus({ preventScroll: true });
     // Gợi ý nằm dưới ô trả lời: cuộn vừa đủ để thấy gợi ý và nút Trả lời
     if (pha === "goi-y") {
@@ -121,7 +146,7 @@ function MotCau({ luot, xongLuot }: { luot: Luot; xongLuot: () => void }) {
     const t = giay(), luc = new Date();
     luuTraLoi({
       luotId: luot.id, maBai: c.maBai, mau: c.mau, mucDo: c.mucDo, hatGiong: luot.hatTuongTu ?? c.hat, tuongTu: laTuongTu,
-      dapAnBe: typeof traLoi === "string" ? traLoi : JSON.stringify(traLoi), dung, lanThu: (laTuongTu ? saiTuongTu.current : luot.daSai) + 1,
+      dapAnBe: traLoiDeLuu(cau, traLoi), dung, lanThu: (laTuongTu ? saiTuongTu.current : luot.daSai) + 1,
       luc: gioUtc(luc), ngay: ngayCua(luc), giay: Math.round(t),
     });
     let soSai: number;
@@ -145,7 +170,12 @@ function MotCau({ luot, xongLuot }: { luot: Luot; xongLuot: () => void }) {
     if (performance.now() - moPha.current < 350) return; // bấm đúp không được bỏ qua lời giải
     if (pha === "giai-thich" && !laTuongTu) return void capNhat((td) => ({ ...td, luot: { ...td.luot!, hatTuongTu: hatCauTuongTu(c, td.luot!.cau, c.maBai.startsWith("A") && giongNghe.trangThai === "khong") } }));
     const luc = new Date(), td = capNhat((td) => sangCau(td, luc));
-    if (!td.luot && td.luotCuoi) { ghiLuotHoc(lapLuotHoc(td.luotCuoi, luc)); xongLuot(); }
+    if (!td.luot && td.luotCuoi) {
+      // Lượt ôn gồm câu của nhiều bài: ghi thành lượt học của bài đầu tiên sẽ làm sai báo cáo
+      danhDauViec(be.id, td.luotCuoi.loai === "on" ? "on" : "bai", ngayCua(luc), td.luotCuoi.maBai);
+      if (td.luotCuoi.loai !== "on") ghiLuotHoc(lapLuotHoc(td.luotCuoi, luc));
+      xongLuot();
+    }
   };
 
   const khoa = pha === "dung" || pha === "giai-thich";
@@ -155,24 +185,27 @@ function MotCau({ luot, xongLuot }: { luot: Luot; xongLuot: () => void }) {
   const dapAn = cau.dang === "dien-so" ? cau.dapAn.replace(/[{}]/g, "") : cau.dapAn;
   const mon = monCuaBai(c.maBai), baiDoc = cau.baiDoc; // theo câu: câu ôn có thể thuộc bài khác
   const vai = laTuongTu ? "Câu tương tự" : c.vai === "on" ? "Ôn lại" : c.vai === "thu-thach" ? "Thử thách" : null;
+  const soDung = luot.ketQua.filter((k) => k.dung).length, soSao = luot.ketQua.filter((k) => k.sao).length, laOn = luot.loai === "on";
   return (
-    <main className="trang hoc lam-bai" data-lop={be.lop} data-mon={mon}>
-      <header className="dau-trang">
-        <Link className="nut-tron" to="/vuon" aria-label="Nghỉ, về vườn"><BieuTuong ten="dong" /></Link>
-        <ol className="luong-tien-do" role="img" aria-label={`Câu ${luot.viTri + 1} trên ${luot.cau.length}`}>
-          {luot.cau.map((_, i) => <li key={i} data-tt={luot.ketQua[i] ? (luot.ketQua[i].dung ? "moc" : "gieo") : undefined} data-dang={i === luot.viTri || undefined} />)}
-        </ol>
+    <main className="trang khung-rong hoc lam-bai" data-lop={be.lop} data-mon={mon}>
+      <DauHoc nhanThoat="Nghỉ, về vườn" mon={laOn ? "Ôn tập" : TEN_NGAN[mon]} ten={laOn ? `${TEN_NGAN[mon]}: ${BAI[c.maBai]?.ten ?? ""}` : BAI[luot.maBai]?.ten}>
         {doc && <button className="nut-tron" aria-label="Đọc to" onClick={() => doc(loi(pha))}><BieuTuong ten="loa" /></button>}
         {docDe && <button type="button" className="nut-tron" aria-label="Đọc đề" onClick={docDe}><BieuTuong ten="loa" /></button>}
-      </header>
-      <form ref={form} className={`khung-bai${baiDoc ? baiDoc.chu.length <= 600 ? " co-doc doc-tron" : " co-doc" : cau.hinh ? " co-hinh" : ""}`} onSubmit={(e) => { e.preventDefault(); if (khoa) tiep(); else nop(); }}>
-        {baiDoc && <section className="bai-doc" aria-label="Bài đọc">
-          <header><h2>{baiDoc.tieuDe}</h2>{doc && <button type="button" className="nut-tron" aria-label="Đọc to bài đọc" onClick={() => doc(`${baiDoc.tieuDe}.\n${baiDoc.chu}`)}><BieuTuong ten="loa" /></button>}</header>
-          {/* Khung cuộn riêng: đề và phương án vẫn ở gần khi đoạn dài. Tab vào được để cuộn bằng phím mũi tên. */}
-          <div className="chu-doc" tabIndex={0} role="region" aria-label={baiDoc.tieuDe}>{baiDoc.chu}{cau.hinh && <Hinh h={cau.hinh} />}</div>
-        </section>}
+      </DauHoc>
+      <div className="khu-hoc" data-phu>
+      {/* Tiến độ lượt: máy tính là cột bên phải, điện thoại là một hàng ô nhỏ phía trên câu hỏi */}
+      <section className="cot-luot" aria-label="Lượt này">
+        <div className="cl-ban" aria-hidden="true"><ConVat ma={be.conVat} co={92} /><Cay trangThai={luot.ketQua.length ? "dang-luyen" : "moi"} co={72} /></div>
+        <p className="cl-ten" aria-hidden="true"><b>Lượt này</b><span>{luot.viTri + 1}/{luot.cau.length}</span></p>
+        <ol className="cl-so" role="img" aria-label={`Câu ${luot.viTri + 1} trên ${luot.cau.length}`}>
+          {luot.cau.map((_, i) => <li key={i} data-tt={luot.ketQua[i] ? (luot.ketQua[i].dung ? "dung" : "sai") : undefined} data-dang={i === luot.viTri || undefined}>{i + 1}</li>)}
+        </ol>
+        <p className="cl-diem"><span><BieuTuong ten="dung" co={20} />Đúng {soDung}</span><span><Sao co={22} />Thêm {soSao}</span></p>
+      </section>
+      <form ref={form} className={`the-khoi khung-bai${baiDoc ? baiDoc.chu.length <= 600 ? " co-doc doc-tron" : " co-doc" : cau.hinh ? " co-hinh" : ""}`} onSubmit={(e) => { e.preventDefault(); if (khoa) tiep(); else nop(); }}>
+        {baiDoc && <BaiDoc bai={baiDoc} hinh={cau.hinh} doc={doc} />}
         <div className="de-bai">
-          <p className="so-cau">Câu {luot.viTri + 1}{vai && ` · ${vai}`}</p>
+          <p className="so-cau"><b>Câu {luot.viTri + 1}</b>{vai && <span className="nhan-vien" data-kieu="mon">{vai}</span>}</p>
           <h1 id="de-cau" ref={deBai} tabIndex={-1}><DeBai de={cau.de} chu={mon !== "toan"} /></h1>
           {cau.doc && <div className="khung-nghe">
             {giongNghe.trangThai !== "khong" && <>
@@ -187,11 +220,12 @@ function MotCau({ luot, xongLuot }: { luot: Luot; xongLuot: () => void }) {
         <div className="vung-tra-loi">
           {pha !== "giai-thich" && <CauTraLoi docTu={docTu} cau={cau} giaTri={traLoi ?? (pha === "dung" ? dapAn : null)} doi={doiTraLoi} khoa={khoa} sai={traLoiSai} boSai={() => datTraLoiSai(null)} dung={pha === "dung"} />}
           <div ref={phanHoi} id="phan-hoi" className="phan-hoi" aria-live="polite">
-            {pha === "goi-y" && <div className="loi goi-y"><DenGoiY /><div><b>Thử lại nhé</b><p><ChuToan>{loiGoiY}</ChuToan></p></div></div>}
-            {pha === "dung" && <div className="loi dung"><span className="tuoi"><Cay trangThai="dang-luyen" co={48} /></span><div><b><BieuTuong ten="dung" /> {daCoKq?.dung || laTuongTu ? "Đúng rồi!" : "Con sửa được rồi!"}</b><p><ChuToan>{cau.giaiThich[cau.giaiThich.length - 1]}</ChuToan></p>{nhacHoa && <p className="nhac-hoa">{nhacHoa}</p>}</div></div>}
+            {pha === "goi-y" && <div className="loi goi-y"><DenGoiY /><div><b>Thử lại nhé</b><p><ChuToan>{chuGoiY}</ChuToan></p></div></div>}
+            {pha === "dung" && <div className="loi dung"><span className="dau-to" aria-hidden="true"><BieuTuong ten="dung" co={28} /></span><div><b>{laViet ? DU_PHAN : daCoKq?.dung || laTuongTu ? "Đúng rồi!" : "Con sửa được rồi!"}</b><p><ChuToan>{laViet ? DOC_BO_ME : ketLuan(cau)}</ChuToan></p>{nhacHoa && <p className="nhac-hoa">{nhacHoa}</p>}</div></div>}
             {pha === "giai-thich" && <div className="loi giai-thich"><b>Cùng xem cách làm</b><ol>{cau.giaiThich.map((g, i) => <li key={i}><ChuToan>{g}</ChuToan></li>)}</ol>
-              <p className="dap-an">Đáp án: {vietDapAn(cau).split("\n").map((d, i) => <b key={i}><ChuToan>{d}</ChuToan></b>)}</p>
-              <DapAnTranh cau={cau} /></div>}
+              <p className="dap-an">{!laViet && "Đáp án: "}{vietDapAn(cau).split("\n").map((d, i) => <b key={i}><ChuToan>{d}</ChuToan></b>)}</p>
+              <DapAnTranh cau={cau} />
+              <NutBaoCau xemCach={khoaCau} cau={{ ...c, hat: luot.hatTuongTu ?? c.hat }} traLoi={laViet || traLoi === null ? "" : traLoiDeLuu(cau, traLoi)} /></div>}
           </div>
         </div>
         <footer ref={chan} className="chan" data-dinh={khoa || undefined}>
@@ -199,6 +233,7 @@ function MotCau({ luot, xongLuot }: { luot: Luot; xongLuot: () => void }) {
             : <button key="nop" className="nut chinh" disabled={!du}>Trả lời</button>}
         </footer>
       </form>
+      </div>
     </main>
   );
 }

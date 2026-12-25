@@ -39,8 +39,8 @@ test("thanh chính chỉ có mục đã làm; lớp 3 mở hết bài ngay ở V
   const thanh = page.getByRole("navigation", { name: "Thanh chính" });
   await expect(thanh.getByRole("link")).toHaveText(["Vườn", "Ôn tập", "Trò chơi", "Công cụ"]); // Ôn tập thêm vào thanh chính theo yêu cầu người dùng; chưa có câu cần ôn nên không có chấm đỏ
   await moHetLuong(page);
-  await expect(page.locator(".bai-luong li")).toHaveCount(13); // 13 bài Toán lớp 3, đợi màn hình vẽ xong rồi mới đếm
+  await expect(page.locator(".bai-luong li")).toHaveCount(14); // 14 bài Toán lớp 3 (thêm T3-14 theo B2b), đợi màn hình vẽ xong rồi mới đếm
   await page.locator("li[data-mo]").filter({ has: page.locator("button.xem-ca") }).first().locator("button.luong").click(); // gập một luống có hơn 3 bài (luống ít bài vốn không có nút "Thu gọn")
-  await expect(page.locator(".bai-luong li")).not.toHaveCount(13);
+  await expect(page.locator(".bai-luong li")).not.toHaveCount(14);
 });
 test("lớp 1 mở hết các luống thấy đủ 9 bài", async ({ page }) => { await taoBe(page, 1); await moHetLuong(page); await expect(page.locator(".bai-luong li")).toHaveCount(9); });

@@ -1,0 +1,36 @@
+/* Thưởng tháng và Báo cáo quản trị. Khối chung ở phu-huynh.css, thanh-toan.css; biểu đồ cột ở bao-cao.css. */
+/* ---- Phụ huynh: mỗi bé một thẻ, đường mười hai ngày là phần chính ---- */
+.th-man { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(14px, 1.4vw, 24px); align-content: start; }
+.th-cot { display: grid; gap: inherit; align-content: start; min-width: 0; }
+@media (min-width: 1100px) { .th-man { grid-template-columns: minmax(0, 1.6fr) minmax(300px, 1fr); align-items: start; } }
+.phu-huynh .th-be { gap: 16px; }
+.th-dau { display: flex; align-items: center; gap: 14px; } .th-dau > div { min-width: 0; } .th-dau h2 { overflow-wrap: anywhere; }
+.th-ngay { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(3px, .6vw, 8px); max-width: 620px; }
+.th-ngay li { aspect-ratio: 1; max-height: 44px; border: 1.5px solid var(--vien-dam); border-radius: 50%; background: var(--nen); }
+.th-ngay li[data-co] { background: var(--la); border-color: var(--la); }
+.th-ngay[data-du] li { background: var(--sao); border-color: var(--muc); }
+.th-ma { display: inline-block; padding: 2px 14px; border-radius: 12px; background: var(--vang); font-size: 1.3em; font-weight: 800; letter-spacing: .06em; font-variant-numeric: tabular-nums; }
+.th-tham { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--vien); }
+.phu-huynh .th-mung { flex-direction: row; align-items: center; gap: 18px; background: var(--vang); border-color: transparent; }
+.th-mung svg { flex: none; width: clamp(64px, 8vw, 92px); height: auto; }
+.th-ds { display: grid; } .th-ds li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: baseline; gap: 2px 12px; padding: 12px 0; } .th-ds li + li { border-top: 1px solid var(--vien); }
+.th-ds b { overflow-wrap: anywhere; } .th-ds span:last-child { font-variant-numeric: tabular-nums; }
+
+/* ---- Quản trị: mỗi khối một nhóm, bấm chọn bé ---- */
+.th-khoi { display: grid; gap: 12px; } .th-khoi > h2 { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.th-ung { display: grid; } .th-ung li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px 14px; padding: 14px 0; } .th-ung li + li { border-top: 1px solid var(--vien); }
+.th-ung b, .th-ung span { overflow-wrap: anywhere; }
+@media (max-width: 480px) { .th-ung li { grid-template-columns: minmax(0, 1fr); } .th-ung .nut { justify-self: start; } }
+
+/* ---- Báo cáo quản trị ---- */
+.tt-qt-noi:has(> .qb) { grid-template-columns: minmax(0, 1fr); }
+.qb { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(14px, 1.4vw, 24px); }
+.qb > section { min-width: 0; align-content: start; }
+@media (min-width: 1200px) { .qb { grid-template-columns: repeat(2, minmax(0, 1fr)); } .qb > .qb-dai { grid-column: 1 / -1; } }
+.qb .bc-tong[data-bon] { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@media (min-width: 640px) { .qb .bc-tong[data-bon] { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.qb-ngang { display: grid; gap: 14px; }
+.qb-ngang li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: baseline; }
+.qb-ngang li > span { font-variant-numeric: tabular-nums; } .qb-ngang li > span:first-child { font-weight: 600; overflow-wrap: anywhere; }
+.qb-vach { grid-column: 1 / -1; height: 12px; border-radius: 6px; background: #F1EFE2; overflow: hidden; } .qb-vach i { display: block; height: 100%; border-radius: 6px; background: var(--la); }
+.qb-vach[data-kieu="kho"] i { background: #F97B4F; } .qb-vach[data-kieu="tien"] i { background: var(--sao); }

@@ -1,7 +1,7 @@
 // Vòng sáu (C13b): bé học thử không bao giờ tự lên tài khoản. Đăng nhập tài khoản cũ trên máy có bé học thử thì được hỏi chuyển tiến độ;
 // chỉ "Chuyển vào tài khoản" mới đưa lên; sửa hồ sơ bé học thử (bật/tắt loa) không biến nó thành bé của tài khoản.
 import { expect, test, type Page } from "@playwright/test";
-import { dangNhapUI, dem, docCaiDat, docKho, lamMotLuot, taoBeCoDuLieu, taoNguoiDung } from "./chung";
+import { dangNhapUI, dem, docCaiDat, docKho, lamMotLuot, taoBeCoDuLieu, taoNguoiDung, quaCong } from "./chung";
 
 const TIEU_DE = "Chuyển tiến độ học thử vào tài khoản?";
 /** Học thử một lượt với bé "Thu" khi chưa đăng nhập */
@@ -11,7 +11,7 @@ async function hocThu(page: Page) {
   await page.getByRole("radio", { name: "Lớp 1" }).check({ force: true });
   await page.getByLabel(/Biệt danh/).fill("Thu");
   await page.getByRole("button", { name: "Vào vườn" }).click();
-  await page.waitForURL(/#\/vuon/);
+  await page.waitForURL(/\/vuon/);
   await lamMotLuot(page, "T1-01");
 }
 
@@ -66,9 +66,9 @@ test("(V3) bé học thử bấm nút loa sau khi đăng nhập: vẫn là bé h
     await expect(page.getByRole("heading", { name: TIEU_DE })).toBeVisible({ timeout: 25_000 });
     await page.getByRole("button", { name: "Không chuyển" }).click();
     await page.getByRole("dialog", { name: "Xoá tiến độ học thử trên máy này?" }).getByRole("button", { name: "Giữ lại tiến độ" }).click();
-    await page.evaluate(() => { location.hash = "#/"; });
+    await page.evaluate(() => { history.pushState(null, "", "/"); dispatchEvent(new PopStateEvent("popstate")); });
     await expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?", level: 1 })).toBeVisible({ timeout: 20_000 });
-    await page.getByRole("button", { name: /Thu/ }).click(); await page.waitForURL(/#\/vuon/);
+    await page.getByRole("button", { name: /Thu/ }).click(); await page.waitForURL(/\/vuon/);
     const idThu = (await docKho(page, "be")).find((b) => b.bietDanh === "Thu")!.id as string;
     const loa = page.getByRole("button", { name: /âm thanh/ });
     const truoc = await loa.getAttribute("aria-pressed");
@@ -78,7 +78,8 @@ test("(V3) bé học thử bấm nút loa sau khi đăng nhập: vẫn là bé h
     expect(await docCaiDat(page, `beChu:${idThu}`) ?? "", "bé học thử không nhận chủ khi chỉ sửa").toBe("");
     expect(await docCaiDat(page, `beCho:${idThu}`) ?? "").toBe("");
     expect(await dem(u.phien, "be"), "bé học thử không lên máy chủ").toBe(1);
-    await page.evaluate(() => { location.hash = "#/chuyen-tien-do"; });
+    await page.evaluate(() => { history.pushState(null, "", "/chuyen-tien-do"); dispatchEvent(new PopStateEvent("popstate")); });
+    await quaCong(page); // màn này nay cũng sau cổng PIN
     await expect(page.getByRole("list", { name: "Các bé trên máy này" })).toContainText("Thu");
   } finally { await u.don(); }
 });

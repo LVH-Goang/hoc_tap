@@ -1,7 +1,7 @@
 // Vòng tám: máy dùng chung. B "Đăng xuất và xoá dữ liệu trên máy", "Xoá toàn bộ dữ liệu gia đình" hay "Không chuyển, xoá" không được đụng
 // bé của A đang giữ trên máy cùng phần chưa gửi; A đăng nhập lại thì gửi đủ. "Mất mạng" = chặn mọi yêu cầu tới Supabase.
 import { expect, test, type BrowserContext, type Page, type Route } from "@playwright/test";
-import { KHOA_PHIEN, ORIGIN_SB, dangNhapUI, dem, docKho, lamMotLuot, taoBeCoDuLieu, taoNguoiDung, thuDangNhapApi, MAT_KHAU } from "./chung";
+import { KHOA_PHIEN, ORIGIN_SB, dangNhapUI, dem, docKho, lamMotLuot, taoBeCoDuLieu, taoNguoiDung, thuDangNhapApi, MAT_KHAU, quaCong } from "./chung";
 
 const CHUYEN = "Chuyển tiến độ học thử vào tài khoản?";
 const chanSupabase = async (ctx: BrowserContext) => {
@@ -12,7 +12,7 @@ const chanSupabase = async (ctx: BrowserContext) => {
 };
 const vaoChonBe = (page: Page) => expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?", level: 1 })).toBeVisible({ timeout: 20_000 });
 const taiKhoan = async (page: Page) => {
-  await page.evaluate(() => { location.hash = "#/tai-khoan"; });
+  await page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(page);
   await expect(page.getByRole("heading", { name: "Tài khoản", exact: true, level: 1 })).toBeVisible({ timeout: 20_000 });
 };
 /** click() trả về trước khi đăng xuất xong: phải đợi phiên được gỡ khỏi máy */
@@ -29,7 +29,7 @@ async function hocThu(page: Page) {
   await page.getByRole("radio", { name: "Lớp 1" }).check({ force: true });
   await page.getByLabel(/Biệt danh/).fill("Thu");
   await page.getByRole("button", { name: "Vào vườn" }).click();
-  await page.waitForURL(/#\/vuon/);
+  await page.waitForURL(/\/vuon/);
   await lamMotLuot(page, "T1-01");
 }
 /** A đăng nhập, học một lượt bằng Na lúc mất mạng, đăng xuất giữ dữ liệu; mạng có lại. Trả về mã bé và ảnh chụp dữ liệu của bé */
@@ -42,7 +42,7 @@ async function aHocRoiGiuLai(page: Page, ctx: BrowserContext, email: string, coH
   }
   await vaoChonBe(page);
   const bo = await chanSupabase(ctx);
-  await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/#\/vuon/);
+  await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/\/vuon/);
   await lamMotLuot(page, "T2-01");
   const id = (await beNa(page))!.id as string;
   await taiKhoan(page);

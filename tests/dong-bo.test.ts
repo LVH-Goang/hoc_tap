@@ -697,6 +697,21 @@ describe("V3: luuBe chỉ cho bé MỚI tạo nhận chủ", () => {
     expect(await t.kho.docCaiDat(`beCho:${BE_B}`)).toBe("1");
     expect(t.may.luuBe).toEqual([]);
   });
+  it("moi=true mà điều kiện chưa trả lời (mất mạng, đang thử lại): chủ và beCho đã được ghi, tải lại trang lúc này không biến bé thành bé học thử", async () => {
+    const t = await khoiTao("san-sang");
+    let traLoiDk = (_: DieuKien) => {};
+    (t.s as { dk: unknown }).dk = new Promise<DieuKien>((r) => { traLoiDk = r; });
+    await t.kho.luuBe(ban(BE_B, "Moi"));
+    const viec = t.dc.luuBe(ban(BE_B, "Moi"), true);
+    await nghi();
+    expect(await t.kho.docCaiDat(`beChu:${BE_B}`)).toBe("u-toi");
+    expect(await t.kho.docCaiDat(`beCho:${BE_B}`)).toBe("1");
+    expect(t.may.luuBe, "chưa rõ điều kiện thì chưa gửi gì").not.toContain(BE_B);
+    traLoiDk("chua-dong-y"); await viec;
+    expect(await t.kho.docCaiDat(`beChu:${BE_B}`) ?? "", "hỏi ra là chưa đồng ý thì rút lại").toBe("");
+    expect(await t.kho.docCaiDat(`beCho:${BE_B}`) ?? "").toBe("");
+    expect(t.may.luuBe).not.toContain(BE_B);
+  });
   it("moi=true khi chua-dong-y: vẫn là bé học thử, không chủ, không beCho, không mạng", async () => {
     const t = await khoiTao("chua-dong-y");
     await t.kho.luuBe(ban(BE_B, "Moi"));

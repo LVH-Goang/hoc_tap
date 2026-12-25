@@ -1,0 +1,11 @@
+/* Sổ câu sai: dùng lại thẻ chữa câu của đề kiểm tra, xếp hai cột khi màn rộng */
+.cau-sai { --mon: var(--vang); } .cau-sai.cau-sai { gap: clamp(14px, 1.5vw, 24px); padding-bottom: 100px; }
+.cs-loc { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; } .cs-loc .nhom-chon { justify-content: flex-start; } .cs-loc p { margin-left: auto; color: var(--chu-phu); }
+.cau-sai .dk-chua header h2 { flex: 1 1 0; display: grid; min-width: 0; font-size: 1.12em; line-height: 1.3; text-wrap: pretty; } .cau-sai header small { font-size: max(16px, .8em); font-weight: 400; color: var(--chu-phu); }
+.cau-sai .dk-chua header > span:last-child { flex: none; }
+.cs-chan { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 20px; margin-top: auto; }
+.cs-trong { display: grid; justify-items: start; gap: 10px; } .cs-trong .nut { margin-top: 8px; }
+.cs-them { justify-self: center; align-self: center; }
+@media (min-width: 1200px) { .cau-sai .dk-chua { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(14px, 1.4vw, 24px); } }
+@media (min-width: 900px) { .cau-sai.cau-sai { padding-bottom: 48px; } }
+@media (max-width: 559px) { .cau-sai .dk-chua header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; } .cau-sai .dk-chua header > span:last-child { grid-column: 2; justify-self: start; } .cs-loc p { margin-left: 0; } }

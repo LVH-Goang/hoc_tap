@@ -49,8 +49,8 @@ const DOT_BIEN = [
   { ten: "tinh_lai_tien_do: ngưỡng đạt 7/10", sql: doiHam("public.tinh_lai_tien_do(uuid, text[])", "l.so_dung * 10 >= l.so_cau * 8", "l.so_dung * 10 >= l.so_cau * 7") },
   { ten: "tinh_lai_tien_do: ngày theo UTC thay vì giờ Hà Nội", sql: doiHam("public.tinh_lai_tien_do(uuid, text[])", "(l.ket_thuc at time zone 'Asia/Ho_Chi_Minh')::date", "(l.ket_thuc at time zone 'UTC')::date") },
   { ten: "tinh_lai_tien_do: sai không quay về 1 ngày (chuỗi 0 ôn sau 7 ngày)", sql: doiHam("public.tinh_lai_tien_do(uuid, text[])", "c.so_chuoi when 0 then 1", "c.so_chuoi when 0 then 7") },
-  { ten: "V1: bao_ve_be đếm cả bé đang sửa (nhà đủ 10 bé không sửa được bằng upsert)", sql: doiHam("public.bao_ve_be()", "and b.id <> new.id", "") },
-  { ten: "V1: bao_ve_be bỏ giới hạn 10 bé", sql: doiHam("public.bao_ve_be()", ">= 10 then", ">= 1000 then") },
+  { ten: "V1: bao_ve_be đếm cả bé đang sửa (nhà đủ 3 bé không sửa được bằng upsert)", sql: doiHam("public.bao_ve_be()", "not exists (select 1 from public.be b where b.gia_dinh_id = new.gia_dinh_id and b.id = new.id)", "true") },
+  { ten: "V1: bao_ve_be bỏ giới hạn 3 bé", sql: doiHam("public.bao_ve_be()", ">= 3 then", ">= 1000 then") },
   { ten: "xoá bé không cascade tien_do_may", sql: "alter table public.tien_do_may drop constraint tien_do_may_be_id_fkey, add constraint tien_do_may_be_id_fkey foreign key (be_id) references public.be (id);" },
 ];
 

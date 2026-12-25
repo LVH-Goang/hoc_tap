@@ -65,8 +65,11 @@ describe("các gói và giá do máy chủ quyết", () => {
 
   it("giao diện của dịch vụ không có cách nào tự đánh dấu đã trả hay tự cấp gói", () => {
     const g = moThanhToanGiaLap();
-    expect(Object.keys(g.thanhToan).sort()).toEqual(["coBackend", "dsGoi", "lichSuDon", "quyenDung", "taoDon", "trangThaiDon"]);
-    expect(Object.keys(g.quanTri).sort()).toEqual(["capGoi", "coBackend", "dangNhap", "dangXuat", "dsBai", "dsDon", "dsGoi", "duyetBai", "vaiTro"]);
+    expect(Object.keys(g.thanhToan).sort()).toEqual(["coBackend", "datThamGiaThuong", "dsGoi", "guiBaoCau", "lichSuDon", "noiDungTraPhi", "quyenDung", "taoDon", "thongBao", "thuongCuaToi", "trangThaiDon"]);
+    // Báo câu sai và mã xác thực trên web (25/12/2026): phụ huynh thêm guiBaoCau, quản trị thêm bảy việc, không việc nào đụng tới tiền hay gói. Xem tests/bao-cau.test.ts
+    // Đợt quản trị mở rộng (24/12/2026) thêm 12 việc, đều chỉ quản trị gọi được: xem tests/quan-tri-them.test.ts
+    // Thêm bốn việc của mục Tài khoản và VIP (24/12/2026): đều chỉ quản trị gọi được, xem tests/tai-khoan-cap.test.ts
+    expect(Object.keys(g.quanTri).sort()).toEqual(["baoCao", "batDauCaiMa", "capGoi", "chiTietNha", "coBackend", "dangNhap", "dangThongBao", "dangXuat", "datKhoa", "datLaiMatKhau", "datVip", "dsBai", "dsBaoCau", "dsDon", "dsGoi", "dsGoiQuanTri", "dsMayXacThuc", "dsTaiKhoan", "dsThongBao", "dsThuong", "duyetBai", "goMay", "goThongBao", "hoanTien", "nhatKy", "suaGhiChu", "suaGoi", "taoTaiKhoan", "themMay", "tongQuan", "traoThuong", "vaiTro", "xacNhanMay", "xoaTaiKhoan", "xuLyBaoCau", "xuLyKhoan"]);
   });
 });
 
@@ -225,10 +228,10 @@ describe("thanh toán qua cổng giả lập", () => {
     expect(lay(await g.thanhToan.quyenDung()).conGoi).toBe(false);
   });
 
-  it("đến trễ: sau 15 phút thì chờ kiểm tra, không mở gói; trước đó 1 phút thì còn kịp", async () => {
+  it("đến trễ: quá 45 phút (hạn 15, chờ thêm 30) thì chờ kiểm tra, không mở gói; phút 14 và phút 20 thì còn kịp", async () => {
     const tre = moThanhToanGiaLap();
     const d1 = await tao(tre);
-    tre.tuaThoiGian(15 * PHUT + 1000);
+    tre.tuaThoiGian(45 * PHUT + 1000);
     expect(tre.giaLapCongTra(d1.don.id)).toBe("cho-kiem-tra");
     expect(lay(await tre.thanhToan.quyenDung()).conGoi).toBe(false);
     expect(lay(await tre.thanhToan.trangThaiDon(d1.don.id)).trangThai).toBe("cho-kiem-tra");
@@ -237,6 +240,10 @@ describe("thanh toán qua cổng giả lập", () => {
     const d2 = await tao(kip);
     kip.tuaThoiGian(14 * PHUT);
     expect(kip.giaLapCongTra(d2.don.id)).toBe("da-mo-goi");
+    const d3 = await tao(kip);
+    kip.tuaThoiGian(20 * PHUT);
+    expect(lay(await kip.thanhToan.trangThaiDon(d3.don.id)).trangThai).toBe("het-han");
+    expect(kip.giaLapCongTra(d3.don.id)).toBe("da-mo-goi");
     expect(lay(await kip.thanhToan.quyenDung()).conGoi).toBe(true);
   });
 
@@ -411,6 +418,26 @@ describe("quản trị cấp gói", () => {
     for (const x of cho) { expect(x.trangThai).toBe("cho-kiem-tra"); expect(x.lyDoChoKiemTra).toMatch(/\S/); expect(x.giaDinhId).toMatch(/\S/); }
     expect(cho.some((x) => x.id === d.don.id)).toBe(false);
     expect(lay(await g.quanTri.dsDon(false)).some((x) => x.id === d.don.id)).toBe(true);
+  });
+
+  it("khoản không gắn đơn: đánh dấu xử lý thì rời danh sách chờ, vẫn thấy khi xem tất cả, gọi lặp chỉ một dòng nhật ký", async () => {
+    const g = moThanhToanGiaLap();
+    g.giaLapCongTraSoTien("KV-FFFFFFFFFF", 69000, "GD-la");
+    const maLoi = (p: Promise<void>) => p.then(() => "ok", (e: { loi: { ma: string } }) => e.loi.ma);
+    const lyDo = "Đã hoàn lại tiền cho người chuyển";
+    expect(await maLoi(g.quanTri.xuLyKhoan("GD-la", lyDo))).toBe("HET_PHIEN");
+    await dangNhapGiaoVien(g);
+    expect(await maLoi(g.quanTri.xuLyKhoan("GD-la", lyDo))).toBe("KHONG_CO_QUYEN");
+    await dangNhapQuanTri(g);
+    expect(await maLoi(g.quanTri.xuLyKhoan("GD-la", "  x "))).toBe("DU_LIEU_SAI");
+    expect(await maLoi(g.quanTri.xuLyKhoan("GD-khong-co", lyDo))).toBe("DU_LIEU_SAI");
+    const tim = async (cho: boolean) => lay(await g.quanTri.dsDon(cho)).find((x) => x.maGiaoDich === "GD-la");
+    expect(await tim(true)).toMatchObject({ khongGanDon: true, maDon: "KV-FFFFFFFFFF", soTien: 69000 });
+    expect(await maLoi(g.quanTri.xuLyKhoan("GD-la", lyDo))).toBe("ok");
+    expect(await maLoi(g.quanTri.xuLyKhoan("GD-la", lyDo))).toBe("ok");
+    expect(await tim(true)).toBeUndefined();
+    expect((await tim(false))?.daXuLy).toBe(true);
+    expect(g.nhatKy().filter((x) => x.hanhDong === "xu-ly-khoan")).toHaveLength(1);
   });
 });
 

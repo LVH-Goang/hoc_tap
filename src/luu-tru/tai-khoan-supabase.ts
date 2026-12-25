@@ -1,3 +1,4 @@
+import { emailTuChuGo, tenTuEmail } from "./ten-dang-nhap";
 import { createClient, isAuthRetryableFetchError, type AuthChangeEvent, type Session, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { taoDongCo, type KetQuaMay, type MayChu, type DieuKien } from "./dong-bo";
@@ -5,7 +6,7 @@ import type { Json } from "./kieu-csdl";
 import type { Be } from "./kieu-luu";
 import {
   MAT_KHAU_TOI_THIEU,
-  type BaoCaoBe, type DichVuTaiKhoan, type DongY, type DuLieuGiaDinh, type KetQuaApi, type LoiApi, type LoiDangNhap,
+  type BaoCaoBe, type DichVuTaiKhoan, type DongY, type DuLieuGiaDinh, type KetQuaApi, type KetQuaDangNhap, type LoiApi, type LoiDangNhap,
   type MaLoi, type PhienPhuHuynh,
 } from "./tai-khoan";
 
@@ -78,7 +79,7 @@ export function dichLoiBang(e: LoiTho, status?: number | null): { loi: LoiApi; m
   const s = status ?? e.status ?? 0;
   if (laMatMang(e, s)) return { loi: loiMatMang, matMang: true };
   const nhan = e.message ?? "";
-  if (s === 401 || e.code === "PGRST301" || e.code === "PGRST303" || /jwt/i.test(nhan)) return { loi: loiApi("HET_PHIEN", "Phụ huynh cần đăng nhập lại."), matMang: false };
+  if (s === 401 || e.code === "session_not_found" || /session missing/i.test(nhan) || e.code === "PGRST301" || e.code === "PGRST303" || /jwt/i.test(nhan)) return { loi: loiApi("HET_PHIEN", "Phụ huynh cần đăng nhập lại."), matMang: false };
   if (s === 429 || e.code === "PT429" || nhan === "QUA_NHIEU") return { loi: loiApi("QUA_NHIEU", "Gọi quá nhanh, chờ một lát rồi thử lại.", true), matMang: false };
   if (e.code === "42501" || s === 403) return { loi: loiApi("KHONG_CO_QUYEN", "Không có quyền với dữ liệu này."), matMang: false };
   if (s === 400 || nhan === "DU_LIEU_SAI" || /^(22|23)/.test(e.code ?? "")) return { loi: loiApi("DU_LIEU_SAI", "Dữ liệu gửi lên không đúng."), matMang: false };
@@ -99,6 +100,7 @@ function dichLoiAuth(e: LoiTho, kieu: "dang-nhap" | "dang-ky" | "mat-khau" | "ch
   if (ma === "weak_password" || (kieu !== "dang-nhap" && ma === "same_password")) return "MAT_KHAU_YEU";
   if (ma === "over_request_rate_limit" || ma === "over_email_send_rate_limit" || ma === "over_sms_send_rate_limit" || s === 429) return "QUA_NHIEU";
   if (ma === "email_not_confirmed") return "EMAIL_CHUA_XAC_MINH";
+  if (ma === "user_banned") return "BI_KHOA"; // quản trị khoá tài khoản
   if (s >= 500) return "LOI_MAY_CHU";
   return "SAI_THONG_TIN";
 }
@@ -130,6 +132,7 @@ export function taoDichVuSupabase(url: string, khoaCongKhai: string): DichVuTaiK
     return {
       id: s.user.id,
       email: s.user.email ?? "",
+      tenDangNhap: tenTuEmail(s.user.email ?? "") ?? undefined,
       daXacMinhEmail: Boolean(s.user.email_confirmed_at),
       khoiPhucMatKhau: khoiPhuc || amr.some((m) => m.method === "recovery"),
       dangNhapLuc,
@@ -319,6 +322,17 @@ export function taoDichVuSupabase(url: string, khoaCongKhai: string): DichVuTaiK
     try { return await f(); } catch (e) { return laMatMang(e as LoiTho) ? "MAT_MANG" : (e as never); }
   }
 
+  /** Edge cho người chưa đăng nhập (dang-ky, quen-mat-khau). Gọi thẳng bằng fetch với khoá công khai vì chưa có phiên để gửi kèm. */
+  async function goiKhach(ham: string, than: Record<string, string>): Promise<KetQuaDangNhap<{ maKhoiPhuc: string }>> {
+    let r: Response;
+    try { r = await fetch(`${url}/functions/v1/${ham}`, { method: "POST", headers: { apikey: khoaCongKhai, "content-type": "application/json" }, body: JSON.stringify(than) }); }
+    catch { return sai("MAT_MANG"); }
+    const d = (await r.json().catch(() => null)) as { ma?: string; thongBao?: string; maKhoiPhuc?: string } | null;
+    if (r.ok && typeof d?.maKhoiPhuc === "string") return ok({ maKhoiPhuc: d.maKhoiPhuc });
+    if (d?.thongBao === "TEN_DA_CO" || d?.thongBao === "MAT_KHAU_YEU") return sai(d.thongBao);
+    return sai(d?.ma === "QUA_NHIEU" ? "QUA_NHIEU" : d?.ma === "DU_LIEU_SAI" ? "SAI_THONG_TIN" : "LOI_MAY_CHU");
+  }
+
   /** Nhập lại mật khẩu hiện tại trước việc nhạy cảm. Sai thì SAI_THONG_TIN, không lộ gì thêm. null = đúng. */
   async function xacThucLai(matKhauHienTai: string): Promise<LoiDangNhap | null> {
     const email = session?.user.email;
@@ -367,8 +381,14 @@ export function taoDichVuSupabase(url: string, khoaCongKhai: string): DichVuTaiK
     async phien() { await docPhien(); return suyPhien(session); },
     ngheDoiPhien(cb) { nguoiNghePhien.add(cb); return () => { nguoiNghePhien.delete(cb); }; },
 
-    async dangKy(email, matKhau) {
+    async dangKy(email, matKhau, lienHe = "") {
       if (matKhau.length < MAT_KHAU_TOI_THIEU) return sai("MAT_KHAU_YEU");
+      if (!email.includes("@")) {
+        const r = await goiKhach("dang-ky", { ten: sach(email), matKhau, lienHe: lienHe.trim() });
+        if (!r.ok) return r;
+        const vao = await this.dangNhap(email, matKhau);
+        return vao.ok ? ok({ canXacMinh: false, maKhoiPhuc: r.gt.maKhoiPhuc }) : vao;
+      }
       const r = await giuaMang(() => may.auth.signUp({ email: sach(email), password: matKhau }));
       if (r === "MAT_MANG") return sai("MAT_MANG");
       if (r.error) {
@@ -381,7 +401,7 @@ export function taoDichVuSupabase(url: string, khoaCongKhai: string): DichVuTaiK
     },
 
     async dangNhap(email, matKhau) {
-      const r = await giuaMang(() => may.auth.signInWithPassword({ email: sach(email), password: matKhau }));
+      const r = await giuaMang(() => may.auth.signInWithPassword({ email: emailTuChuGo(email), password: matKhau }));
       if (r === "MAT_MANG") return sai("MAT_MANG");
       if (r.error) return sai(dichLoiAuth(r.error, "dang-nhap"));
       hetPhien = false; datKhoiPhuc(false);
@@ -438,6 +458,9 @@ export function taoDichVuSupabase(url: string, khoaCongKhai: string): DichVuTaiK
       }
       return ok(undefined);
     },
+
+    datLaiBangMa: (ten, ma, matKhauMoi) => goiKhach("quen-mat-khau", { viec: "dat-lai", ten: sach(ten), ma: ma.trim(), matKhau: matKhauMoi }),
+    xinMaKhoiPhuc: (ten, matKhau) => goiKhach("quen-mat-khau", { viec: "ma-moi", ten, matKhau }),
 
     async doiMatKhau(matKhauMoi, matKhauHienTai) {
       if (matKhauMoi.length < MAT_KHAU_TOI_THIEU) return sai("MAT_KHAU_YEU");
@@ -514,6 +537,7 @@ export function taoDichVuSupabase(url: string, khoaCongKhai: string): DichVuTaiK
       const kq = await goiHam<DuLieuGiaDinh>("xuat-du-lieu", {}, z.object({
         gia_dinh: z.unknown().optional(), be: z.array(z.unknown()), luot_hoc: z.array(z.unknown()), tra_loi: z.array(z.unknown()),
         tien_do: z.array(z.unknown()), dong_y: z.array(z.unknown()), khu_vuon: z.array(z.unknown()).optional(),
+        don_hang: z.array(z.unknown()).optional(), quyen_dung: z.array(z.unknown()).optional(), tai_khoan: z.array(z.unknown()).optional(), thuong_tham_gia: z.array(z.unknown()).optional(), thuong_thang: z.array(z.unknown()).optional(), bao_cau: z.array(z.unknown()).optional(), // chặng 6; thiếu ở đây thì zod bỏ khỏi file tải về
       }) as z.ZodType<DuLieuGiaDinh>);
       return kq;
     },

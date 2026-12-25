@@ -14,9 +14,10 @@ export function SoTay({ lop, doc }: ThuocTinhCongCu) {
   const [loai, datLoai] = useState<MucSo["loai"] | "tat-ca">("tat-ca");
   const [tim, datTim] = useState("");
   const ds = locSoTay(MUC, lopXem, loai, tim);
-  return <>
-    <div className="cc-khung cc-loc">
-      <NhomChon nhan="Chọn lớp" lop="cc-chon cc-so" giaTri={lopXem} muc={[1, 2, 3, 4, 5].map((x) => ({ giaTri: x, noiDung: x, tenDayDu: `Lớp ${x}` }))} onChon={datLop} />
+  return <div className="cc-lam cc-lam-so">
+    <div className="cc-chon-o cc-loc">
+      <p className="cc-nhan">Lớp</p>
+      <NhomChon nhan="Chọn lớp" lop="cc-chon cc-so cc-nam" giaTri={lopXem} muc={[1, 2, 3, 4, 5].map((x) => ({ giaTri: x, noiDung: x, tenDayDu: `Lớp ${x}` }))} onChon={datLop} />
       <NhomChon nhan="Loại" lop="cc-chon" giaTri={loai} muc={[{ giaTri: "tat-ca", noiDung: "Tất cả" }, { giaTri: "cong-thuc", noiDung: "Công thức" }, { giaTri: "tu", noiDung: "Từ ngữ" }]} onChon={datLoai} />
       <label className="cc-tim"><span className="an">Tìm trong sổ tay</span><BieuTuong ten="tim" /><input type="search" value={tim} placeholder="Tìm trong sổ tay" onChange={(e) => datTim(e.target.value)} /></label>
     </div>
@@ -37,5 +38,5 @@ export function SoTay({ lop, doc }: ThuocTinhCongCu) {
             {m.viDu && <p className="cc-vi-du"><span>Ví dụ:</span> <ChuToan>{m.viDu}</ChuToan></p>}
           </li>)}
         </ul>}
-  </>;
+  </div>;
 }

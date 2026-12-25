@@ -16,8 +16,8 @@ export const TEN_DUNG: Record<string, string[]> = {
   // Lớp 1, 2 dạy khối lập phương và khối hộp chữ nhật là hai loại khác nhau
   "lap-phuong": ["khối lập phương", "hình lập phương"],
   hop: ["khối hộp chữ nhật", "hình hộp chữ nhật"],
-  tru: ["khối trụ"],
-  cau: ["khối cầu"],
+  tru: ["khối trụ", "hình trụ"],
+  cau: ["khối cầu", "hình cầu"],
 };
 export const laHinh = (ma: string, ten: string): boolean => {
   const t = TEN_DUNG[ma];
@@ -35,7 +35,23 @@ export const DO_VAT: Record<string, string> = {
   "mặt trống": "hình tròn", "lá cờ đuôi nheo": "hình tam giác", "khăn quàng đỏ": "hình tam giác",
   "quả bóng đá": "khối cầu", "viên bi": "khối cầu", "quả địa cầu": "khối cầu",
   "lon nước ngọt": "khối trụ", "thùng phuy": "khối trụ", "hộp sữa bột": "khối trụ", "cuộn giấy": "khối trụ",
+  "hộp sữa bột tròn": "khối trụ", "ống nước thẳng": "khối trụ", "khúc gỗ tròn thẳng": "khối trụ",
+  "viên gạch xây": "khối hộp chữ nhật", "bao diêm": "khối hộp chữ nhật", "thùng các-tông": "khối hộp chữ nhật",
 };
+/** Mệnh đề về hình trụ, không phải câu đếm mảnh */
+export const MENH_DE_TRU: [RegExp, boolean][] = [
+  [/^Hai đáy của hình trụ là hai hình tròn bằng nhau$/, true],
+  [/^Hình trụ có hai đáy là hình vuông$/, false],
+  [/^Mặt xung quanh của hình trụ là mặt cong$/, true],
+  [/^Cắt dọc rồi trải phẳng mặt xung quanh của hình trụ thì được hình chữ nhật$/, true],
+  [/^Hình trụ có \d+ đỉnh/, false],
+  [/^Hai đáy của hình trụ có thể là hai hình tròn to nhỏ khác nhau$/, false],
+];
+/** phím trên máy tính cầm tay → việc nó làm */
+export const PHIM: [string, RegExp][] = [
+  ["Phím ON", /^Bật máy$/], ["Phím C hoặc AC", /^Xoá /], ["Phím =", /^Hiện kết quả$/],
+  ["Phím có một gạch ngang và hai chấm", /^Làm phép chia$/], ["Phím dấu chấm", /^Viết dấu phẩy của số thập phân$/],
+];
 /** mã vật trong hình đếm → từ chỉ loại trong đề */
 export const VAT: Record<string, string> = { tao: "quả táo", hoa: "bông hoa", ca: "con cá", bong: "quả bóng", la: "chiếc lá", "ca-rot": "củ cà rốt" };
 

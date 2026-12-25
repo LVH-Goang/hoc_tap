@@ -81,5 +81,13 @@
       { "tieuDe": "Các phần bằng nhau", "chu": "Mỗi túi có 5 quả cam. Hỏi 4 túi có bao nhiêu quả?\n5 được lấy 4 lần, con làm phép nhân.\n5 × 4 = 20 (quả)" },
       { "tieuDe": "Chia đều", "chu": "Chia đều 20 quyển vở cho 5 bạn.\nMỗi bạn được mấy quyển?\n20 : 5 = 4 (quyển)" },
       { "tieuDe": "Đọc kĩ rồi hãy tính", "chu": "Bài cho biết gì? Bài hỏi gì?\nChọn phép tính, rồi viết đúng đơn vị.\nTính xong, con xem kết quả có hợp lí không." }
+    ] },
+  { "ma": "T2-12", "lop": 2, "mon": "Toán", "chuDe": "Số liệu và bài toán", "ten": "Thu thập, kiểm đếm số liệu", "mucTieu": ["Phân loại rồi đếm từng loại", "Ghi kết quả vào bảng và nhận xét"], "baiTruoc": ["T2-10"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Ghi lại từng kết quả", "chu": "Lan hỏi từng bạn: “Bạn thích quả gì?”\nLan ghi lần lượt: cam, táo, cam, ổi, cam, táo.\nHỏi được bạn nào thì ghi ngay bạn đó." },
+      { "tieuDe": "Đếm từng loại", "chu": "Con đếm xong một loại rồi mới sang loại khác.\nĐếm đến đâu, gạch nhẹ đến đó. Như thế không sót và không đếm hai lần.\nCam: 3 bạn. Táo: 2 bạn. Ổi: 1 bạn." },
+      { "tieuDe": "Ghi vào bảng", "chu": "Mỗi loại một hàng. Bên cạnh là số vừa đếm.\nNhìn bảng, con thấy ngay cam được chọn nhiều nhất.", "hinh": { "loai": "bang", "cot": ["Loại quả", "Số bạn"], "hang": [["Cam", "3"], ["Táo", "2"], ["Ổi", "1"]] } },
+      { "tieuDe": "Đếm theo khung hình", "chu": "Mỗi khung vẽ số quả táo của một bạn. Khung trên có 4 quả, khung dưới có 6 quả.\nCon ghi đúng số cạnh đúng tên bạn nhé.", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [4, 6] } },
+      { "tieuDe": "Kiểm tra lại", "chu": "Cộng các số trong bảng: 3 + 2 + 1 = 6.\nLan đã hỏi 6 bạn, vậy bảng ghi đủ.\nNếu hai số khác nhau thì con đếm lại." }
     ] }
 ]

@@ -35,9 +35,9 @@ const loiCua = (pha: (d: DuLieu) => void) => chay(pha).loi.map((x) => `${x.ma}: 
 const c = (d: DuLieu, i = 0) => d.l2.cauHoi[i];
 
 describe("danh sách mã lấy từ tài liệu", () => {
-  it("B2 đủ mã, mỗi lớp 6", () => {
+  it("B2 và B2b đủ mã, mỗi lớp 12", () => {
     const ds = docB2();
-    expect([1, 2, 3, 4, 5].map((l) => ds.filter((x) => x.ma[1] === String(l)).length)).toEqual([6, 6, 6, 6, 6]);
+    expect([1, 2, 3, 4, 5].map((l) => ds.filter((x) => x.ma[1] === String(l)).length)).toEqual([12, 12, 12, 12, 12]);
   });
 });
 
@@ -108,8 +108,8 @@ describe("mã bài mẫu lấy từ tài liệu", () => {
   it("B3: lớp có học của từng môn", () => {
     expect(docB3()).toEqual([{ mon: "A", lop: [1, 2, 3, 4, 5] }, { mon: "X", lop: [1, 2, 3] }, { mon: "K", lop: [4, 5] }, { mon: "C", lop: [3, 4, 5] }]);
   });
-  it("hai bài mỗi lớp, tổng 26, Tiếng Anh lấy hai mã đầu ở B4", () => {
-    expect(ds).toHaveLength(26);
+  it("B3 hai bài mỗi lớp (26) cộng 54 bài mở rộng ở B3b, Tiếng Anh lấy hai mã đầu ở B4", () => {
+    expect(ds).toHaveLength(80);
     expect(ds.filter((m) => m.startsWith("A"))).toEqual([1, 2, 3, 4, 5].flatMap((l) => [`A${l}-01`, `A${l}-02`]));
     expect(ds).toEqual(expect.arrayContaining(["X1-01", "X3-02", "K4-01", "K5-02", "C3-01", "C5-02"]));
     expect(ds).not.toEqual(expect.arrayContaining(["K3-01"]));

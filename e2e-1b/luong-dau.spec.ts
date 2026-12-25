@@ -1,15 +1,15 @@
 // Luồng đăng ký, đăng nhập, quên mật khẩu, mở lại web. Tìm phần tử theo vai trò và chữ bé (phụ huynh) nhìn thấy.
 import { expect, test } from "@playwright/test";
-import { moMan, MAT_KHAU, dangKyApi, dangNhapApi, demThu, docMa, donDep, emailMoi, rest, taoNguoiDung, thuDangNhapApi } from "./chung";
+import { moMan, MAT_KHAU, dangKyApi, dangNhapApi, demThu, docMa, donDep, emailMoi, rest, taoNguoiDung, thuDangNhapApi, quaCong } from "./chung";
 
-const CAU_SAI = "Email hoặc mật khẩu chưa đúng";
+const CAU_SAI = "Tên hoặc mật khẩu chưa đúng";
 
 test("(a) lần đầu: giới thiệu, đăng ký, mã từ email, đồng ý, hồ sơ bé, khu vườn", async ({ page }) => {
   const email = emailMoi("lan-dau");
   try {
     await page.goto("/");
     // Chưa có bé, chưa đăng nhập: vào màn hình giới thiệu
-    await expect(page).toHaveURL(/#\/gioi-thieu$/);
+    await expect(page).toHaveURL(/\/gioi-thieu$/);
     await expect(page.getByRole("heading", { name: "Khu vườn của em" })).toBeVisible();
     await expect(page.getByRole("link", { name: "Học thử ngay" })).toBeVisible();
     await page.getByRole("link", { name: "Phụ huynh đăng nhập" }).click();
@@ -26,7 +26,7 @@ test("(a) lần đầu: giới thiệu, đăng ký, mã từ email, đồng ý, 
     await expect(page.getByRole("alert")).toContainText("Mật khẩu cần ít nhất 10 ký tự (hiện có 7)");
     await expect(page.getByLabel("Mật khẩu", { exact: true })).toHaveAccessibleDescription(/ít nhất 10 ký tự \(hiện có 7\)/);
     await expect(page.getByLabel("Mật khẩu", { exact: true })).toBeFocused();
-    await expect(page).toHaveURL(/#\/dang-ky$/);
+    await expect(page).toHaveURL(/\/dang-ky$/);
     expect(yeuCau.filter((y) => y.includes("signup"))).toEqual([]);
     expect(await demThu(email)).toBe(0);
 
@@ -38,7 +38,7 @@ test("(a) lần đầu: giới thiệu, đăng ký, mã từ email, đồng ý, 
     await page.getByRole("button", { name: "Tạo tài khoản" }).click();
 
     // Màn hình xác minh: hiện email, mã 6 số lấy từ Mailpit
-    await expect(page).toHaveURL(/#\/xac-minh$/);
+    await expect(page).toHaveURL(/\/xac-minh$/);
     await expect(page.getByRole("heading", { name: "Nhập mã xác minh" })).toBeVisible();
     await expect(page.getByText(email)).toBeVisible();
     // Mã sai thì báo ngay dưới ô, giữ lại chữ đã gõ
@@ -51,7 +51,7 @@ test("(a) lần đầu: giới thiệu, đăng ký, mã từ email, đồng ý, 
     await page.getByRole("button", { name: "Xác minh" }).click();
 
     // Đồng ý: ô không đánh dấu sẵn, nút khoá tới khi đánh dấu
-    await expect(page).toHaveURL(/#\/dong-y$/);
+    await expect(page).toHaveURL(/\/dong-y$/);
     const o = page.getByRole("checkbox", { name: /Tôi là phụ huynh và đồng ý/ });
     const nut = page.getByRole("button", { name: "Đồng ý và tiếp tục" });
     await expect(o).not.toBeChecked();
@@ -64,7 +64,7 @@ test("(a) lần đầu: giới thiệu, đăng ký, mã từ email, đồng ý, 
     await nut.click();
 
     // Chưa có bé: sang hồ sơ bé, thêm bé
-    await expect(page).toHaveURL(/#\/ho-so-be$/);
+    await expect(page).toHaveURL(/\/ho-so-be$/);
     await expect(page.getByRole("heading", { name: "Thêm bé" })).toBeVisible();
     await page.getByRole("button", { name: "Lưu" }).click();
     await expect(page.getByRole("alert").filter({ hasText: "Chọn lớp của bé nhé" })).toBeVisible(); // báo lỗi ngay trong biểu mẫu, chưa gọi máy chủ
@@ -75,7 +75,7 @@ test("(a) lần đầu: giới thiệu, đăng ký, mã từ email, đồng ý, 
     await page.getByRole("link", { name: "Xong, chọn bé để học" }).click();
     await expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?" })).toBeVisible();
     await page.getByRole("button", { name: /Bông/ }).click();
-    await expect(page).toHaveURL(/#\/vuon$/);
+    await expect(page).toHaveURL(/\/vuon$/);
 
     // Máy chủ có đúng dữ liệu: một đồng ý, một bé
     const p = await dangNhapApi(email);
@@ -100,7 +100,7 @@ test("(b1) sai mật khẩu: cùng một câu cho email lạ và email có thậ
       await expect(loi).toContainText(CAU_SAI);
       await expect(page.getByLabel("Email")).toHaveValue(email); // giữ lại email đã nhập
       await expect(page.getByLabel("Mật khẩu", { exact: true })).toHaveAccessibleDescription(new RegExp(CAU_SAI)); // lỗi gắn với ô mật khẩu
-      await expect(page).toHaveURL(/#\/dang-nhap$/);
+      await expect(page).toHaveURL(/\/dang-nhap$/);
     }
     expect(new Set(cau).size, `ba câu lỗi phải giống nhau: ${JSON.stringify(cau)}`).toBe(1);
     // Chữ lỗi không tiết lộ email có tồn tại
@@ -137,7 +137,7 @@ test("(b2) quên mật khẩu: cùng một câu cho email có và không có tà
     const { ma } = await docMa(u.email, u.daDung); // thư mới nhất tới u.email là thư khôi phục (thư xác minh cũ đã có trước đó)
     await page.getByLabel("Mã số").fill(ma);
     await page.getByRole("button", { name: "Tiếp tục" }).click();
-    await expect(page).toHaveURL(/#\/dat-mat-khau$/);
+    await expect(page).toHaveURL(/\/dat-mat-khau$/);
     await page.getByLabel("Mật khẩu mới").fill("ngan");
     await page.getByRole("button", { name: "Lưu mật khẩu mới" }).click();
     await expect(page.getByRole("alert")).toContainText("ít nhất 10 ký tự");
@@ -153,7 +153,7 @@ test("(b2) quên mật khẩu: cùng một câu cho email có và không có tà
     await page.getByLabel("Email").fill(u.email);
     await page.getByLabel("Mật khẩu", { exact: true }).fill(moi);
     await page.getByRole("button", { name: "Đăng nhập" }).click();
-    await expect(page).toHaveURL(/#\/dong-y$/);
+    await expect(page).toHaveURL(/\/dong-y$/);
   } finally { await donDep(u.email, moi); await donDep(u.email); }
 });
 
@@ -164,7 +164,7 @@ test("(b3) gửi lại mã xác minh bị khoá 60 giây; đếm ngược chạy
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Mật khẩu", { exact: true }).fill(MAT_KHAU);
     await page.getByRole("button", { name: "Tạo tài khoản" }).click();
-    await expect(page).toHaveURL(/#\/xac-minh$/);
+    await expect(page).toHaveURL(/\/xac-minh$/);
     const nut = page.getByRole("button", { name: /Gửi lại mã/ });
     await expect(nut).toBeDisabled();
     await expect(nut).toHaveText(/còn (59|60) giây/);
@@ -187,7 +187,7 @@ test("(b4) bấm gửi lại ngay sau khi vào từ đăng nhập: máy chủ c�
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Mật khẩu", { exact: true }).fill(MAT_KHAU);
     await page.getByRole("button", { name: "Đăng nhập" }).click();
-    await expect(page).toHaveURL(/#\/xac-minh$/);
+    await expect(page).toHaveURL(/\/xac-minh$/);
     await expect(page.getByText(email)).toBeVisible();
     await expect(page.getByRole("button", { name: /Gửi lại mã \(còn/ })).toBeDisabled();
     // mã tự gửi bị máy chủ giữ vì vừa gửi chưa tới 60 giây: không có lỗi hiện ra, và vẫn xác minh được bằng mã cũ
@@ -195,7 +195,7 @@ test("(b4) bấm gửi lại ngay sau khi vào từ đăng nhập: máy chủ c�
     const { ma } = await docMa(email);
     await page.getByLabel("Mã số").fill(ma);
     await page.getByRole("button", { name: "Xác minh" }).click();
-    await expect(page).toHaveURL(/#\/dong-y$/);
+    await expect(page).toHaveURL(/\/dong-y$/);
   } finally { await donDep(email); }
 });
 
@@ -219,7 +219,7 @@ test("(c) lần sau mở web: vào thẳng chọn bé, không đăng nhập lạ
       await expect(t).not.toHaveURL(/dang-nhap|gioi-thieu/);
     }
     // Phụ huynh vào Tài khoản không phải đăng nhập lại
-    await page.goto("/#/tai-khoan");
+    await page.goto("/tai-khoan"); await quaCong(page); // còn phiên nhưng vẫn hỏi PIN, không hỏi mật khẩu
     await expect(page.getByRole("heading", { name: "Tài khoản" })).toBeVisible();
     await expect(page.getByText(u.email)).toBeVisible();
   } finally { await u.don(); }
@@ -232,12 +232,12 @@ test("(c2) sau khi đăng xuất, mở lại web thì không còn phiên: chuy�
     await page.getByLabel("Email").fill(u.email);
     await page.getByLabel("Mật khẩu", { exact: true }).fill(MAT_KHAU);
     await page.getByRole("button", { name: "Đăng nhập" }).click();
-    await expect(page).toHaveURL(/#\/(ho-so-be|dong-y|)$/);
+    await expect(page).toHaveURL(/\/(ho-so-be|dong-y|)$/);
     await moMan(page, "/tai-khoan", "Tài khoản", true);
     await page.getByRole("button", { name: "Đăng xuất" }).click();
     await page.getByRole("button", { name: "Đăng xuất, giữ dữ liệu trên máy" }).click();
-    await expect(page).toHaveURL(/#\/gioi-thieu$/); // chưa có bé trên máy: về màn hình giới thiệu
-    await page.goto("/#/tai-khoan");
+    await expect(page).toHaveURL(/\/gioi-thieu$/); // chưa có bé trên máy: về màn hình giới thiệu
+    await page.goto("/tai-khoan");
     await expect(page.getByRole("heading", { name: "Phụ huynh đăng nhập" })).toBeVisible(); // không có phiên: bị đưa về đăng nhập
     await page.reload();
     const ls = await page.evaluate(() => Object.keys(localStorage).filter((k) => k.includes("xac-thuc")));

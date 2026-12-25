@@ -20,7 +20,7 @@ async function toiManDatMatKhau(page: Page, u: { email: string; daDung: Set<stri
   const { ma } = await docMa(u.email, u.daDung);
   await page.getByLabel("Mã số").fill(ma);
   await page.getByRole("button", { name: "Tiếp tục" }).click();
-  await expect(page).toHaveURL(/#\/dat-mat-khau$/);
+  await expect(page).toHaveURL(/\/dat-mat-khau$/);
   await page.getByLabel("Mật khẩu mới").fill(MOI);
 }
 

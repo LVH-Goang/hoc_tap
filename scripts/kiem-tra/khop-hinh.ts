@@ -1,5 +1,6 @@
 import { bang, giaTri, nguyen, q } from "./dai-so";
 import { TEN_DUNG, VAT } from "./kien-thuc";
+import { loiHopTrenHinh, loiKhaiTrien, loiKhaiTrienKhoi } from "./khoi";
 import type { De } from "./loi-giai";
 
 /** "chiều dài 5 cm" trong đề, trả về "5 cm" */
@@ -41,11 +42,13 @@ export function khopHinh(d: De): string[] {
         break;
       }
       if (!de.includes(ten)) sai(`vẽ ${ten} mà đề không nhắc`);
-      const gach = /[Gg]ạch đi (\d+)/.exec(de), deu = /Mỗi nhóm có (\d+) .+?(\d+) nhóm/.exec(de), chia = /Chia đều (\d+)/.exec(de);
+      const gach = /[Gg]ạch đi (\d+)/.exec(de), deu = /Mỗi nhóm có (\d+) .+?(\d+) nhóm/.exec(de), chia = /Chia đều (\d+)/.exec(de), ghiLai = / ghi lại: ((?:[^,.]+ \d+, )+[^,.]+ \d+)\. /.exec(de);
       if (Number(gach?.[1] ?? 0) !== (h.gach ?? 0)) sai(`đề gạch ${gach?.[1] ?? 0}, hình gạch ${h.gach ?? 0}`);
       if (deu) { if (h.nhom.length !== Number(deu[2]) || h.nhom.some((x) => x !== Number(deu[1]))) sai(`đề nói ${deu[2]} nhóm, mỗi nhóm ${deu[1]}, hình vẽ ${h.nhom}`); }
       else if (chia) { if (tong !== Number(chia[1])) sai(`đề nói ${chia[1]}, hình vẽ ${tong}`); }
       else if (d.s.some((x) => !nguyen(x))) { if (d.s.length !== 1 || tong % Number(d.s[0].m)) sai(`${tong} vật không chia đều được theo phân số trong đề`); }
+      // "Tú ghi lại: Lan 4, Nam 7": số do người khác ghi, đúng hay sai là điều được hỏi; chỉ cần đủ mỗi khung một số
+      else if (ghiLai) { if (d.s.length !== h.nhom.length || ghiLai[1].split(", ").length !== h.nhom.length) sai(`đề ghi lại ${d.s.length} số, hình có ${h.nhom.length} khung`); }
       else if (!gach) khongSo();
       break;
     }
@@ -87,7 +90,14 @@ export function khopHinh(d: De): string[] {
     case "tam-giac": khop("đáy", h.day); khop("chiều cao", h.cao); break;
     case "hinh-thang": khop("đáy lớn", h.lon); khop("đáy bé", h.be); khop("chiều cao", h.cao); if (parseFloat(h.lon) <= parseFloat(h.be)) sai("đáy lớn không lớn hơn đáy bé"); break;
     case "hinh-tron": khop(h.ghi === "r" ? "bán kính" : "đường kính", h.so); break;
-    case "hop": khop("chiều dài", h.dai); khop("chiều rộng", h.rong); khop("chiều cao", h.cao); break;
+    case "khai-trien": loiKhaiTrien(h.o, de).forEach(sai); break;
+    case "khai-trien-tru": loiKhaiTrienKhoi([h.duongKinh, h.cao], de, /1 hình chữ nhật và 2 hình tròn bằng nhau/).forEach(sai); break;
+    case "khai-trien-hop":
+      loiKhaiTrienKhoi([h.dai, h.rong, h.cao], de, /3 cặp hình chữ nhật/).forEach(sai);
+      if (h.donVi) { khop("chiều dài", `${h.dai} ${h.donVi}`); khop("chiều rộng", `${h.rong} ${h.donVi}`); khop("chiều cao", `${h.cao} ${h.donVi}`); }
+      break;
+    // "Khối hộp trong hình…" mà đề không nêu chiều nào: bé đọc số đo ngay trên hình, nên chỉ xét hình tự nó hợp lệ
+    case "hop": if (/ trong hình /.test(de) && !/chiều (dài|rộng|cao)/.test(de)) { loiHopTrenHinh([h.dai, h.rong, h.cao]).forEach(sai); break; } khop("chiều dài", h.dai); khop("chiều rộng", h.rong); khop("chiều cao", h.cao); break;
     case "gap-khuc": {
       duong("đoạn", ...h.doan);
       const ten = /Đường gấp khúc ([A-Z]+)/.exec(de), deu = /gồm (\d+) đoạn thẳng, mỗi đoạn dài (\d+) ([\p{L}]+)/u.exec(de);

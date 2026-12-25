@@ -24,7 +24,7 @@ type Ngay = DuLieuBaoCao["theoNgay"][number];
 const CHUA_DUYET = new Set([...CAU_TV, ...CAU_KHAC].filter((c) => c.trangThai === "cho-duyet").map((c) => c.maBai));
 const banThu = (ma: string) => BAI[ma]?.trangThai === "cho-duyet" || CHUA_DUYET.has(ma);
 
-const ngayThang = (ngay: string) => `${ngay.slice(8, 10)}/${ngay.slice(5, 7)}`;
+export const ngayThang = (ngay: string) => `${ngay.slice(8, 10)}/${ngay.slice(5, 7)}`;
 function ngayCuaLuc(luc: string) {
   const d = new Date(luc);
   return Number.isNaN(d.getTime()) ? "" : ngayThang(ngayCua(d));
@@ -48,37 +48,34 @@ function vietDapAn(s: string): string {
   return lienSo(s.trim()) || "(để trống)";
 }
 
-const COT = 44, DAY = 72, CAO = 52, RONG = COT * 7;
-/** Một hàng cột cho cả kỳ. 7 ngày ghi số và ngày dưới từng cột; 30 ngày cột mảnh, mỗi tuần một nhãn ngày. */
-function BieuDo({ ds }: { ds: Ngay[] }) {
-  const caoNhat = Math.max(60, ...ds.map((n) => n.giayLam));
+/** Một hàng cột cho cả kỳ. 7 ngày ghi số và ngày dưới từng cột; 30 ngày cột mảnh, mỗi tuần một nhãn ngày. Chữ giữ nguyên cỡ dù khung rộng hay hẹp. */
+const BieuDo = ({ ds }: { ds: Ngay[] }) => <CotNgay moTa="Thời gian học" toiThieu={60} ds={ds.map((n) => ({ ngay: n.ngay, gt: n.giayLam, so: phut(n.giayLam), chu: `${phut(n.giayLam)} phút` }))} />;
+/** `so` là số ghi trên cột khi chỉ có 7 ngày, `chu` là câu khi rê chuột và cho trình đọc màn hình. Dùng cả ở báo cáo quản trị. */
+export function CotNgay({ ds, moTa: ten, toiThieu = 1 }: { ds: { ngay: string; gt: number; so?: string; chu: string }[]; moTa: string; toiThieu?: number }) {
+  const caoNhat = Math.max(toiThieu, ...ds.map((n) => n.gt));
   const thua = ds.length <= 7;
-  const cot = RONG / ds.length, than = thua ? 26 : cot - 3;
-  const moTa = ds.map((n) => `ngày ${ngayThang(n.ngay)}: ${phut(n.giayLam)} phút`).join("; ");
+  const moTa = ds.map((n) => `ngày ${ngayThang(n.ngay)}: ${n.chu}`).join("; ");
   return (
-    <svg className="bc-cot" viewBox={`0 0 ${RONG} ${DAY + 22}`} role="img" aria-label={`Thời gian học, ${moTa}`}>
-      <line x1="0" x2={RONG} y1={DAY} y2={DAY} className="bc-nen-cot" />
+    <div className="bc-cot" data-thua={thua || undefined} role="img" aria-label={`${ten}, ${moTa}`}>
       {ds.map((n, i) => {
-        const cao = n.giayLam > 0 ? Math.max(6, (n.giayLam / caoNhat) * CAO) : 0;
-        const giua = i * cot + cot / 2;
-        const cuoi = i === ds.length - 1;
+        const coNhan = thua || (ds.length - 1 - i) % 7 === 0;
         return (
-          <g key={n.ngay}>
-            {cao > 0
-              ? <rect x={giua - than / 2} y={DAY - cao} width={than} height={cao} rx="3" className="bc-than-cot" />
-              : <rect x={giua - than / 2} y={DAY - 5} width={than} height="4" rx="2" className="bc-vach-khong" />}
-            {thua && <text x={giua} y={DAY - Math.max(cao, 5) - 6} className={cao ? "bc-so" : "bc-so khong"}>{phut(n.giayLam)}</text>}
-            {(thua || ((ds.length - 1 - i) % 7 === 0 && (cuoi || giua >= 26))) && <text x={!thua && cuoi ? RONG : giua} y={DAY + 18} className={!thua && cuoi ? "bc-ngay cuoi" : "bc-ngay"}>{ngayThang(n.ngay)}</text>}
-          </g>
+          <div key={n.ngay} className="bc-ngay" title={`${ngayThang(n.ngay)}: ${n.chu}`}>
+            <div className="bc-ong">
+              {thua && <b className={n.gt > 0 ? undefined : "khong"}>{n.so ?? n.gt}</b>}
+              <i data-khong={n.gt > 0 ? undefined : ""} style={n.gt > 0 ? { height: `${Math.max(5, (n.gt / caoNhat) * 100)}%` } : undefined} />
+            </div>
+            <span>{coNhan ? ngayThang(n.ngay) : ""}</span>
+          </div>
         );
       })}
-    </svg>
+    </div>
   );
 }
 
 function DanhSachBai({ ten, ma, trong, trangThai, tenBai }: { ten: string; ma: string[]; trong: string; trangThai: "vung" | "dang-luyen"; tenBai: Props["tenBai"] }) {
   return (
-    <section className="khung-ph">
+    <section className="khung-ph bc-ds">
       <h2>{ten}{ma.length > 0 && ` (${ma.length})`}</h2>
       {ma.length === 0 ? <p>{trong}</p> : (
         <ul className="bc-bai">
@@ -135,7 +132,7 @@ export function BaoCao({ baoCao, tenBai, viDuLoi, chonKy, ky }: Props) {
         <>
           {coBanThu && <p className="bc-ban-thu"><span className="nhan-thu">Bản thử</span><span>Có bài trong báo cáo này chưa được giáo viên duyệt, có thể còn chỗ chưa đúng.</span></p>}
 
-          <section className="khung-ph">
+          <section className="khung-ph bc-chinh">
             <h2>Thời gian học</h2>
             <p className="bc-phu">Từ {ngayThang(ds[0].ngay)} đến {ngayThang(baoCao.denNgay)}</p>
             {coHoc ? (
@@ -143,7 +140,7 @@ export function BaoCao({ baoCao, tenBai, viDuLoi, chonKy, ky }: Props) {
                 <dl className="bc-tong">
                   <div><dt>Phút học</dt><dd>{phut(tongGiay)}</dd></div>
                   <div><dt>Câu đã làm</dt><dd>{soCau}</dd></div>
-                  <div><dt>câu đúng lần đầu</dt><dd>{soDung}/{soCau}</dd></div>
+                  <div><dt>Câu đúng lần đầu</dt><dd>{soDung}/{soCau}</dd></div>
                 </dl>
                 <p className="bc-phu">{ky === 7 ? "Số trên mỗi cột là số phút." : nhieuNhat.giayLam > 0 ? `Mỗi cột là một ngày. Học lâu nhất: ${phut(nhieuNhat.giayLam)} phút, ngày ${ngayThang(nhieuNhat.ngay)}.` : "Mỗi cột là một ngày."}</p>
                 <BieuDo ds={ds} />
@@ -151,13 +148,16 @@ export function BaoCao({ baoCao, tenBai, viDuLoi, chonKy, ky }: Props) {
             ) : <p>Bé chưa làm câu nào trong {ky} ngày này.</p>}
           </section>
 
-          <DanhSachBai ten="Bài đã vững" ma={baiVung} trangThai="vung" tenBai={tenBai} trong="Chưa có bài nào vững. Bài vững khi bé làm đúng từ 8 trên 10 câu vào 2 ngày khác nhau." />
-          <DanhSachBai ten="Bài cần luyện thêm" ma={baiCanLuyen} trangThai="dang-luyen" tenBai={tenBai} trong="Hiện chưa có bài nào cần luyện thêm." />
+          <div className="bc-phai">
+            <DanhSachBai ten="Bài đã vững" ma={baiVung} trangThai="vung" tenBai={tenBai} trong="Chưa có bài nào vững. Bài vững khi bé làm đúng từ 8 trên 10 câu vào 2 ngày khác nhau." />
+            <DanhSachBai ten="Bài cần luyện thêm" ma={baiCanLuyen} trangThai="dang-luyen" tenBai={tenBai} trong="Hiện chưa có bài nào cần luyện thêm." />
+          </div>
 
           <section className="khung-ph">
             <h2>Lỗi hay gặp</h2>
             {loiHayGap.length === 0 ? <p>Chưa ghi nhận lỗi nào trong {ky} ngày này.</p> : (
               <>
+                {baiCanLuyen.length === 0 && <p className="bc-phu">Đây là những câu bé sai ở lần trả lời đầu. Sai vài câu chưa có nghĩa là phải luyện lại cả bài.</p>}
                 <ul className="bc-loi">
                   {loiHayGap.slice(0, SO_LOI_HIEN).map((l) => <MotLoi key={khoaLoi(l)} loi={l} tenBai={tenBai} viDuLoi={viDuLoi} />)}
                 </ul>

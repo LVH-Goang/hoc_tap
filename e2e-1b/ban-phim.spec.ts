@@ -86,7 +86,7 @@ test("(k3) hộp hỏi xoá bé: mở bằng phím, nút an toàn được chọ
     await moMan(page, "/tai-khoan", "Tài khoản", true);
     await page.getByRole("button", { name: "Đồng bộ ngay" }).click();
     await expect(page.getByText("Đã đồng bộ xong.")).toBeVisible();
-    await page.evaluate(() => { location.hash = "#/ho-so-be"; });
+    await page.evaluate(() => { history.pushState(null, "", "/ho-so-be"); dispatchEvent(new PopStateEvent("popstate")); });
     await expect(page.getByRole("heading", { name: "Hồ sơ của các bé", level: 1 })).toBeVisible();
     const nutXoa = page.getByRole("button", { name: /^Xoá bé Mít · Lớp [1-5]$/ });
     await tabToi(page, nutXoa, "nút Xoá bé Mít");

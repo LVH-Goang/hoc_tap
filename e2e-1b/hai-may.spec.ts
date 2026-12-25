@@ -1,6 +1,6 @@
 // (e) hai máy cùng một tài khoản học lúc mất mạng rồi có mạng; (f) hết phiên; (g) chưa đồng ý thì không gửi gì.
 import { expect, test, type Browser, type BrowserContext, type Page } from "@playwright/test";
-import { MAT_KHAU, beDangHoc, dem, demKho, docKho, ghiYeuCau, lamMotLuot, moMan, ORIGIN_WEB, rest, taoNguoiDung, uuid } from "./chung";
+import { MAT_KHAU, beDangHoc, dem, demKho, docKho, ghiYeuCau, lamMotLuot, moMan, ORIGIN_WEB, rest, taoNguoiDung, uuid, quaCong } from "./chung";
 
 async function mayMoi(browser: Browser, email: string): Promise<{ ctx: BrowserContext; page: Page }> {
   const ctx = await browser.newContext({ baseURL: "http://localhost:4318", locale: "vi-VN", viewport: { width: 390, height: 844 } });
@@ -11,11 +11,11 @@ async function mayMoi(browser: Browser, email: string): Promise<{ ctx: BrowserCo
   await page.getByRole("button", { name: "Đăng nhập" }).click();
   await expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?" })).toBeVisible();
   await page.getByRole("button", { name: /Mầm/ }).click();
-  await page.waitForURL(/#\/vuon/);
+  await page.waitForURL(/\/vuon/);
   return { ctx, page };
 }
 const dongBoNgayTrongTaiKhoan = async (page: Page) => {
-  await page.evaluate(() => { location.hash = "#/tai-khoan"; });
+  await page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(page);
   await expect(page.getByRole("heading", { name: "Tài khoản", exact: true, level: 1 })).toBeVisible();
   await page.getByRole("button", { name: "Đồng bộ ngay" }).click();
   await expect(page.getByText("Đã đồng bộ xong.")).toBeVisible();
@@ -42,7 +42,7 @@ test("(e) hai máy cùng tài khoản học lúc mất mạng rồi có mạng: 
     // Máy chủ chưa có gì
     expect(await dem(u.phien, "tra_loi")).toBe(0);
     // Vào Tài khoản lúc mất mạng: trạng thái nói rõ đang chờ mạng, không treo
-    await m1.page.evaluate(() => { location.hash = "#/tai-khoan"; });
+    await m1.page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(m1.page);
     await expect(m1.page.getByText(/Chưa có mạng|đang chờ/i).first()).toBeVisible();
 
     // Có mạng trở lại: mỗi máy tự gửi phần của mình
@@ -104,7 +104,7 @@ test("(f) hết phiên: bé vẫn học, góc phụ huynh báo cần đăng nh�
     await page.getByLabel("Mật khẩu", { exact: true }).fill(MAT_KHAU);
     await page.getByRole("button", { name: "Đăng nhập" }).click();
     await page.getByRole("button", { name: /Mầm/ }).click();
-    await page.waitForURL(/#\/vuon/);
+    await page.waitForURL(/\/vuon/);
     await lamMotLuot(page, "T1-01");
     await expect.poll(() => dem(u.phien, "tra_loi"), { timeout: 30_000 }).toBe(10); // đồng bộ bình thường khi còn phiên
 
@@ -118,7 +118,7 @@ test("(f) hết phiên: bé vẫn học, góc phụ huynh báo cần đăng nh�
     await expect(page.getByRole("alert")).toHaveCount(0);
     await page.waitForTimeout(5000); // chờ hết thời gian gom 3 giây của hàng đợi, đồng bộ thử và gặp 401
     // Góc phụ huynh: báo cần đăng nhập lại, bằng lời
-    await page.evaluate(() => { location.hash = "#/tai-khoan"; });
+    await page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(page);
     await expect(page.getByRole("heading", { name: "Tài khoản", exact: true, level: 1 })).toBeVisible();
     await expect(page.getByText("Cần đăng nhập lại", { exact: false }).first()).toBeVisible();
     const truoc = goiRpc;
@@ -129,7 +129,7 @@ test("(f) hết phiên: bé vẫn học, góc phụ huynh báo cần đăng nh�
     const sau = await demKho(page, "traLoi");
     expect(sau.tong).toBe(20); expect(sau.chuaGui).toBe(10);
     // Bé vẫn vào vườn được
-    await page.evaluate(() => { location.hash = "#/vuon"; });
+    await page.evaluate(() => { history.pushState(null, "", "/vuon"); dispatchEvent(new PopStateEvent("popstate")); });
     await expect(page.getByRole("navigation", { name: "Thanh chính" })).toBeVisible();
   } finally { await u.don(); }
 });
@@ -148,13 +148,15 @@ test("(g) chưa đồng ý hoặc đã rút đồng ý: không có yêu cầu đ
     // Học thử như bé chưa có tài khoản
     await page.getByRole("radio", { name: "Lớp 1" }).check({ force: true });
     await page.getByRole("button", { name: "Vào vườn" }).click();
-    await page.waitForURL(/#\/vuon/);
+    await page.waitForURL(/\/vuon/);
+    // lamMotLuot tải lại trang (địa chỉ web không còn dấu #): đợi máy ghi xong bé đang chọn, như người dùng bấm sau một nhịp
+    await expect.poll(() => beDangHoc(page), { message: "bé vừa tạo phải được nhớ là bé đang học" }).toBeTruthy();
     await lamMotLuot(page, "T1-01");
     await page.waitForTimeout(5000);
     const dongBo = (q: { url: string; method: string }) => /\/rpc\/(dong_bo_hoc_tap|lay_thay_doi)|\/rest\/v1\/(be|tra_loi|luot_hoc|tien_do|tien_do_may)\b/.test(q.url) && q.method !== "OPTIONS" && !(q.method === "GET" && q.url.includes("dong_y"));
     expect(ghi.ds.filter(dongBo), "yêu cầu đồng bộ khi chưa đồng ý").toEqual([]);
     // Trạng thái nói rõ chưa đồng bộ
-    await page.evaluate(() => { location.hash = "#/tai-khoan"; });
+    await page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(page);
     await expect(page.getByText("Chưa đồng ý lưu dữ liệu", { exact: false })).toBeVisible();
     expect(await dem(u.phien, "tra_loi")).toBe(0);
     // Bật đồng ý rồi tắt (rút) đồng ý: sau khi rút không gửi nữa
@@ -165,7 +167,7 @@ test("(g) chưa đồng ý hoặc đã rút đồng ý: không có yêu cầu đ
     // Máy còn bé học thử nên được hỏi chuyển tiến độ; để sau để bé vẫn là học thử
     await page.getByRole("button", { name: "Để sau, giữ trên máy" }).click();
     await expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?", level: 1 }).or(page.getByRole("heading", { name: "Khu vườn của em" })).first()).toBeVisible();
-    await page.evaluate(() => { location.hash = "#/tai-khoan"; });
+    await page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(page);
     await page.getByRole("button", { name: "Dừng đồng bộ" }).click();
     await expect(page.getByText("Đã dừng đồng bộ.", { exact: false })).toBeVisible();
     const moc = ghi.ds.length;

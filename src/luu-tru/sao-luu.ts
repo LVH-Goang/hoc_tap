@@ -1,7 +1,7 @@
 import { z } from "zod";
 import type { KhoDuLieu } from "./kho";
 import { gopTienDo } from "../luyen-tap/gop";
-import { coJsonb, coKiTuHong, gioUtc, lamSach, sBe, sLuot, sTienDo, TOI_DA_TIEN_DO, trungTenHinh, type Be, type LuotHoc, type TienDo, type TraLoiLuu } from "./kieu-luu";
+import { coJsonb, coKiTuHong, gioUtc, lamSach, sBe, sLuot, sTienDo, TOI_DA_BE, TOI_DA_TIEN_DO, trungTenHinh, type Be, type LuotHoc, type TienDo, type TraLoiLuu } from "./kieu-luu";
 
 /** Sao lưu dữ liệu học ra tệp và nhập lại (C9). Không gọi mạng. Không xuất, không nhập cài đặt của máy (chủ của bé, cờ đồng bộ). */
 
@@ -14,7 +14,8 @@ export interface TepSaoLuu {
 
 /** Giới hạn cỡ tệp nhập, tính theo số kí tự */
 export const TOI_DA_KI_TU = 50_000_000;
-const TOI_DA_BE = 30, TOI_DA_DONG = 200_000;
+/** Số bé nhiều nhất trong một tệp. Tệp cũ có thể nhiều hơn số bé máy nhận. */
+const TOI_DA_BE_TEP = 30, TOI_DA_DONG = 200_000;
 const DAI_DAP_AN = 200, TOI_DA_GIAY = 86_400;
 /** Trần cho các số cộng dồn trong tiến độ: rộng, chỉ để chặn số vô lý */
 const TOI_DA_SO = 1_000_000_000, TOI_DA_HAT = 2147483647;
@@ -87,7 +88,7 @@ const sTep = z.object({
   loai: z.literal("khu-vuon-cua-em"),
   phienBan: z.literal(1),
   xuatLuc: luc,
-  be: z.array(sMotBe).max(TOI_DA_BE).refine((ds) => new Set(ds.map((b) => b.hoSo.id)).size === ds.length, "Một bé xuất hiện hai lần"),
+  be: z.array(sMotBe).max(TOI_DA_BE_TEP).refine((ds) => new Set(ds.map((b) => b.hoSo.id)).size === ds.length, "Một bé xuất hiện hai lần"),
 }).refine((t) => !coKiTuHong(t), "Có kí tự máy chủ không nhận");
 
 // ---- Lúc xuất: ép dữ liệu trên máy về đúng giới hạn của tệp, để tệp xuất ra luôn nhập lại được
@@ -169,10 +170,14 @@ export async function nhapSaoLuu(kho: KhoDuLieu, tep: TepSaoLuu): Promise<{ beMo
   const daCo = new Set(dangCo.map((b) => b.id));
   const boQua: string[] = [], lyDo: Record<string, string> = {};
   const nhan: typeof be = [];
+  let soBe = dangCo.length;
   for (const b of be) {
     if (choXoa.has(b.hoSo.id)) { boQua.push(b.hoSo.id); continue; }
     const trung = daCo.has(b.hoSo.id) ? [] : dangCo.filter((x) => trungTenHinh(x, b.hoSo));
-    if (!trung.length) { nhan.push(b); continue; }
+    if (!trung.length) {
+      if (!daCo.has(b.hoSo.id) && soBe++ >= TOI_DA_BE) { boQua.push(b.hoSo.id); lyDo[b.hoSo.id] = `Mỗi máy có tối đa ${TOI_DA_BE} bé. Xoá bớt một bé rồi nhập lại.`; continue; }
+      nhan.push(b); continue;
+    }
     let dich: Be | undefined;
     for (const x of trung) if (x.lop === b.hoSo.lop && !(await kho.docCaiDat(`beChu:${x.id}`))) { dich = x; break; }
     if (!dich) {

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import type { CauHoi, Lop } from "../kieu";
 import { inDuoc, taoPhieu } from "../luyen-tap/phieu";
-import { BAI, CAC_MON, chuDeCuaLop, monCuaBai, monCuaLop } from "../noi-dung";
+import { BAI, CAC_MON, chuDeCuaLop, monCuaBai, monCuaLop, thieuNoiDung } from "../noi-dung";
 import { ChuToan, DeBai, PhanSo } from "../thanh-phan/ChuToan";
 import { Hinh } from "../thanh-phan/Hinh";
 import { Tranh } from "../thanh-phan/tranh";
@@ -206,17 +206,17 @@ export function PhieuBaiTap({ lopDau = 1 }: { lopDau?: Lop }) {
       const { cau, thieu } = taoPhieu({ lop, maBai, soCau, hat: Math.floor(Math.random() * 1e9) });
       datPhieu({ lop, cau, thieu }); datLoi(false);
     } catch (e) {
-      console.error(e);
+      console.error("Không tạo được phiếu:", e instanceof Error ? e.name : "lỗi lạ"); // chỉ tên lỗi, không ghi nội dung
       datPhieu(null); datLoi(true);
     }
   };
 
   return (
     <main className="trang phieu-bt">
-      <header className="dau-ph phieu-an"><Cay trangThai="dang-luyen" co={44} /><h1 ref={tieuDe} tabIndex={-1}>Phiếu bài tập</h1></header>
+      <header className="dau-ph phieu-an"><Cay trangThai="dang-luyen" co={44} /><div><h1 ref={tieuDe} tabIndex={-1}>Phiếu bài tập</h1><p className="mo-ta">Chọn lớp và bài, rồi in ra giấy A4. Đáp án nằm ở trang riêng.</p></div></header>
 
       <form className="phieu-chon-loc phieu-an" onSubmit={(e) => { e.preventDefault(); tao(); }}>
-        <fieldset>
+        <fieldset className="phieu-lop">
           <legend>Lớp</legend>
           <div className="phieu-hang">
             {CAC_LOP.map((l) => <label key={l} className="phieu-o">
@@ -226,31 +226,34 @@ export function PhieuBaiTap({ lopDau = 1 }: { lopDau?: Lop }) {
           </div>
         </fieldset>
 
-        <fieldset>
+        <fieldset className="phieu-ds-bai">
           <legend>Bài (đã chọn {maBai.length})</legend>
           {monCuaLop(lop).map((m) => {
             const chuDe = chuDeCuaLop(lop, m);
             const tatCa = chuDe.flatMap((c) => c.bai.map((b) => b.ma)).filter(inDuoc);
-            const boQua = chuDe.reduce((n, c) => n + c.bai.length, 0) - tatCa.length;
+            const thieu = chuDe.flatMap((c) => c.bai).filter((b) => thieuNoiDung(b.ma)).length;
+            const boQua = chuDe.reduce((n, c) => n + c.bai.length, 0) - tatCa.length - thieu;
             const daChon = tatCa.filter((x) => maBai.includes(x)).length;
             return (
               <details key={`${lop}-${m}`} className="phieu-mon" open={m === "toan"}>
                 <summary><b>{TEN_MON[m]}</b><span>{daChon}/{tatCa.length} bài</span></summary>
                 {tatCa.length > 0 && <button type="button" className="nut phu" onClick={() => doiBai(tatCa, daChon < tatCa.length)}>{daChon < tatCa.length ? `Chọn cả ${tatCa.length} bài ${TEN_MON[m]}` : `Bỏ chọn bài ${TEN_MON[m]}`}</button>}
                 {boQua > 0 && <p className="phieu-khong-in">{boQua} bài cần nghe hoặc nhìn màu nên không in được. Con làm các bài này trên máy nhé.</p>}
-                {chuDe.map((c) => <div key={c.ten} role="group" aria-label={c.ten}>
+                {thieu > 0 && <p className="phieu-khong-in">{thieu} bài cần gói học nên chưa in được trên máy này.</p>}
+                <div className="phieu-cac-chu-de">{chuDe.map((c) => <div key={c.ten} role="group" aria-label={c.ten}>
                   <p className="phieu-chu-de">{c.ten}</p>
                   {c.bai.map((b) => <label key={b.ma} className="phieu-bai" data-khong-in={!inDuoc(b.ma) || undefined}>
                     <input type="checkbox" disabled={!inDuoc(b.ma)} checked={maBai.includes(b.ma)} onChange={(e) => doiBai([b.ma], e.target.checked)} />
-                    <span><ChuToan>{b.ten}</ChuToan>{!inDuoc(b.ma) && <small>Cần nghe hoặc nhìn màu, không in được</small>}</span>
+                    <span><ChuToan>{b.ten}</ChuToan>{!inDuoc(b.ma) && <small>{thieuNoiDung(b.ma) ? "Bài này cần gói học" : "Cần nghe hoặc nhìn màu, không in được"}</small>}</span>
                     {BAI[b.ma]?.trangThai === "cho-duyet" && <em className="phieu-nhan">Bản thử</em>}
                   </label>)}
-                </div>)}
+                </div>)}</div>
               </details>
             );
           })}
         </fieldset>
 
+        <div className="phieu-chot">
         <fieldset>
           <legend>Số câu</legend>
           <div className="phieu-hang">
@@ -264,6 +267,7 @@ export function PhieuBaiTap({ lopDau = 1 }: { lopDau?: Lop }) {
         {maBai.length > soCau && <p className="phieu-bao" role="status">Đã chọn {maBai.length} bài nhưng phiếu chỉ có {soCau} câu, nên {maBai.length - soCau} bài sẽ không có câu nào. Hãy bớt bài hoặc tăng số câu.</p>}
         {!maBai.length && <p id="phieu-nhac">Chọn ít nhất một bài để tạo phiếu.</p>}
         <button type="submit" className={`nut${phieu ? "" : " chinh"}`} disabled={!maBai.length} aria-describedby={maBai.length ? undefined : "phieu-nhac"}>{phieu ? "Tạo phiếu khác" : "Tạo phiếu"}</button>
+        </div>
       </form>
 
       {loi && <p className="phieu-bao phieu-an" role="alert">Chưa tạo được phiếu. Hãy chọn bài khác rồi thử lại.</p>}

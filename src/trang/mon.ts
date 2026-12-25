@@ -8,12 +8,16 @@ export const TEN_MON: Record<Mon, string> = { toan: "Toán", "tieng-viet": "Ti�
 /** Chữ trên nút chọn môn và ô số liệu: tên dài thì viết tắt */
 export const TEN_NGAN: Record<Mon, string> = { ...TEN_MON, "tu-nhien-xa-hoi": "TN & XH" };
 
+/** Kèm theo khi chuyển sang màn làm bài: mở lượt ôn đang dở, không phải lượt của bài ghi trên đường dẫn */
+export const LUOT_ON = { luotOn: true } as const;
+
 /** Môn bé vừa xem, chỉ nhớ trong lúc trang đang mở */
 const nho = new Map<string, Mon>();
 export const nhoMon = (beId: string, mon: Mon) => { nho.set(beId, mon); };
 /** Mở lại web thì theo môn của lượt đang dở hoặc lượt vừa xong */
 export function monDangHoc(be: { id: string; lop: Lop }, td: TienDo): Mon {
-  const mon = nho.get(be.id) ?? monCuaBai(td.luot?.maBai ?? td.luotCuoi?.maBai ?? "T");
+  // Lượt ôn gồm câu của nhiều bài, không nói lên bé đang học môn nào
+  const mon = nho.get(be.id) ?? monCuaBai([td.luot, td.luotCuoi].find((l) => l && l.loai !== "on")?.maBai ?? "T");
   // Bé đổi lớp thì môn đang nhớ có thể không còn
   return monCuaLop(be.lop).includes(mon) ? mon : "toan";
 }

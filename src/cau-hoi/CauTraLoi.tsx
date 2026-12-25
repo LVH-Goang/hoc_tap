@@ -8,7 +8,7 @@ import { BieuTuong } from "../thanh-phan/Ve";
 import { GiaiToan, VietCau } from "./TuLuan";
 
 type Dang<D extends CauHoi["dang"]> = Extract<CauHoi, { dang: D }>;
-interface PropsChung { giaTri: TraLoi | null; doi: (x: TraLoi | null) => void; khoa: boolean; /** Câu trả lời vừa bị chấm sai, còn tô đỏ tới khi bé chọn câu khác */ sai?: TraLoi | null; /** Bé bấm Xoá trên số đang tô đỏ: bỏ màu đỏ */ boSai?: () => void; /** giaTri đã được chấm đúng */ dung?: boolean; /** Câu nối Tiếng Anh: chạm ô từ bên trái thì phát giọng Anh */ docTu?: (x: string) => void }
+interface PropsChung { giaTri: TraLoi | null; doi: (x: TraLoi | null) => void; khoa: boolean; /** Câu trả lời vừa bị chấm sai, còn tô đỏ tới khi bé chọn câu khác */ sai?: TraLoi | null; /** Bé bấm Xoá trên số đang tô đỏ: bỏ màu đỏ */ boSai?: () => void; /** giaTri đã được chấm đúng */ dung?: boolean; /** Câu nối Tiếng Anh: chạm ô từ bên trái thì phát giọng Anh */ docTu?: (x: string) => void; /** Nút bé bấm khi làm xong câu tự luận; đề kiểm tra không có nút "Trả lời" */ nutXong?: string }
 interface Props<D extends CauHoi["dang"]> extends PropsChung { cau: Dang<D> }
 type Kq = "dung" | "sai" | undefined;
 
@@ -24,7 +24,7 @@ const nhanChon = (h: HinhChon, x: string) => { const ma = maTranh(h, x); return 
 /** Tranh to thay chữ, kèm tên ẩn cho trình đọc màn hình */
 const NoiDung = ({ h, x }: { h: HinhChon; x: string }) => {
   const ma = maTranh(h, x);
-  return ma ? <><Tranh ma={ma} moTa="" /><span className="an">{tenTranh(ma)}</span></> : <ChuToan>{x}</ChuToan>;
+  return ma ? <><Tranh ma={ma} moTa="" /><span className="an">{tenTranh(ma)}</span></> : <span><ChuToan>{x}</ChuToan></span>;
 };
 
 /** Lời giải của câu có tranh: hiện lại tranh đúng kèm chữ, để hiểu đáp án khi các ô chọn đã ẩn */
@@ -138,7 +138,7 @@ function Noi({ cau, giaTri, doi, khoa, sai, dung, docTu }: Props<"noi">) {
       {cu && <KhungSai chu={docPhanSo(`Các cặp con vừa nối chưa đúng hết: ${cu.map((y, i) => `${cau.veTrai[i]} với ${nhanChon(cau.hinhLuaChon, y)}`).join("; ")}. Con nối lại nhé.`)} />}
       {cau.veTrai.map((x, i) => (
         <button key={x} type="button" className="o-noi" style={{ gridArea: `${i + 1} / 1` }} disabled={khoa} aria-pressed={dangChon === i} onClick={() => { datDangChon(i); docTu?.(x); }} data-kq={dung && cap[i] ? "dung" : undefined} aria-label={docPhanSo(`${x}${cap[i] ? `, đã nối với ${nhanChon(cau.hinhLuaChon, cap[i])}${dung ? ", đúng" : ""}` : ", chưa nối"}`)}>
-          <ChuToan>{x}</ChuToan>{dung && cap[i] && <Dau kq="dung" />}
+          <span><ChuToan>{x}</ChuToan></span>{dung && cap[i] && <Dau kq="dung" />}
         </button>
       ))}
       <svg className="day-noi" viewBox={`0 0 100 ${n}`} preserveAspectRatio="none" style={{ gridRow: `1 / ${n + 1}` }} aria-hidden="true">
@@ -179,10 +179,10 @@ function SapXep({ cau, giaTri, doi, khoa, sai, dung }: Props<"sap-xep">) {
     <div ref={khung} className={`sap-xep${cau.luaChon.some((x) => x.length > 7) ? " dai" : ""}`} data-kq={kq}>
       {cu && <KhungSai chu="Thứ tự con vừa xếp chưa đúng. Con xếp lại nhé." />}
       <ol className="khay" aria-label="Thứ tự con đã xếp">
-        {cau.luaChon.map((_, i) => <li key={i}>{xem ? <button type="button" disabled data-kq="dung"><ChuToan>{xem[i]}</ChuToan><Dau kq="dung" /></button> : i < trongKhay.length ? <button data-kq={dung ? "dung" : undefined} type="button" disabled={khoa} onClick={(e) => { nho(trongKhay[i], e.currentTarget); xep(trongKhay.filter((_, k) => k !== i)); }} aria-label={docPhanSo(`Vị trí ${i + 1}: ${cau.luaChon[trongKhay[i]]}. ${dung ? "Đúng" : "Chạm để lấy ra"}`)}><ChuToan>{cau.luaChon[trongKhay[i]]}</ChuToan>{dung && <i className="dau-kq" data-kq="dung"><BieuTuong ten="dung" co={18} /></i>}</button> : <span>{i + 1}</span>}</li>)}
+        {cau.luaChon.map((_, i) => <li key={i}>{xem ? <button type="button" disabled data-kq="dung"><span><ChuToan>{xem[i]}</ChuToan></span><Dau kq="dung" /></button> : i < trongKhay.length ? <button data-kq={dung ? "dung" : undefined} type="button" disabled={khoa} onClick={(e) => { nho(trongKhay[i], e.currentTarget); xep(trongKhay.filter((_, k) => k !== i)); }} aria-label={docPhanSo(`Vị trí ${i + 1}: ${cau.luaChon[trongKhay[i]]}. ${dung ? "Đúng" : "Chạm để lấy ra"}`)}><span><ChuToan>{cau.luaChon[trongKhay[i]]}</ChuToan></span>{dung && <i className="dau-kq" data-kq="dung"><BieuTuong ten="dung" co={18} /></i>}</button> : <span>{i + 1}</span>}</li>)}
       </ol>
       <div className="cho-xep">
-        {cau.luaChon.map((x, i) => <button key={i} type="button" className="o-noi" disabled={khoa || da.includes(i)} onClick={(e) => { nho(i, e.currentTarget); xep([...da, i]); }}><ChuToan>{x}</ChuToan></button>)}
+        {cau.luaChon.map((x, i) => <button key={i} type="button" className="o-noi" disabled={khoa || da.includes(i)} onClick={(e) => { nho(i, e.currentTarget); xep([...da, i]); }}><span><ChuToan>{x}</ChuToan></span></button>)}
       </div>
     </div>
   );
@@ -197,7 +197,7 @@ function DongHo({ cau, giaTri, doi, khoa, sai, dung }: Props<"dong-ho">) {
   return (
     <div className="chinh-dong-ho" data-kq={kq}>
       <Dau kq={kq} />
-      <svg className="hinh-svg" viewBox="0 0 230 230" role="img" aria-label={`Đồng hồ đang chỉ ${gio} giờ ${phut} phút`} fill="none" stroke="#17324D" strokeWidth="2.5" strokeLinecap="round"><MatDongHo gio={gio} phut={phut} /></svg>
+      <svg className="hinh-svg" viewBox="0 0 230 230" role="img" aria-label={`Đồng hồ đang chỉ ${gio} giờ ${phut} phút`} fill="none" stroke="var(--muc)" strokeWidth="2.5" strokeLinecap="round"><MatDongHo gio={gio} phut={phut} /></svg>
       <div className="nut-kim">
         <div>{nut("Tăng giờ", "len", 1, 0)}<output aria-live="polite">{gio} giờ</output>{nut("Giảm giờ", "xuong", -1, 0)}</div>
         {cau.buocPhut < 60 && <div>{nut("Tăng phút", "len", 0, cau.buocPhut)}<output aria-live="polite">{phut} phút</output>{nut("Giảm phút", "xuong", 0, -cau.buocPhut)}</div>}

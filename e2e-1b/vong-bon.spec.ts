@@ -3,7 +3,7 @@
 // "Mất mạng" ở đây là chặn mọi yêu cầu tới Supabase (trang vẫn tải được từ máy chạy web, nên tải lại trang được).
 import { moCong } from "../e2e/chung";
 import { expect, test, type BrowserContext, type Page, type Route } from "@playwright/test";
-import { ORIGIN_SB, dangNhapUI, dem, docKho, lamMotLuot, rest, taoBeCoDuLieu, taoNguoiDung } from "./chung";
+import { ORIGIN_SB, dangNhapUI, dem, docKho, lamMotLuot, rest, taoBeCoDuLieu, taoNguoiDung, quaCong } from "./chung";
 
 const chanSupabase = async (ctx: BrowserContext) => {
   const h = (r: Route) => r.abort("connectionrefused");
@@ -13,7 +13,7 @@ const chanSupabase = async (ctx: BrowserContext) => {
 };
 const vaoChonBe = (page: Page) => expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?", level: 1 })).toBeVisible({ timeout: 20_000 });
 const hashTaiKhoan = async (page: Page) => {
-  await page.evaluate(() => { location.hash = "#/tai-khoan"; });
+  await page.evaluate(() => { history.pushState(null, "", "/tai-khoan"); dispatchEvent(new PopStateEvent("popstate")); }); await quaCong(page);
   await expect(page.getByRole("heading", { name: "Tài khoản", exact: true, level: 1 })).toBeVisible({ timeout: 20_000 });
 };
 const chuaGuiThat = async (page: Page) => {
@@ -40,7 +40,7 @@ test("(N-A) học lúc mất mạng rồi tải lại trang: Tài khoản không
     const truoc = await dem(u.phien, "tra_loi");
     await dangNhapUI(page, u.email);
     await vaoChonBe(page);
-    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/#\/vuon/);
+    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/\/vuon/);
     const bo = await chanSupabase(context);
     await lamMotLuot(page, "T2-01");
     const chua = await chuaGuiThat(page);
@@ -93,7 +93,7 @@ test("(V-B) xoá bé lúc mất mạng rồi đăng xuất và xoá dữ liệu 
     // Hết hàng chờ: đăng xuất và xoá không còn cảnh báo
     await moHopDangXuatXoa(page);
     await expect(hopCanhBao(page)).toHaveCount(0);
-    await expect(page).toHaveURL(/#\/(gioi-thieu)?$|#\/$/, { timeout: 15_000 });
+    await expect(page).toHaveURL(/\/(gioi-thieu)?$|\/$/, { timeout: 15_000 });
   } finally { await u.don(); }
 });
 
@@ -111,7 +111,7 @@ test("(V-D) bấm 'Dừng đồng bộ', học một lượt, đăng xuất và 
     await page.getByRole("button", { name: "Dừng đồng bộ" }).click();
     await expect(page.getByText("Đã dừng đồng bộ.", { exact: false })).toBeVisible();
     await page.getByRole("link", { name: "Về chọn bé" }).click(); await vaoChonBe(page);
-    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/#\/vuon/);
+    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/\/vuon/);
     await lamMotLuot(page, "T2-01");
     const chua = await chuaGuiThat(page);
     expect(chua).toBeGreaterThanOrEqual(11);
@@ -185,7 +185,7 @@ test("(N-A) học lúc mất mạng, bỏ chặn rồi tải lại ngay: không 
     const truoc = await dem(u.phien, "tra_loi");
     await dangNhapUI(page, u.email);
     await vaoChonBe(page);
-    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/#\/vuon/);
+    await page.getByRole("button", { name: /Na/ }).click(); await page.waitForURL(/\/vuon/);
     const bo = await chanSupabase(context);
     await lamMotLuot(page, "T2-01");
     expect(await chuaGuiThat(page)).toBeGreaterThanOrEqual(11);

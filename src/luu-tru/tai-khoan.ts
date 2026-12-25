@@ -22,7 +22,7 @@ export interface LoiApi { ma: MaLoi; thongBao: string; thuLai: boolean }
 export type KetQuaApi<T = void> = { ok: true; gt: T } | { ok: false; loi: LoiApi };
 
 /** Lỗi riêng của đăng nhập, đăng ký. Không bao giờ cho biết email có tồn tại hay không. */
-export type LoiDangNhap = "SAI_THONG_TIN" | "EMAIL_CHUA_XAC_MINH" | "MAT_KHAU_YEU" | "QUA_NHIEU" | "MAT_MANG" | "LOI_MAY_CHU";
+export type LoiDangNhap = "SAI_THONG_TIN" | "TEN_DA_CO" | "EMAIL_CHUA_XAC_MINH" | "MAT_KHAU_YEU" | "BI_KHOA" | "QUA_NHIEU" | "MAT_MANG" | "LOI_MAY_CHU";
 export type KetQuaDangNhap<T = void> = { ok: true; gt: T } | { ok: false; loi: LoiDangNhap };
 
 export interface PhienPhuHuynh {
@@ -30,6 +30,8 @@ export interface PhienPhuHuynh {
   id: string;
   /** Chỉ giữ trong bộ nhớ để hiển thị. Không ghi log. */
   email: string;
+  /** Có khi tài khoản do quản trị cấp sẵn: hiện tên này thay email, và không đổi email được (địa chỉ là giả) */
+  tenDangNhap?: string;
   daXacMinhEmail: boolean;
   /** Phiên được tạo từ đường dẫn khôi phục mật khẩu: chỉ được đặt mật khẩu mới */
   khoiPhucMatKhau: boolean;
@@ -52,7 +54,7 @@ export type TrangThaiDongBo =
 
 export interface KetQuaChuyen { daNhan: number; trung: number; soBe: number }
 export interface BaoCaoBe { gioHoc: number; soCau: number; soDung: number; baiVung: string[]; baiCanLuyen: string[] }
-export interface DuLieuGiaDinh { gia_dinh?: unknown; be: unknown[]; luot_hoc: unknown[]; tra_loi: unknown[]; tien_do: unknown[]; dong_y: unknown[]; khu_vuon?: unknown[] }
+export interface DuLieuGiaDinh { gia_dinh?: unknown; be: unknown[]; luot_hoc: unknown[]; tra_loi: unknown[]; tien_do: unknown[]; dong_y: unknown[]; khu_vuon?: unknown[]; don_hang?: unknown[]; quyen_dung?: unknown[]; tai_khoan?: unknown[]; thuong_tham_gia?: unknown[]; thuong_thang?: unknown[]; bao_cau?: unknown[] }
 
 export interface DichVuTaiKhoan {
   /** false: build không có cấu hình backend. Mọi phương thức khác trả lỗi LOI_MAY_CHU hoặc không làm gì. */
@@ -62,12 +64,18 @@ export interface DichVuTaiKhoan {
   phien(): Promise<PhienPhuHuynh | null>;
   /** Gọi lại mỗi khi phiên đổi (đăng nhập, đăng xuất, hết hạn, mở link khôi phục). Trả hàm huỷ. */
   ngheDoiPhien(cb: (p: PhienPhuHuynh | null) => void): () => void;
-  dangKy(email: string, matKhau: string): Promise<KetQuaDangNhap<{ canXacMinh: boolean }>>;
-  dangNhap(email: string, matKhau: string): Promise<KetQuaDangNhap>;
+  /** Tên đăng nhập: vào thẳng, không có mã. Email (chỉ khi web bật DANG_KY_EMAIL): phải nhập mã trong thư. lienHe: số Zalo, không bắt buộc. */
+  dangKy(emailHoacTen: string, matKhau: string, lienHe?: string): Promise<KetQuaDangNhap<{ canXacMinh: boolean; maKhoiPhuc?: string }>>;
+  /** Quên mật khẩu, tài khoản dùng tên: mã khôi phục dùng một lần, xong thì trả mã mới. Sai tên hay sai mã đều là SAI_THONG_TIN. */
+  datLaiBangMa(ten: string, ma: string, matKhauMoi: string): Promise<KetQuaDangNhap<{ maKhoiPhuc: string }>>;
+  /** Đang đăng nhập mà làm mất mã: gõ mật khẩu đang dùng để lấy mã mới, mã cũ hết dùng */
+  xinMaKhoiPhuc(ten: string, matKhau: string): Promise<KetQuaDangNhap<{ maKhoiPhuc: string }>>;
+  /** emailHoacTen: email, hoặc tên đăng nhập của tài khoản được cấp sẵn */
+  dangNhap(emailHoacTen: string, matKhau: string): Promise<KetQuaDangNhap>;
   /** Gửi lại mã sau 60 giây. Luôn ok để không lộ email có tồn tại. */
   guiLaiMaXacMinh(email: string): Promise<KetQuaDangNhap>;
   /**
-   * Nhập mã số gửi qua email. Web dùng HashRouter nên KHÔNG dùng link có token trong phần # của địa chỉ: mọi thư (xác minh, khôi phục, đổi email) đều gửi mã số.
+   * Nhập mã số gửi qua email. KHÔNG dùng link có token trong địa chỉ: mọi thư (xác minh, khôi phục, đổi email) đều gửi mã số.
    * "khoi-phuc" thành công thì có phiên với khoiPhucMatKhau = true, màn hình chuyển sang đặt mật khẩu mới.
    */
   xacMinhMa(email: string, ma: string, loai: "dang-ky" | "khoi-phuc" | "doi-email"): Promise<KetQuaDangNhap>;
@@ -139,7 +147,7 @@ export function dichVuChuaCauHinh(): DichVuTaiKhoan {
     async phien() { return null; },
     ngheDoiPhien() { return () => {}; },
     async dangKy() { return chuaCauHinhDn; }, async dangNhap() { return chuaCauHinhDn; }, async guiLaiMaXacMinh() { return chuaCauHinhDn; },
-    async xacMinhMa() { return chuaCauHinhDn; }, async quenMatKhau() { return chuaCauHinhDn; }, async datMatKhauMoi() { return chuaCauHinhDn; },
+    async xacMinhMa() { return chuaCauHinhDn; }, async quenMatKhau() { return chuaCauHinhDn; }, async datLaiBangMa() { return chuaCauHinhDn; }, async xinMaKhoiPhuc() { return chuaCauHinhDn; }, async datMatKhauMoi() { return chuaCauHinhDn; },
     async doiEmail() { return chuaCauHinhDn; }, async doiMatKhau() { return chuaCauHinhDn; }, async beCuaTaiKhoanKhac() { return []; }, async beCuaTaiKhoanNay() { return []; }, async dangXuat() { /* không có gì để thoát */ },
     async dongYHienTai() { return chuaCauHinh; }, async ghiDongY() { return chuaCauHinh; },
     async dsBe() { return chuaCauHinh; }, async luuBe() { return chuaCauHinh; }, async xoaBe() { return chuaCauHinh; }, async xepXoaBe() { return async () => {}; },

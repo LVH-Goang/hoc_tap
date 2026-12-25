@@ -1,5 +1,6 @@
 import type { CauHoi, Lop, MucDo } from "../kieu";
 import { gioUtc, maMoi, type Luot, type LuotHoc, type TienDo } from "../luu-tru/kieu-luu";
+import { thieuNoiDung } from "../noi-dung";
 import { bam } from "../noi-dung/xao";
 import { NGUON as BO_SINH } from "./nguon";
 import { capNhatOn, congNgay, denHan, khoaOn, ngayCua, type MucOn } from "./lich-on";
@@ -93,6 +94,9 @@ export function mucOnDenHan(td: TienDo, lop: Lop, homNay: string, boNghe = false
     .filter((m) => boCua(m) && denHan(m, homNay) && Number(m.maBai[1]) <= lop && (!mon || m.maBai[0] === mon) && !(boNghe && chiCoCauNghe(m)))
     .sort((a, b) => a.ngayOn.localeCompare(b.ngayOn) || a.bac - b.bac || a.maBai.localeCompare(b.maBai));
 }
+/** Số câu đến hạn thuộc bài cần gói mà máy này chưa có nội dung: chưa ôn được, nhưng phải báo để bé không tưởng là hết */
+export const demOnThieu = (td: TienDo, lop: Lop, homNay: string): number =>
+  Object.values(td.on).filter((m) => thieuNoiDung(m.maBai) && denHan(m, homNay) && Number(m.maBai[1]) <= lop).length;
 /** Số câu cần ôn hôm nay theo môn (chữ cái đầu mã bài) và tổng. Mỗi mục ôn là một kiểu câu: bé gặp câu MỚI cùng kiểu. */
 export function demOnTheoMon(td: TienDo, lop: Lop, homNay: string, boNghe = false): { tong: number; theoMon: Record<string, number> } {
   const theoMon: Record<string, number> = {};
@@ -131,14 +135,28 @@ export function taoLuotOn(td: TienDo, lop: Lop, hat: number, homNay: string, luc
   return { id: maMoi(), maBai: ds[0].maBai, loai: "on", batDau: gioUtc(luc), cau, ketQua: [], viTri: 0, daSai: 0, hatTuongTu: null, xongCau: false };
 }
 
-/** Mở lượt ôn: đang có lượt ôn dở thì làm tiếp; lượt của một bài đang dở thì cất lại chứ không bỏ. Không có gì để ôn thì giữ nguyên td. */
-export function moLuotOn(td: TienDo, lop: Lop, hat: number, luc = new Date(), boNghe = false, mon?: string): TienDo {
+/** Ô cất lượt ôn đang dở trong `luotDo`. Lượt ôn mượn mã bài của câu đầu, cất theo mã đó sẽ đè lượt dở của chính bài ấy. */
+export const O_LUOT_ON = "on";
+/** Cất lượt đang dở để mở lượt khác. Chưa trả lời câu nào thì không cần giữ. */
+function catLuot(td: TienDo, luotDo: TienDo["luotDo"]): TienDo["luotDo"] {
   const dang = td.luot;
-  if (dang?.loai === "on" && luotHopLe(dang)) return td;
-  const moi = taoLuotOn(td, lop, hat, ngayCua(luc), luc, boNghe, mon);
+  return dang?.ketQua.length ? { ...luotDo, [dang.loai === "on" ? O_LUOT_ON : dang.maBai]: dang } : luotDo;
+}
+/** Lượt ôn đang dở: đang mở, hoặc đã cất khi bé chuyển sang bài khác */
+export function luotOnDo(td: TienDo): Luot | null {
+  const l = td.luot?.loai === "on" ? td.luot : td.luotDo[O_LUOT_ON];
+  return l?.loai === "on" && luotHopLe(l) ? l : null;
+}
+
+/** Mở lượt ôn: có lượt ôn dở thì làm tiếp; lượt của một bài đang dở thì cất lại chứ không bỏ. Không có gì để ôn thì giữ nguyên td.
+ *  Chọn một môn mà lượt dở là của môn khác thì lập lượt mới: câu đã trả lời đã ghi vào lịch ôn, câu chưa làm vẫn còn đến hạn. */
+export function moLuotOn(td: TienDo, lop: Lop, hat: number, luc = new Date(), boNghe = false, mon?: string): TienDo {
+  const doDang = luotOnDo(td), dungMon = doDang && (!mon || doDang.cau.every((c) => c.maBai[0] === mon)) ? doDang : null;
+  if (dungMon && dungMon === td.luot) return td;
+  const moi = dungMon ?? taoLuotOn(td, lop, hat, ngayCua(luc), luc, boNghe, mon);
   if (!moi) return td;
-  const luotDo = dang && dang.loai !== "on" && dang.ketQua.length ? { ...td.luotDo, [dang.maBai]: dang } : td.luotDo;
-  return { ...td, luotDo, luot: moi };
+  const { [O_LUOT_ON]: _bo, ...con } = td.luotDo;
+  return { ...td, luotDo: td.luot?.loai === "on" ? con : catLuot(td, con), luot: moi };
 }
 
 /** Lượt lưu từ bản cũ có thể trỏ tới mẫu câu đã bỏ, khi đó không dựng lại được */
@@ -150,8 +168,8 @@ export const luotHopLe = (l: Luot) => Number.isInteger(l.viTri) && l.viTri >= 0 
 /** Mở bài để làm: còn lượt dở của bài này thì làm tiếp, và cất lượt dở của bài khác lại chứ không bỏ */
 export function moLuot(td: TienDo, maBai: string, lop: Lop, hat: number, luc = new Date(), boNghe = false): TienDo {
   const { [maBai]: cu, ...con } = td.luotDo, dang = td.luot;
-  const luotDo = dang && dang.maBai !== maBai && dang.ketQua.length ? { ...con, [dang.maBai]: dang } : con;
-  return { ...td, luotDo, luot: cu && luotHopLe(cu) ? cu : taoLuot(maBai, lop, td, hat, ngayCua(luc), luc, boNghe) };
+  const luotDo = dang && (dang.loai === "on" || dang.maBai !== maBai) ? catLuot(td, con) : con;
+  return { ...td, luotDo, luot: cu && cu.loai !== "on" && luotHopLe(cu) ? cu : taoLuot(maBai, lop, td, hat, ngayCua(luc), luc, boNghe) };
 }
 
 export type TrangThaiBai = "moi" | "dang-luyen" | "vung";
@@ -231,8 +249,11 @@ export function sangCau(td: TienDo, luc: Date): TienDo {
   };
 }
 
-/** Bản ghi của một lượt đã xong, để lưu lâu dài */
+/** Bản ghi của một lượt đã xong, để lưu lâu dài. Lượt ôn gồm câu của nhiều bài thì KHÔNG ghi (kiểm tra `loai` trước khi gọi). */
 export const lapLuotHoc = (l: Luot, luc: Date): Omit<LuotHoc, "beId"> => ({ id: l.id, maBai: l.maBai, batDau: l.batDau, ketThuc: gioUtc(luc), soCau: l.cau.length, soDung: l.ketQua.filter((k) => k.dung).length });
 
 export const hetGio = (phutMoiNgay: number | undefined, td: TienDo, homNay: string) =>
   phutMoiNgay !== undefined && (td.ngay[homNay]?.giay ?? 0) >= phutMoiNgay * 60;
+
+/** Có lượt của chính bài này đang làm dở (lượt hiện tại hoặc lượt đã cất), không tính lượt ôn */
+export const coLuotDo = (td: TienDo, ma: string): boolean => (td.luot?.maBai === ma && td.luot.loai !== "on") || (!!td.luotDo[ma] && td.luotDo[ma].loai !== "on");

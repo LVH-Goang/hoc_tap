@@ -4,9 +4,11 @@ import { MAT_KHAU_TOI_THIEU } from "../luu-tru/tai-khoan";
 import { useTaiKhoan } from "../tai-khoan";
 import { DongLoi, Bt, KhungPhuHuynh, ONhapMatKhau, cauLoiDangNhap, denOLoi, useDangXuLy } from "../thanh-phan/PhuHuynh";
 import { DangTai } from "../thanh-phan/TrangThai";
+import { moCongSauDangNhap, useGiuCong } from "./GocPhuHuynh";
 
 /** Màn hình 6 (C13b): chỉ vào được bằng phiên khôi phục mật khẩu */
 export function DatMatKhau() {
+  useGiuCong();
   const { dv, phien, san } = useTaiKhoan();
   const di = useNavigate();
   const [mk, datMk] = useState(""), [loiMk, datLoiMk] = useState(""), [loiChung, datLoiChung] = useState("");
@@ -26,13 +28,14 @@ export function DatMatKhau() {
         if (r.loi === "MAT_KHAU_YEU") datLoiMk(cauLoiDangNhap(r.loi)); else datLoiChung(cauLoiDangNhap(r.loi, "mat-khau"));
         return; // giữ lại mật khẩu đã gõ
       }
+      moCongSauDangNhap();
       const p = await dv.phien();
       di(p && !p.khoiPhucMatKhau ? "/" : "/dang-nhap", { replace: true });
     });
   }
 
   return (
-    <KhungPhuHuynh tieuDe="Đặt mật khẩu mới">
+    <KhungPhuHuynh tieuDe="Đặt mật khẩu mới" lop="ph-vao">
       <form className="khung-ph" onSubmit={gui} noValidate aria-busy={dang}>
         {loiChung && <DongLoi>{loiChung}</DongLoi>}
         <ONhapMatKhau nhan="Mật khẩu mới" moi name="mat-khau-moi" value={mk} onChange={(e) => datMk(e.target.value)} loi={loiMk}

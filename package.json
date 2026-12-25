@@ -8,14 +8,17 @@
     "build": "tsc --noEmit && vite build",
     "build:phat-hanh": "tsx scripts/kiem-tra-duyet.ts && node scripts/chan-gia-lap.mjs truoc && npm run build && node scripts/chan-gia-lap.mjs sau",
     "preview": "vite preview",
-    "test": "vitest run",
+    "test": "node scripts/chay-vitest.mjs",
     "kiem-tra-toan": "tsx scripts/kiem-tra-toan.ts",
     "xem-cau": "tsx scripts/xem-cau.ts",
     "cai-trinh-duyet": "node scripts/chay-playwright.mjs install chromium",
     "test:e2e": "node scripts/build-gia-lap.mjs && node scripts/chay-playwright.mjs test",
     "test:e2e-1b": "node scripts/chay-1b.mjs",
     "kiem-tra-noi-dung": "tsx scripts/kiem-tra-noi-dung.ts",
+    "tao-noi-dung-tra-phi": "tsx scripts/tach-noi-dung.ts",
     "kiem-tra-khoa": "node scripts/tim-khoa-bi-mat.mjs",
+    "tao-quan-tri": "tsx scripts/tao-quan-tri.ts",
+    "sao-luu": "node scripts/sao-luu.mjs",
     "thu-tai": "node scripts/thu-tai.mjs"
   },
   "dependencies": {

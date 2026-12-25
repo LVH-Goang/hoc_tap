@@ -159,7 +159,7 @@ export const khoCoDuLieu = async (page: Page, kho: string) => { try { return (aw
 
 /** Điền email và mật khẩu ở màn hình đăng nhập */
 export async function dangNhapQuaMan(page: Page, email: string, matKhau = MAT_KHAU) {
-  await page.goto("/#/dang-nhap");
+  await page.goto("/dang-nhap");
   await page.getByLabel("Email").fill(email);
   await page.getByLabel("Mật khẩu", { exact: true }).fill(matKhau);
   await page.getByRole("button", { name: "Đăng nhập" }).click();
@@ -167,32 +167,43 @@ export async function dangNhapQuaMan(page: Page, email: string, matKhau = MAT_KH
 
 /** Thêm một bé học thử trên máy (màn hình bé mới của chặng 1), trả về sau khi vào vườn */
 export async function taoBeThu(page: Page, lop: number, ten = "") {
-  await page.goto("/#/be-moi");
+  await page.goto("/be-moi");
   await page.locator(".hang-lop label").nth(lop - 1).click();
   if (ten) await page.getByLabel(/Biệt danh/).fill(ten);
   await page.getByRole("button", { name: "Vào vườn" }).click();
-  await page.waitForURL(/#\/vuon/);
+  await page.waitForURL(/\/vuon/);
 }
 
 /**
- * Mở một màn hình như người dùng đi tới từ trong web: tải trang gốc rồi đổi địa chỉ # và đợi tiêu đề hiện ra.
- * Không tải thẳng `/#/man-hinh` vì BUG đã biết: tải lại ở một màn hình phụ huynh bị đưa về trang chủ (xem test "tải lại trang" riêng).
+ * Mở một màn hình như người dùng đi tới từ trong web: tải trang gốc rồi đổi địa chỉ và đợi tiêu đề hiện ra.
+ * Không tải thẳng `/man-hinh` vì BUG đã biết: tải lại ở một màn hình phụ huynh bị đưa về trang chủ (xem test "tải lại trang" riêng).
  * Hàm này thử lại đổi địa chỉ cho tới khi dịch vụ tài khoản nạp xong, để các test khác không phụ thuộc lỗi đó.
  */
-export async function moMan(page: Page, hash: string, tieuDe: string | RegExp, exact = false) {
+export async function moMan(page: Page, duong: string, tieuDe: string | RegExp, exact = false) {
   await page.goto("about:blank");
   await page.goto("/");
   await expect(page.locator("main h1").first()).toBeVisible();
   const tieu = page.getByRole("heading", { name: tieuDe, exact, level: 1 });
   await expect(async () => {
-    await page.evaluate((h) => { location.hash = h; }, `#${hash}`);
-    await expect(tieu).toBeVisible({ timeout: 700 });
+    await page.evaluate((h) => { history.pushState(null, "", h); dispatchEvent(new PopStateEvent("popstate")); }, duong);
+    await expect(tieu.or(tieuDeCong(page))).toBeVisible({ timeout: 700 });
   }).toPass({ timeout: 15_000 });
+  if (await dangODauCong(page)) await moCong(page);
+  await expect(tieu).toBeVisible();
+}
+const tieuDeCong = (page: Page) => page.getByRole("heading", { name: "Dành cho phụ huynh", level: 1 });
+/**
+ * Màn Tài khoản và Hồ sơ bé nay nằm sau cổng PIN. Gọi ngay sau khi đổi địa chỉ hay tải lại ở hai màn đó:
+ * đợi cổng hoặc chính màn đó hiện ra, gặp cổng thì qua như phụ huynh (máy chưa có PIN thì đặt).
+ */
+export async function quaCong(page: Page, han = 20_000) {
+  await expect(page.getByRole("heading", { name: /^(Dành cho phụ huynh|Tài khoản|Hồ sơ của các bé|Thêm bé|Chuyển tiến độ học thử vào tài khoản\?)$/, level: 1 })).toBeVisible({ timeout: han });
+  if (await dangODauCong(page)) await moCong(page);
 }
 
 // ---------------------------------------------------------------- Làm bài thật qua giao diện (dùng lại cách điền đáp án của test chặng 1)
-import { BO_SINH } from "../src/toan";
-import { dienTraLoi } from "../e2e/chung";
+import { NGUON } from "../src/luyen-tap/nguon";
+import { dangODauCong, dienTraLoi, loiKhen, moCong } from "../e2e/chung";
 
 export const docCaiDat = (page: Page, khoa: string) => page.evaluate((khoa) => new Promise<string | undefined>((ok, loi) => {
   const y = indexedDB.open("khu-vuon-hoc-tap"); y.onerror = () => loi(y.error);
@@ -200,22 +211,22 @@ export const docCaiDat = (page: Page, khoa: string) => page.evaluate((khoa) => n
 }), khoa);
 
 /** Câu đang hiện trên màn hình, dựng lại từ lượt đang lưu */
-async function cauDangLam(page: Page) {
+export async function cauDangLam(page: Page) {
   let l: any; // eslint-disable-line
   await expect.poll(async () => { const beId = await docCaiDat(page, "beDangHoc"); l = (await docKho(page)).find((t) => t.beId === beId)?.luot; return !!l; }).toBe(true);
   const c = l.cau[l.viTri];
-  return BO_SINH[c.maBai].sinhDe(l.hatTuongTu ?? c.hat, c.mucDo, c.mau);
+  return NGUON[c.maBai].sinhDe(l.hatTuongTu ?? c.hat, c.mucDo, c.mau);
 }
 
 /** Làm trọn một lượt 10 câu của bài `ma` bằng giao diện, trả lời đúng hết. Không cần mạng. Trả về sau khi thấy màn hình kết quả. */
 export async function lamMotLuot(page: Page, ma: string, soCau = 10) {
-  await page.goto(`/#/bai/${ma}/lam`);
+  await page.goto(`/bai/${ma}/lam`);
   for (let i = 0; i < soCau; i++) {
     await expect(page.getByRole("img", { name: `Câu ${i + 1} trên ${soCau}` })).toBeVisible();
     const c = await cauDangLam(page);
     await dienTraLoi(page, c, true);
     await page.getByRole("button", { name: "Trả lời" }).click();
-    await expect(page.getByText("Đúng rồi!")).toBeVisible();
+    await expect(page.getByText(loiKhen(c))).toBeVisible();
     await page.waitForTimeout(400);
     await page.getByRole("button", { name: i === soCau - 1 ? "Xem kết quả" : "Câu tiếp" }).click();
   }

@@ -1,6 +1,7 @@
 import { KhongDoc, type Q, bang, chuThanhSo, docLaMa, lamTron, q, soSanh, tinh } from "./dai-so";
 import { CANH_GOC, PHAN_TRON, laHinh } from "./kien-thuc";
 import { type De, type Giai, type LoiGiai, can, chonMot, docSo, ghepHang, hangCua, hinh, mot, so, tach, tenHang, vietSo, xepTheo } from "./loi-giai";
+import { T3_14 } from "./khoi";
 import { datGio } from "./lop-1";
 import { khaNang, nhacTen, nhieuNhat, xemGio } from "./lop-2";
 
@@ -120,4 +121,5 @@ export const LOP_3: Record<string, LoiGiai> = {
     rutDonVi: (d, t) => { can(d, /như nhau .+ như thế/); const [b, a, c] = so(d, 3), x = t`${a} : ${b}`; return t`${x} × ${c}`; },
     traLai: (d, t) => { can(d, /mỗi .+ giá .+ đưa .+ trả lại/); const [a, b, c] = so(d, 3), x = t`${b} × ${a}`; return t`${c} − ${x}`; },
   },
+  "T3-14": T3_14,
 };

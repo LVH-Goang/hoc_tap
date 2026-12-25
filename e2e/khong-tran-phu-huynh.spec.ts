@@ -6,7 +6,7 @@ import { BO_SINH } from "../src/toan";
 import { tienDoMoi } from "../src/luu-tru/kieu-luu";
 import { cauCong, docCaiDat, ghiKho, taoBe, timTran } from "./chung";
 
-/** timTran chỉ xét trong <main>; hộp hỏi có thể nằm ngoài nên xét thêm */
+/** timTran chỉ xét trong <main>; hộp hỏi và cột mục của phụ huynh (từ 1000px) nằm ngoài nên xét thêm */
 const timHop = (page: Page) => page.evaluate(() => {
   const rong = document.documentElement.clientWidth, loi: string[] = [];
   for (const e of document.querySelectorAll<HTMLElement>("dialog[open], dialog[open] *")) {
@@ -15,13 +15,18 @@ const timHop = (page: Page) => page.evaluate(() => {
     if (r.right > rong + 1 || r.left < -1) loi.push(`hộp hỏi ra ngoài màn hình: ${e.tagName} “${(e.textContent ?? "").slice(0, 40)}”`);
     if (e.matches("button, .nut") && e.scrollWidth > e.clientWidth + 1) loi.push(`chữ trong hộp hỏi tràn nút: “${e.textContent}”`);
   }
+  for (const e of document.querySelectorAll<HTMLElement>('nav[aria-label="Việc của phụ huynh"] a')) {
+    const r = e.getBoundingClientRect(); if (!r.width) continue;
+    if (r.right > rong + 1 || r.left < -1) loi.push(`mục phụ huynh ra ngoài màn hình: “${e.textContent}”`);
+    if (e.scrollWidth > e.clientWidth + 1) loi.push(`chữ trong mục phụ huynh tràn khung: “${e.textContent}”`);
+  }
   return loi;
 });
 
 const uuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
 const tieuDe = (page: Page, ten: string) => page.getByRole("heading", { name: ten, level: 1 });
 const veGoc = async (page: Page) => {
-  await page.getByRole("navigation", { name: "Điều hướng" }).getByRole("link", { name: "← Quay lại", exact: true }).click();
+  await page.getByRole("navigation", { name: "Điều hướng" }).getByRole("link", { name: "Quay lại", exact: true }).click();
   await expect(tieuDe(page, "Góc phụ huynh")).toBeVisible();
 };
 
@@ -54,10 +59,10 @@ for (const rong of [360, 768, 1280]) test(`màn phụ huynh không tràn ở ${r
 
   await taoBe(page, 1, "Ngọcnhưquỳnhanhthư"); // biệt danh dài, không có dấu cách
   await taoBe(page, 5, "Bông Hoa Nhỏ Xinh Xắn");
-  await page.goto("/#/vuon");
+  await page.goto("/vuon");
   await gieoDuLieu(page, (await docCaiDat(page))[0].beId);
 
-  await page.goto("/#/");
+  await page.goto("/");
   await page.getByRole("link", { name: "Phụ huynh" }).click();
   await expect(cauCong(page)).resolves.toBe("dat"); await soat("cổng đặt PIN");
   await page.getByLabel("PIN mới (4 số)", { exact: true }).fill("1234"); await page.getByLabel("Nhập lại PIN", { exact: true }).fill("4321");
@@ -73,7 +78,8 @@ for (const rong of [360, 768, 1280]) test(`màn phụ huynh không tràn ở ${r
   await expect(page.getByRole("alert")).toBeVisible(); await soat("góc phụ huynh nhập sai số phút");
 
   // Báo cáo
-  await page.getByRole("link", { name: "Xem báo cáo học tập" }).click();
+  // Từ 1000px mục này nằm ở cột trái với tên ngắn "Báo cáo học tập"
+  await page.getByRole("link", { name: /báo cáo học tập$/i }).click();
   await expect(page.getByRole("heading", { name: "Lỗi hay gặp" })).toBeVisible(); await soat("báo cáo 7 ngày");
   await page.getByText(/^Xem thêm \d+ lỗi$/).click(); await soat("báo cáo mở hết lỗi");
   await page.getByRole("button", { name: "30 ngày" }).click(); await soat("báo cáo 30 ngày");

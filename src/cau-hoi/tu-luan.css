@@ -1,6 +1,6 @@
-/* Câu tự luận: giải toán và viết câu. Chỉ dùng biến màu của khu vườn. */
+/* Câu tự luận: giải toán và viết câu. Màu lấy từ biến ở kieu-dang.css. */
 .giai-toan, .viet-cau { display: flex; flex-direction: column; gap: 12px; width: 100%; min-width: 0; text-align: left; }
-.tl-goi-y, .loi-nhan, .viet-cau .ghi-nho { margin: 0; font-size: .95em; color: var(--dat-dam); }
+.tl-goi-y, .loi-nhan, .viet-cau .ghi-nho { margin: 0; font-size: .95em; color: var(--chu-phu); }
 .loi-nhan { padding: 8px 12px; border-radius: var(--c2); background: var(--sao-nhat); color: var(--muc); }
 
 .cac-dong { display: flex; flex-direction: column; gap: 10px; margin: 0; padding: 0; list-style: none; }
@@ -8,22 +8,22 @@
 .cac-dong label, .dap-so label, .nhan-tl { font-weight: 700; font-size: .95em; color: var(--la-dam); }
 .hang-tl { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .o-tl, .o-viet {
-  min-width: 0; width: 100%; border: 2.5px solid var(--muc); border-radius: var(--bo); background: var(--nen); color: var(--muc);
+  min-width: 0; width: 100%; border: 1.5px solid var(--vien-dam); border-radius: var(--bo); background: var(--the); color: var(--muc);
   font: inherit; font-weight: 700; font-size: 1.3em; padding: 8px 12px; min-height: 56px;
 }
-.o-tl:focus, .o-viet:focus { outline: 3px solid var(--sao); outline-offset: 2px; background: var(--sao-nhat); }
-.o-tl-so { max-width: 200px; text-align: center; background: var(--sao-nhat); }
+.o-tl:focus, .o-viet:focus { border-color: var(--la); outline: 3px solid color-mix(in srgb, var(--la) 45%, transparent); outline-offset: 1px; }
+.o-tl-so { max-width: 200px; text-align: center; background: var(--the); }
 .cac-dong li[data-ok="true"] .o-tl { border-color: var(--la); }
 .cac-dong li[data-ok="false"] .o-tl { border-color: var(--sao); border-style: dashed; }
 .dap-so .o-tl[data-kq="dung"] { border-color: var(--la); background: var(--la-nhat); }
 
 .nut-nho, .nut-them {
-  border: 2.5px solid var(--muc); border-radius: var(--bo); background: var(--nen); color: var(--muc); box-shadow: 0 4px 0 var(--dong-co); font-weight: 600; cursor: pointer;
+  border: 1.5px solid var(--vien-dam); border-radius: 30px; background: var(--the); color: var(--muc); font-weight: 600; cursor: pointer;
 }
 .nut-nho { flex: none; display: grid; place-items: center; width: 48px; height: 48px; }
 .nut-them { align-self: flex-start; min-height: 48px; padding: 6px 16px; font-size: 1em; }
-.nut-nho:active, .nut-them:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--dong-co); }
-.ban-phim-toan { grid-template-columns: repeat(6, 1fr); align-self: center; }
+.nut-nho:active, .nut-them:active { transform: translateY(1px); box-shadow: none; }
+.ban-phim.ban-phim-toan { grid-template-columns: repeat(5, 1fr); align-self: center; }
 
 /* Dấu ✓ / ! luôn đi kèm chữ; "!" màu vàng nghệ, không đỏ */
 .nx-dong { display: flex; gap: 6px; align-items: flex-start; margin: 0; font-size: .92em; }
@@ -34,20 +34,20 @@
 .nx-dong[data-ok="true"] i, .nhan-xet-may li[data-ok="true"] i, .can-co li[data-ok="true"] i, .dem-tu[data-du="true"] i { background: var(--la); color: #fff; }
 .nx-dong[data-ok="false"] i, .nhan-xet-may li[data-ok="false"] i, .can-co li[data-ok="false"] i { background: var(--sao); color: var(--muc); }
 
-.nhan-xet-may { border: 2.5px solid var(--vien); border-radius: var(--c3); background: var(--la-nhat); padding: 12px 14px; }
+.nhan-xet-may { border: 1.5px solid var(--la); border-radius: var(--c3); background: var(--la-nhat); padding: 12px 14px; }
 .nhan-xet-may[data-kq="chua"] { background: var(--sao-nhat); border-color: var(--sao); }
 .nhan-xet-may h3, .can-co h3 { margin: 0 0 6px; font-size: 1em; color: var(--la-dam); }
 .nhan-xet-may ul, .can-co ul { display: flex; flex-direction: column; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .nhan-xet-may li, .can-co li { display: flex; gap: 8px; align-items: flex-start; }
 
-.can-co { border: 2.5px dashed var(--vien); border-radius: var(--c3); background: var(--nen); padding: 10px 14px; }
+.can-co { border: 0; border-radius: var(--c3); background: var(--nen); padding: 14px 18px; }
 .can-co li i { border: 2px solid var(--dong-co); background: transparent; }
 .can-co li[data-ok] i { border-color: transparent; }
 
 .o-viet { display: block; resize: vertical; min-height: 112px; line-height: 1.45; font-weight: 600; font-size: 1.15em; }
 .o-viet[data-kq="dung"] { border-color: var(--la); background: var(--la-nhat); }
 .o-viet[data-kq="sai"] { border-color: var(--sao); border-style: dashed; }
-.dem-tu { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; color: var(--dat-dam); }
+.dem-tu { display: flex; align-items: center; gap: 6px; margin: 0; font-weight: 700; color: var(--chu-phu); }
 .dem-tu[data-du="true"] { color: var(--la-dam); }
 .dem-tu i { border: 2px solid var(--dong-co); }
 .dem-tu[data-du="true"] i { border-color: transparent; }
@@ -57,3 +57,28 @@
   .ban-phim-toan { gap: 6px; } .ban-phim-toan button { min-height: 48px; font-size: 1.1em; }
   .o-tl { font-size: 1.15em; }
 }
+/* Máy chạm không có phím Ctrl */
+@media (hover: none) and (pointer: coarse) { .phim-tat { display: none; } }
+/* Lời nhắc: đèn gợi ý trên nền trung tính, không lẫn với dấu đúng */
+:is(.nx-dong, .nhan-xet-may li, .can-co li)[data-ok="nhac"] i { background: none; border: 0; }
+:is(.nx-dong, .nhan-xet-may li, .can-co li)[data-ok="nhac"] i svg { width: 22px; height: 22px; }
+.nhan-xet-may li[data-ok="nhac"] { padding: 6px 10px; margin-inline: -10px; border-radius: var(--c1); background: var(--troi); }
+.dan-viec { display: block; margin-top: 6px; font-size: .82em; font-weight: 600; color: var(--chu-phu); }
+.tl-goi-y, .loi-nhan, .viet-cau .ghi-nho { max-width: none; text-wrap: pretty; }
+.ban-phim.ban-phim .phim-cach { padding: 0; font-size: 18px; }
+/* Màn rộng: bàn phím nằm cạnh các dòng tính, thấy cả bài trong một màn */
+@media (min-width: 1000px) {
+  .giai-toan:has(.ban-phim) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(300px, 380px); column-gap: clamp(24px, 3vw, 48px); align-items: start; }
+  .giai-toan:has(.ban-phim) > * { grid-column: 1; }
+  .giai-toan > .ban-phim.ban-phim { grid-column: 2; grid-row: 1 / span 4; width: 100%; max-width: none; align-self: start; }
+  .giai-toan:has(.ban-phim) > .nhan-xet-may { grid-column: 1 / -1; }
+  .giai-toan:has(.ban-phim) > .nut-them { justify-self: start; }
+  .viet-cau { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 1.6fr); column-gap: clamp(24px, 3vw, 48px); align-items: start; }
+  .viet-cau > * { grid-column: 2; }
+  .viet-cau > .can-co { grid-column: 1; grid-row: 1 / span 2; }
+  .viet-cau > .loi-nhan { grid-column: 1; grid-row: 3 / span 2; }
+}
+
+/* Nút đổi sang bàn phím của máy: chỉ có trên máy chạm. Máy có chuột thì gõ thẳng bằng bàn phím */
+.nut-go-chu { display: none; }
+@media (hover: none) and (pointer: coarse) { .nut-go-chu { display: block; align-self: flex-end; } }

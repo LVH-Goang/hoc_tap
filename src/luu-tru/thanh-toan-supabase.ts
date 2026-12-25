@@ -1,7 +1,10 @@
+import type { BaoCaoQuanTri, CauBiBao, ChiTietNha, DongNhatKy, DsThuong, GoiQuanTri, MatKhauMoi, MayMoi, MayXacThuc, TaiKhoanPh, ThongBaoPh, ThongBaoQuanTri, ThuongCuaToi, TongQuanQuanTri } from "./thanh-toan";
+import { emailTuChuGo } from "./ten-dang-nhap";
 import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { z } from "zod";
 import { dichLoiBang, khachPhuHuynh } from "./tai-khoan-supabase";
 import type { KetQuaApi, LoiApi, MaLoi } from "./tai-khoan";
+import { khoanKhongGanDon, LoiXuLyKhoan } from "./thanh-toan";
 import type {
   BaiChoDuyet, DichVuQuanTri, DichVuThanhToan, DonHang, DonQuanTri, DonVuaTao, Goi, QuyenDung, VaiTroQuanTri,
 } from "./thanh-toan";
@@ -21,9 +24,10 @@ const sLoiBoc = z.object({ ok: z.literal(false), loi: sLoi });
 const sTrangThai = z.enum(["cho-tra", "da-tra", "het-han", "cho-kiem-tra"]);
 const sDon = z.object({
   id: z.string(), goiId: z.string(), tenGoi: z.string(), soTien: z.number(), trangThai: sTrangThai,
-  taoLuc: z.string(), hetHanThanhToanLuc: z.string(), goiHetHanLuc: z.string().optional(),
+  taoLuc: z.string(), hetHanThanhToanLuc: z.string(), goiHetHanLuc: z.string().optional(), hoanLuc: z.string().optional(),
 });
-const sDonQuanTri = sDon.extend({ giaDinhId: z.string(), lyDoChoKiemTra: z.string().optional() });
+const sDonQuanTri = sDon.extend({ giaDinhId: z.string(), lyDoChoKiemTra: z.string().optional(), maDon: z.string().optional(), maGiaoDich: z.string().optional() });
+const sKhoanLa = z.object({ id: z.string(), maGiaoDich: z.string(), maDon: z.string(), soTien: z.number(), lyDoChoKiemTra: z.string(), nhanLuc: z.string(), daXuLy: z.boolean() });
 const sGoi = z.object({
   id: z.string(), ma: z.enum(["mien-phi", "thang", "nam"]), ten: z.string(), gia: z.number(), so_ngay: z.number(),
   hoan_tien: z.string(), mo_ta: z.array(z.string()),
@@ -32,6 +36,29 @@ const sBai = z.object({
   maBai: z.string(), phienBan: z.number(), tieuDe: z.string(),
   trangThai: z.enum(["cho-duyet", "da-duyet", "tra-lai"]), ghiChu: z.string().optional(),
 });
+const sTaiKhoan = z.object({ id: z.string(), ten: z.string(), coTen: z.boolean(), tuDangKy: z.boolean(), vip: z.boolean(), ghiChu: z.string(), lienHe: z.string(), giaDinhId: z.string(), taoLuc: z.string(), goiHetHanLuc: z.string().optional(), khoa: z.boolean() });
+const sMatKhauMoi = z.object({ id: z.string(), ten: z.string(), matKhau: z.string(), maKhoiPhuc: z.string() });
+const sThuong = z.object({ ok: z.literal(true), thang: z.string(),
+  be: z.array(z.object({ beId: z.string(), ten: z.string(), conVat: z.string(), lop: z.number(), ma: z.number().optional(), soNgay: z.number(), soNgayTruoc: z.number() })),
+  daTrao: z.array(z.object({ thang: z.string(), lop: z.number(), ten: z.string(), ma: z.number(), cuaToi: z.boolean(), moi: z.boolean() })) });
+const so = z.number(), sSoBai = z.object({ ma: z.string(), luot: so, dung: so, cau: so }).array();
+const sBaoCao = z.object({ ok: z.literal(true), soNha: so, nhaMoi: so, beTheoLop: z.object({ lop: so, so, dangHoc: so }).array(), theoNgay: z.object({ ngay: z.string(), be: so, luot: so }).array(),
+  baiNhieu: sSoBai, baiKho: sSoBai, vip: so, conGoi: so, sapHet: so, choXuLy: so, thu: z.object({ thang: z.string(), tien: so, don: so }).array() });
+const sDsThuong = z.object({ ok: z.literal(true), daHet: z.boolean(),
+  ungVien: z.array(z.object({ beId: z.string(), ten: z.string(), lop: z.number(), ma: z.number(), soNgay: z.number(), taiKhoan: z.string(), lienHe: z.string(), daThuong: z.number() })),
+  daTrao: z.array(z.object({ lop: z.number(), beId: z.string(), ten: z.string(), ma: z.number(), soNgay: z.number() })) });
+const sOk = z.object({ ok: z.literal(true) });
+const sNhatKy = z.object({ id: z.string(), luc: z.string(), ten: z.string(), hanhDong: z.string(), ve: z.string(), lyDo: z.string().optional() });
+const sChiTietNha = z.object({ ok: z.literal(true), taiKhoan: sTaiKhoan, dangNhapLuc: z.string().optional(),
+  be: z.object({ lop: so, luot30: so, hocLuc: z.string().optional() }).array(), don: sDonQuanTri.array(), nhatKy: sNhatKy.array() });
+const sLyDoBao = z.enum(["dap-an-sai", "de-kho-hieu", "hinh-sai", "khac"]);
+const sCauBiBao = z.object({ maBai: z.string(), mau: z.string(), mucDo: z.union([z.literal(1), z.literal(2), z.literal(3)]), hat: so, de: z.string(), dapAn: z.string(), traLoi: z.string(), soNha: so, luc: z.string(),
+  ids: z.string().array(), y: z.object({ lyDo: sLyDoBao, ghiChu: z.string() }).array(), ketQua: z.enum(["da-sua", "khong-sai"]).optional(), xuLyLuc: z.string().optional() });
+const sTongQuan = z.object({ ok: z.literal(true), tienCho: so, cauBao: so, baiCho: so, sapHet: so, thuong: z.object({ thang: z.string(), khoiCho: so.array() }),
+  nhaMoi7: so, beHocHomNay: so, luotHomNay: so, thuThangNay: so, taiKhoanKhoa: so, moiNhat: z.object({ ten: z.string(), taoLuc: z.string() }).array() });
+const sGoiQuanTri = z.object({ id: z.string(), ma: z.enum(["mien-phi", "thang", "nam"]), ten: z.string(), gia: so, soNgay: so, hoanTien: z.string(), moTa: z.string().array(), dangBan: z.boolean(), daBan: so });
+const sThongBao = z.object({ id: z.string(), tieuDe: z.string(), noiDung: z.string(), dangLuc: z.string(), hetHanLuc: z.string(), daNgung: z.boolean() });
+const sTinPh = z.object({ id: z.string(), tieu_de: z.string(), noi_dung: z.string(), dang_luc: z.string() });
 const sVaiTro = z.enum(["quan-tri", "giao-vien"]);
 
 const MA_LOI: readonly string[] = ["HET_PHIEN", "KHONG_CO_QUYEN", "CHUA_DONG_Y", "DU_LIEU_SAI", "QUA_NHIEU", "HET_GOI", "SAI_SO_TIEN", "LOI_MAY_CHU"];
@@ -98,6 +125,16 @@ export function taoThanhToanSupabase(url: string, khoaCongKhai: string): { thanh
   }
   const chuaDn = <T>(): KetQuaApi<T> => ({ ok: false, loi: loiChuaDangNhap });
 
+  /** Mã KV đọc thẳng từ bảng (RLS chỉ cho thấy đơn nhà mình). Hỏng thì thôi, màn hình dùng mã đơn nội bộ. */
+  async function themMaDon(may: SupabaseClient, ds: DonHang[]): Promise<DonHang[]> {
+    if (!ds.length) return ds;
+    try {
+      const k = z.array(z.object({ id: z.string(), ma_don: z.string() })).safeParse((await may.from("don_hang").select("id, ma_don").in("id", ds.map((d) => d.id))).data);
+      const ma = new Map(k.success ? k.data.map((x) => [x.id, x.ma_don]) : []);
+      return ds.map((d) => ({ ...d, maDon: ma.get(d.id) }));
+    } catch { return ds; }
+  }
+
   const thanhToan: DichVuThanhToan = {
     coBackend: true,
 
@@ -114,30 +151,63 @@ export function taoThanhToanSupabase(url: string, khoaCongKhai: string): { thanh
       return { ok: true, gt: ds };
     },
 
+    async noiDungTraPhi(phienBan) {
+      const may = await khachDaDangNhap();
+      if (!may) return chuaDn();
+      const s = z.union([z.object({ moi: z.literal(false) }), z.object({ moi: z.literal(true), phienBan: z.string(), tep: z.record(z.string(), z.unknown()) })]);
+      const k = await goiHam(may, "noi-dung-tra-phi", { phienBan }, s);
+      return k.ok ? { ok: true, gt: k.gt.moi ? { phienBan: k.gt.phienBan, tep: k.gt.tep } : null } : k;
+    },
     async quyenDung() {
       const may = await khachDaDangNhap();
       if (!may) return chuaDn();
-      const s = z.object({ ok: z.literal(true), conGoi: z.boolean(), hetHanLuc: z.string().optional(), sapHet: z.boolean() });
-      return goiRpc(may, "quyen_dung_cua_toi", undefined, s, (d): QuyenDung => ({ conGoi: d.conGoi, hetHanLuc: d.hetHanLuc, sapHet: d.sapHet }));
+      const s = z.object({ ok: z.literal(true), conGoi: z.boolean(), vip: z.boolean().optional(), hetHanLuc: z.string().optional(), sapHet: z.boolean() });
+      return goiRpc(may, "quyen_dung_cua_toi", undefined, s, (d): QuyenDung => ({ conGoi: d.conGoi, vip: d.vip, hetHanLuc: d.hetHanLuc, sapHet: d.sapHet }));
     },
 
     async taoDon(goiId, khoaChongLap) {
       const may = await khachDaDangNhap();
       if (!may) return chuaDn();
-      const s = z.object({ don: sDon, maDon: z.string(), noiDungQR: z.string(), soTaiKhoanHienThi: z.string() });
+      const s = z.object({ don: sDon, maDon: z.string(), noiDungQR: z.string(), soTaiKhoanHienThi: z.string(),
+        chuyenKhoan: z.object({ nganHang: z.string(), soTaiKhoan: z.string(), tenNhan: z.string(), noiDung: z.string() }).optional() });
       return goiHam<DonVuaTao>(may, "tao-don-hang", { goiId, khoaChongLap }, s);
     },
 
     async trangThaiDon(donId) {
       const may = await khachDaDangNhap();
       if (!may) return chuaDn();
-      return goiRpc(may, "trang_thai_don", { goi: { donId } }, z.object({ ok: z.literal(true), don: sDon }), (d): DonHang => d.don);
+      return goiRpc(may, "trang_thai_don", { goi: { donId } }, z.object({ ok: z.literal(true), don: sDon }), (d): DonHang => d.don).then(async (k) => (k.ok && k.gt.trangThai !== "cho-tra" ? { ok: true, gt: (await themMaDon(may, [k.gt]))[0] } : k));
     },
 
     async lichSuDon() {
       const may = await khachDaDangNhap();
       if (!may) return chuaDn();
-      return goiRpc(may, "lich_su_don", undefined, z.object({ ok: z.literal(true), don: z.array(sDon) }), (d): DonHang[] => d.don);
+      return goiRpc(may, "lich_su_don", undefined, z.object({ ok: z.literal(true), don: z.array(sDon) }), (d): DonHang[] => d.don).then(async (k) => (k.ok ? { ok: true, gt: await themMaDon(may, k.gt) } : k));
+    },
+
+    async thongBao() {
+      const may = await khachDaDangNhap();
+      if (!may) return chuaDn();
+      let r;
+      // Chính sách của bảng chỉ cho thấy tin còn hạn và chưa gỡ
+      try { r = await may.from("thong_bao").select("id, tieu_de, noi_dung, dang_luc").order("dang_luc", { ascending: false }).limit(3); }
+      catch { return { ok: false, loi: loiMatMang }; }
+      if (r.error) return { ok: false, loi: dichLoiBang(r.error, r.status).loi };
+      const k = z.array(sTinPh).safeParse(r.data);
+      return k.success ? { ok: true, gt: k.data.map((t): ThongBaoPh => ({ id: t.id, tieuDe: t.tieu_de, noiDung: t.noi_dung, dangLuc: t.dang_luc })) } : { ok: false, loi: loiLa };
+    },
+
+    async thuongCuaToi() {
+      const may = await khachDaDangNhap();
+      return may ? goiRpc(may, "thuong_cua_toi", undefined, sThuong, ({ thang, be, daTrao }): ThuongCuaToi => ({ thang, be, daTrao })) : chuaDn();
+    },
+    async datThamGiaThuong(beId, co) {
+      const may = await khachDaDangNhap();
+      return may ? goiRpc(may, "thuong_dat_tham_gia", { p_be: beId, p_co: co }, z.object({ ok: z.literal(true), ma: z.number().optional() }), (d) => ({ ma: d.ma })) : chuaDn();
+    },
+    async guiBaoCau(cau) {
+      const may = await khachDaDangNhap();
+      return may ? goiRpc(may, "gui_bao_cau", { goi: cau }, sOk, () => undefined) : chuaDn();
     },
   };
 
@@ -171,6 +241,33 @@ export function taoThanhToanSupabase(url: string, khoaCongKhai: string): { thanh
     } catch { return null; }
   }
 
+  /** Xin Auth một khoá mới cho điện thoại. Dọn trước những lần cài bỏ dở, nếu không Auth báo trùng tên. */
+  async function dangKyMay(may: SupabaseClient, ten: string, taiKhoan: string): Promise<KetQuaApi<MayMoi>> {
+    const ds = await may.auth.mfa.listFactors();
+    if (ds.error) return { ok: false, loi: dichLoiBang(ds.error, ds.error.status).loi };
+    for (const f of ds.data.all) if (f.status !== "verified") await may.auth.mfa.unenroll({ factorId: f.id });
+    const r = await may.auth.mfa.enroll({ factorType: "totp", friendlyName: ten, issuer: "Khu vuon" });
+    if (r.error) {
+      if (r.error.code === "mfa_factor_name_conflict") return { ok: false, loi: loiApi("DU_LIEU_SAI", "Tên này đã dùng cho điện thoại khác.") };
+      if (r.error.code === "too_many_enrolled_mfa_factors") return { ok: false, loi: loiApi("DU_LIEU_SAI", "Đã có quá nhiều điện thoại. Gỡ bớt máy cũ trước.") };
+      return { ok: false, loi: dichLoiBang(r.error, r.error.status).loi };
+    }
+    const khoa = r.data.totp.secret;
+    return { ok: true, gt: { id: r.data.id, ten, khoa, maQR: `otpauth://totp/KhuVuon:${encodeURIComponent(taiKhoan)}?secret=${khoa}&issuer=KhuVuon` } };
+  }
+  const tenHien = (email: string | undefined) => (email ?? "").replace(/@phu-huynh\.invalid$/, "").slice(0, 60);
+  /** Trả "dung", lỗi mạng hay lỗi gõ quá nhiều, hoặc null nếu mã sai. Mã đúng với một trong các điện thoại thì xong. Người dùng không phải chọn đang cầm máy nào. */
+  async function thuMa(may: SupabaseClient, dsId: string[], ma: string): Promise<"dung" | LoiApi | null> {
+    let loiMay: LoiApi | null = null;
+    for (const factorId of dsId) {
+      const r = await may.auth.mfa.challengeAndVerify({ factorId, code: ma });
+      if (!r.error) return "dung";
+      if (!r.error.status || r.error.status >= 500 || r.error.status === 429) loiMay = r.error.status === 429 ? loiApi("QUA_NHIEU", "Gõ mã nhiều lần quá. Đợi một phút rồi thử lại.", true) : loiMatMang;
+    }
+    return loiMay;
+  }
+  const maSai = loiApi("DU_LIEU_SAI", "Mã chưa đúng. Đợi mã mới hiện trên điện thoại rồi gõ lại nhé.");
+
   const quanTri: DichVuQuanTri = {
     coBackend: true,
 
@@ -193,19 +290,20 @@ export function taoThanhToanSupabase(url: string, khoaCongKhai: string): { thanh
 
     async dangNhap(email, matKhau, maHaiLop) {
       const may = khachQuanTri();
-      const huy = async () => { try { await may.auth.signOut(); } catch { /* bỏ qua */ } };
+      // "local": mặc định của Supabase là đăng xuất mọi máy, khi đó ai biết mật khẩu mà không có mã cũng đẩy được quản trị ra ngoài
+      const huy = async () => { try { await may.auth.signOut({ scope: "local" }); } catch { /* bỏ qua */ } };
       if (!/^\d{6}$/.test(maHaiLop.trim())) return { ok: false, loi: loiChungQuanTri };
       try {
-        const r1 = await may.auth.signInWithPassword({ email: email.trim().toLowerCase(), password: matKhau });
+        const r1 = await may.auth.signInWithPassword({ email: emailTuChuGo(email), password: matKhau });
         if (r1.error) {
           const l = dichLoiBang(r1.error, r1.error.status).loi;
           return { ok: false, loi: l.ma === "LOI_MAY_CHU" || l.ma === "QUA_NHIEU" ? l : loiChungQuanTri };
         }
         const dsYeuTo = await may.auth.mfa.listFactors();
-        const yeuTo = dsYeuTo.data?.totp.find((f) => f.status === "verified");
-        if (dsYeuTo.error || !yeuTo) { await huy(); return { ok: false, loi: loiChungQuanTri }; }
-        const r2 = await may.auth.mfa.challengeAndVerify({ factorId: yeuTo.id, code: maHaiLop.trim() });
-        if (r2.error) { await huy(); return { ok: false, loi: loiChungQuanTri }; }
+        const yeuTo = (dsYeuTo.data?.totp ?? []).filter((f) => f.status === "verified").map((f) => f.id);
+        if (dsYeuTo.error || !yeuTo.length) { await huy(); return { ok: false, loi: loiChungQuanTri }; }
+        const r2 = await thuMa(may, yeuTo, maHaiLop.trim());
+        if (r2 !== "dung") { await huy(); return { ok: false, loi: r2 ?? loiChungQuanTri }; }
         const vt = await vaiTroHienTai(may);
         if (!vt) { await huy(); return { ok: false, loi: loiChungQuanTri }; }
         return { ok: true, gt: vt };
@@ -217,7 +315,83 @@ export function taoThanhToanSupabase(url: string, khoaCongKhai: string): { thanh
 
     async dangXuat() {
       if (!mayQuanTri) return;
-      try { await mayQuanTri.auth.signOut(); } catch { /* bỏ qua: phiên theo tab */ }
+      try { await mayQuanTri.auth.signOut({ scope: "local" }); } catch { /* bỏ qua: phiên theo tab */ }
+    },
+
+    async batDauCaiMa(email, matKhau) {
+      const may = khachQuanTri();
+      const huy = async () => { try { await may.auth.signOut({ scope: "local" }); } catch { /* bỏ qua */ } };
+      try {
+        const r1 = await may.auth.signInWithPassword({ email: emailTuChuGo(email), password: matKhau });
+        if (r1.error) {
+          const l = dichLoiBang(r1.error, r1.error.status).loi;
+          return { ok: false, loi: l.ma === "LOI_MAY_CHU" || l.ma === "QUA_NHIEU" ? l : loiChungQuanTri };
+        }
+        const duoc = await may.rpc("can_cai_ma");
+        if (duoc.error || duoc.data !== true) { await huy(); return { ok: false, loi: duoc.error ? dichLoiBang(duoc.error, duoc.status).loi : loiChungQuanTri }; }
+        const k = await dangKyMay(may, "Điện thoại đầu tiên", tenHien(r1.data.user.email));
+        if (!k.ok) await huy();
+        return k;
+      } catch { await huy(); return { ok: false, loi: loiMatMang }; }
+    },
+
+    async xacNhanMay({ id, ten }, ma) {
+      const may = await khachQuanTriDaDangNhap();
+      if (!may) return chuaDn();
+      if (!/^\d{6}$/.test(ma)) return { ok: false, loi: maSai };
+      try {
+        const kq = await thuMa(may, [id], ma);
+        if (kq !== "dung") return { ok: false, loi: kq ?? maSai };
+        const vt = await vaiTroHienTai(may);
+        if (!vt) return { ok: false, loi: loiChungQuanTri };
+        await may.rpc("quan_tri_ghi_ma", { p_viec: "them", p_ten: ten });
+        return { ok: true, gt: vt };
+      } catch { return { ok: false, loi: loiMatMang }; }
+    },
+
+    async dsMayXacThuc() {
+      const may = await khachQuanTriDaDangNhap();
+      if (!may) return chuaDn();
+      try {
+        const r = await may.auth.mfa.listFactors();
+        if (r.error) return { ok: false, loi: dichLoiBang(r.error, r.error.status).loi };
+        return { ok: true, gt: r.data.totp.filter((f) => f.status === "verified").map((f): MayXacThuc => ({ id: f.id, ten: f.friendly_name || "Điện thoại", themLuc: f.created_at })).sort((a, b) => a.themLuc.localeCompare(b.themLuc)) };
+      } catch { return { ok: false, loi: loiMatMang }; }
+    },
+
+    async themMay(ten) {
+      const may = await khachQuanTriDaDangNhap();
+      if (!may) return chuaDn();
+      try { return await dangKyMay(may, ten, tenHien((await may.auth.getSession()).data.session?.user.email)); } catch { return { ok: false, loi: loiMatMang }; }
+    },
+
+    async goMay(id, maConLai) {
+      const may = await khachQuanTriDaDangNhap();
+      if (!may) return chuaDn();
+      if (!/^\d{6}$/.test(maConLai)) return { ok: false, loi: maSai };
+      try {
+        const ds = await may.auth.mfa.listFactors();
+        if (ds.error) return { ok: false, loi: dichLoiBang(ds.error, ds.error.status).loi };
+        const xacNhan = ds.data.totp.filter((f) => f.status === "verified"), bo = xacNhan.find((f) => f.id === id), con = xacNhan.filter((f) => f.id !== id);
+        if (!bo) return { ok: false, loi: loiApi("DU_LIEU_SAI", "Không tìm thấy điện thoại này.") };
+        if (!con.length) return { ok: false, loi: loiApi("DU_LIEU_SAI", "Đây là điện thoại duy nhất. Thêm điện thoại mới trước rồi mới gỡ máy này.") };
+        // Xác nhận bằng máy còn giữ: phiên này chuyển sang máy đó, nên gỡ máy cũ xong vẫn đủ hai lớp
+        const kq = await thuMa(may, con.map((f) => f.id), maConLai);
+        if (kq !== "dung") return { ok: false, loi: kq ?? loiApi("DU_LIEU_SAI", "Mã chưa đúng. Đợi mã mới hiện trên điện thoại còn giữ rồi gõ lại, không phải máy đang gỡ.") };
+        const r = await may.auth.mfa.unenroll({ factorId: id });
+        if (r.error) return { ok: false, loi: dichLoiBang(r.error, r.error.status).loi };
+        await may.rpc("quan_tri_ghi_ma", { p_viec: "go", p_ten: bo.friendly_name || "Điện thoại" });
+        return { ok: true, gt: undefined };
+      } catch { return { ok: false, loi: loiMatMang }; }
+    },
+
+    async dsBaoCau(daXong) {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_ds_bao_cau", { p_da_xong: daXong }, z.object({ ok: z.literal(true), cau: sCauBiBao.array() }), (d): CauBiBao[] => d.cau) : chuaDn();
+    },
+    async xuLyBaoCau(ids, ketQua, ghiChu) {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_xu_ly_bao_cau", { p_ids: ids, p_ket_qua: ketQua, p_ghi_chu: ghiChu }, sOk, () => undefined) : chuaDn();
     },
 
     async dsBai(tuKhoa) {
@@ -236,13 +410,125 @@ export function taoThanhToanSupabase(url: string, khoaCongKhai: string): { thanh
     async dsDon(chiChoXuLy) {
       const may = await khachQuanTriDaDangNhap();
       if (!may) return chuaDn();
-      return goiRpc(may, "quan_tri_ds_don", { goi: { chiChoXuLy } }, z.object({ ok: z.literal(true), don: z.array(sDonQuanTri) }), (d): DonQuanTri[] => d.don);
+      return goiRpc(may, "quan_tri_ds_don", { goi: { chiChoXuLy } }, z.object({ ok: z.literal(true), don: z.array(sDonQuanTri), khoanKhongGanDon: z.array(sKhoanLa) }),
+        (d): DonQuanTri[] => [...d.don, ...d.khoanKhongGanDon.map(khoanKhongGanDon)].sort((a, b) => b.taoLuc.localeCompare(a.taoLuc)));
     },
 
     async capGoi(giaDinhId, goiId, lyDo) {
       const may = await khachQuanTriDaDangNhap();
       if (!may) return chuaDn();
       return goiHam(may, "quan-tri-cap-goi", { giaDinhId, goiId, lyDo }, z.object({ hetHanLuc: z.string() }));
+    },
+
+    async xuLyKhoan(maGiaoDich, lyDo) {
+      const may = await khachQuanTriDaDangNhap();
+      if (!may) throw new LoiXuLyKhoan(loiChuaDangNhap);
+      const kq = await goiRpc(may, "quan_tri_xu_ly_khoan", { p_ma_giao_dich: maGiaoDich, p_ly_do: lyDo }, z.object({ ok: z.literal(true) }), () => undefined);
+      if (!kq.ok) throw new LoiXuLyKhoan(kq.loi);
+    },
+
+    async dsTaiKhoan(tuKhoa, loc = "tat-ca") {
+      const may = await khachQuanTriDaDangNhap();
+      if (!may) return chuaDn();
+      return goiRpc(may, "quan_tri_ds_tai_khoan", { goi: { tuKhoa, loc } }, z.object({ ok: z.literal(true), taiKhoan: z.array(sTaiKhoan) }), (d): TaiKhoanPh[] => d.taiKhoan);
+    },
+
+    async taoTaiKhoan(ten, ghiChu, vip) {
+      const may = await khachQuanTriDaDangNhap();
+      if (!may) return chuaDn();
+      return goiHam<MatKhauMoi>(may, "quan-tri-tai-khoan", { viec: "tao", ten, ghiChu, vip }, sMatKhauMoi);
+    },
+
+    async datLaiMatKhau(id) {
+      const may = await khachQuanTriDaDangNhap();
+      if (!may) return chuaDn();
+      return goiHam<MatKhauMoi>(may, "quan-tri-tai-khoan", { viec: "dat-lai", id }, sMatKhauMoi);
+    },
+
+    async datVip(giaDinhId, vip) {
+      const may = await khachQuanTriDaDangNhap();
+      if (!may) return chuaDn();
+      return goiRpc(may, "quan_tri_dat_vip", { p_gia_dinh: giaDinhId, p_vip: vip }, z.object({ ok: z.literal(true) }), () => undefined);
+    },
+
+    async tongQuan() {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_tong_quan", undefined, sTongQuan, ({ ok: _ok, ...d }): TongQuanQuanTri => d) : chuaDn();
+    },
+
+    async chiTietNha(giaDinhId) {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_chi_tiet_nha", { p_gia_dinh: giaDinhId }, sChiTietNha, ({ ok: _ok, ...d }): ChiTietNha => d) : chuaDn();
+    },
+
+    async suaGhiChu(id, ghiChu, lienHe) {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_sua_ghi_chu", { p_user: id, p_ghi_chu: ghiChu, p_lien_he: lienHe }, sOk, () => undefined) : chuaDn();
+    },
+
+    async datKhoa(id, khoa, lyDo) {
+      const may = await khachQuanTriDaDangNhap();
+      if (!may) return chuaDn();
+      const k = await goiHam(may, "quan-tri-tai-khoan", { viec: khoa ? "khoa" : "mo-khoa", id, lyDo }, sOk);
+      return k.ok ? { ok: true, gt: undefined } : k;
+    },
+
+    async xoaTaiKhoan(id, tenXacNhan, lyDo) {
+      const may = await khachQuanTriDaDangNhap();
+      if (!may) return chuaDn();
+      const k = await goiHam(may, "quan-tri-tai-khoan", { viec: "xoa", id, tenXacNhan, lyDo }, sOk);
+      return k.ok ? { ok: true, gt: undefined } : k;
+    },
+
+    async hoanTien(donId, lyDo) {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_hoan_tien", { p_don: donId, p_ly_do: lyDo }, z.object({ ok: z.literal(true), hetHanLuc: z.string().optional() }), (d) => ({ hetHanLuc: d.hetHanLuc })) : chuaDn();
+    },
+
+    async dsGoiQuanTri() {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_ds_goi", undefined, z.object({ ok: z.literal(true), goi: sGoiQuanTri.array() }), (d): GoiQuanTri[] => d.goi) : chuaDn();
+    },
+
+    async suaGoi(goiId, { gia, soNgay, hoanTien, moTa, dangBan }) {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_sua_goi", { p_goi: goiId, p_sua: { gia, soNgay, hoanTien, moTa, dangBan } }, z.object({ ok: z.literal(true), goi: sGoiQuanTri }), (d): GoiQuanTri => d.goi) : chuaDn();
+    },
+
+    async dsThongBao() {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_ds_thong_bao", undefined, z.object({ ok: z.literal(true), thongBao: sThongBao.array() }), (d): ThongBaoQuanTri[] => d.thongBao) : chuaDn();
+    },
+
+    async dangThongBao(tieuDe, noiDung, soNgay) {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_dang_thong_bao", { p_tieu_de: tieuDe, p_noi_dung: noiDung, p_so_ngay: soNgay }, z.object({ ok: z.literal(true), thongBao: sThongBao }), (d): ThongBaoQuanTri => d.thongBao) : chuaDn();
+    },
+
+    async goThongBao(id) {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_go_thong_bao", { p_id: id }, sOk, () => undefined) : chuaDn();
+    },
+
+    async nhatKy(nhom, truocId) {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_nhat_ky", { p_nhom: nhom, p_truoc: truocId ?? null }, z.object({ ok: z.literal(true), dong: sNhatKy.array(), con: z.boolean() }),
+        (d): { dong: DongNhatKy[]; con: boolean } => ({ dong: d.dong, con: d.con })) : chuaDn();
+    },
+
+    async baoCao() {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_bao_cao", undefined, sBaoCao, ({ ok: _ok, ...d }): BaoCaoQuanTri => d) : chuaDn();
+    },
+
+    async dsThuong(thang) {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_ds_thuong", { p_thang: `${thang}-01` }, sDsThuong, ({ daHet, ungVien, daTrao }): DsThuong => ({ daHet, ungVien, daTrao })) : chuaDn();
+    },
+
+    async traoThuong(thang, beId) {
+      const may = await khachQuanTriDaDangNhap();
+      return may ? goiRpc(may, "quan_tri_trao_thuong", { p_thang: `${thang}-01`, p_be: beId }, z.object({ ok: z.literal(true), hetHanLuc: z.string() }), (d) => ({ hetHanLuc: d.hetHanLuc })) : chuaDn();
     },
   };
 

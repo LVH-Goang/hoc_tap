@@ -9,7 +9,7 @@ import { tienDoMoi, type Luot } from "../src/luu-tru/kieu-luu";
 import { NGUON } from "../src/luyen-tap/nguon";
 import { BAI, BAI_TV_THEO_LOP, CAU_TV } from "../src/noi-dung";
 import { bam } from "../src/noi-dung/xao";
-import { dienTraLoi, docCaiDat, docKho, ghiKho, moHetLuong, taoBe } from "./chung";
+import { dienTraLoi, docCaiDat, docKho, ghiKho, loiKhen, moHetLuong, taoBe } from "./chung";
 
 type CauSoanSan = Extract<CauHoi, { dang: "chon" | "dung-sai" | "noi" | "sap-xep" | "viet-cau" }>;
 
@@ -80,7 +80,7 @@ async function lamDung(page: Page, ma: string, tu: number, den: number) {
     const c = await cauThu(page, ma, i);
     await thayCau(page, i, c);
     await dien(page, c, true); await traLoi(page);
-    await expect(page.getByText("Đúng rồi!")).toBeVisible();
+    await expect(page.getByText(loiKhen(c))).toBeVisible();
     await sangTiep(page, i);
   }
 }
@@ -88,7 +88,8 @@ async function lamDung(page: Page, ma: string, tu: number, den: number) {
 // ---------- Đi tới bài bằng giao diện ----------
 
 const thoat = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const linkBai = (page: Page, ma: string) => page.getByRole("link", { name: new RegExp(`^${thoat(BAI[ma].ten)}`) });
+// Chỉ tìm trong danh sách bài: thẻ Kế hoạch hôm nay (C9d) cũng có link cùng tên bài
+const linkBai = (page: Page, ma: string) => page.locator(".bai-luong").getByRole("link", { name: new RegExp(`^${thoat(BAI[ma].ten)}`) });
 const nutMon = (page: Page, ten: "Toán" | "Tiếng Việt") => page.getByRole("group", { name: "Chọn môn" }).getByRole("button", { name: ten, exact: true });
 
 /** Đang ở vườn: chọn môn, mở hết các luống, mở bài giảng */
@@ -129,7 +130,9 @@ test("chuyển môn Toán và Tiếng Việt ngay ở khu vườn", async ({ pag
 
 // ---------- Trọn lượt ở cả năm lớp ----------
 
-/** Bài chọn sao cho dạng cần thử chắc chắn có trong lượt (theo cách chia 3 câu mức 1, 5 câu mức 2, 2 câu mức 3) */
+/** V1-05, V2-01, V4-05, V5-05: lượt nào cũng có dạng cần thử. V3-01 thì chừng 1 trên 80 lượt không có câu nối (đã đếm 1500 lượt), nên giữ cố định số sinh đề,
+ *  lấy từ Date.now() ở LamBai, cho lượt chắc chắn có câu nối. Chỉ đổi Date.now, đồng hồ bấm giờ của web vẫn chạy thật. */
+const giuSoSinhDe = (page: Page) => page.addInitScript(() => { Date.now = () => 1_798_160_000_000; });
 const BAI_THU: { lop: Lop; ma: string; canCo: "doc" | "sap-xep" | "noi" }[] = [
   { lop: 1, ma: "V1-05", canCo: "doc" },
   { lop: 2, ma: "V2-01", canCo: "sap-xep" },
@@ -139,6 +142,7 @@ const BAI_THU: { lop: Lop; ma: string; canCo: "doc" | "sap-xep" | "noi" }[] = [
 ];
 
 for (const { lop, ma, canCo } of BAI_THU) test(`lớp ${lop}: học ${ma}, làm trọn 10 câu (${canCo}), xem kết quả`, async ({ page }) => {
+  await giuSoSinhDe(page);
   const loiTrang: string[] = []; page.on("pageerror", (e) => loiTrang.push(e.message));
   await taoBe(page, lop);
   await moBaiGiang(page, ma);
@@ -161,7 +165,7 @@ for (const { lop, ma, canCo } of BAI_THU) test(`lớp ${lop}: học ${ma}, làm 
       await dien(page, c, false); await traLoi(page);
       await expect(page.getByText("Thử lại nhé")).toBeVisible();
       await dien(page, c, true); await traLoi(page);
-      await expect(page.getByText("Con sửa được rồi!")).toBeVisible();
+      await expect(page.getByText(loiKhen(c, true))).toBeVisible();
     } else if (i === 5) { // sai hai lần: xem cách làm rồi làm một câu khác
       await dien(page, c, false); await traLoi(page);
       await expect(page.getByText("Thử lại nhé")).toBeVisible();
@@ -174,10 +178,10 @@ for (const { lop, ma, canCo } of BAI_THU) test(`lớp ${lop}: học ${ma}, làm 
       expect(khac.id, "câu tương tự phải là câu khác").not.toBe(c.id);
       await thayCau(page, i, khac);
       await dien(page, khac, true); await traLoi(page);
-      await expect(page.getByText("Đúng rồi!")).toBeVisible();
+      await expect(page.getByText(loiKhen(khac))).toBeVisible();
     } else {
       await dien(page, c, true); await traLoi(page);
-      await expect(page.getByText("Đúng rồi!")).toBeVisible();
+      await expect(page.getByText(loiKhen(c))).toBeVisible();
     }
     await sangTiep(page, i);
   }
@@ -217,12 +221,13 @@ async function chonRadio(page: Page, dich: Locator) {
 }
 
 for (const { lop, ma, canCo } of BAI_THU.slice(0, 3)) test(`làm trọn một lượt chỉ bằng bàn phím: ${ma} (${canCo})`, async ({ page }) => {
-  await page.goto("/#/be-moi");
+  await giuSoSinhDe(page);
+  await page.goto("/be-moi");
   const lopDau = page.getByRole("group", { name: "Con học lớp mấy?" }).getByRole("radio").first();
   await tabToi(page, lopDau); await page.keyboard.press("Space");
   for (let i = 1; i < lop; i++) await page.keyboard.press("ArrowRight");
   await bamPhim(page, page.getByRole("button", { name: "Vào vườn" }));
-  await page.waitForURL(/#\/vuon/);
+  await page.waitForURL(/\/vuon/);
   await bamPhim(page, nutMon(page, "Tiếng Việt"));
   for (let n = await page.locator("button.luong").count(); n > 0; n--) await bamPhim(page, page.locator('button.luong[aria-expanded="false"]').first());
   await bamPhim(page, linkBai(page, ma));
@@ -238,7 +243,7 @@ for (const { lop, ma, canCo } of BAI_THU.slice(0, 3)) test(`làm trọn một l�
     else if (c.dang === "viet-cau") { await tabToi(page, page.getByLabel("Con viết ở đây")); await page.keyboard.type(c.dapAn); }
     else for (const x of c.dapAn) await bamPhim(page, manhXep(page, x));
     await bamPhim(page, page.getByRole("button", { name: "Trả lời", exact: true }));
-    await expect(page.getByText("Đúng rồi!")).toBeVisible();
+    await expect(page.getByText(loiKhen(c))).toBeVisible();
     await page.waitForTimeout(400);
     await expect(page.getByRole("button", { name: i === 9 ? "Xem kết quả" : "Câu tiếp", exact: true })).toBeFocused();
     await page.keyboard.press("Enter");
@@ -266,7 +271,7 @@ test("tải lại giữa lượt Tiếng Việt thì tiếp đúng câu, đúng 
   await expect(page.getByText("Thử lại nhé")).toBeVisible();
   expect(await docLuot(page)).toEqual(truoc);
   await dien(page, c, true); await traLoi(page);
-  await expect(page.getByText("Con sửa được rồi!")).toBeVisible();
+  await expect(page.getByText(loiKhen(c, true))).toBeVisible();
   // Tải lại khi đã trả lời đúng mà chưa bấm sang câu: không phải làm lại
   await doiLuot(page, (l) => l.viTri === 3 && l.xongCau);
   await page.reload();
@@ -337,7 +342,7 @@ for (const lop of [1, 2, 3, 4, 5] as const) test(`không tràn ngang ở 360, 76
   await moHetLuong(page);
   await soat("vườn mở hết bài");
   for (const b of BAI_TV_THEO_LOP[lop]) {
-    await page.goto(`/#/bai/${b.ma}`);
+    await page.goto(`/bai/${b.ma}`);
     for (let i = 0; i < b.baiGiang.length; i++) {
       await expect(page.getByRole("img", { name: `Bước ${i + 1} trên ${b.baiGiang.length}` })).toBeVisible();
       await soat(`${b.ma} bước ${i + 1}`);
@@ -358,12 +363,11 @@ for (const lop of [1, 2, 3, 4, 5] as const) test(`không tràn ngang ở 360, 76
   }
   expect([...daiNhat.values()].some((c) => c.baiDoc), "lớp nào cũng phải soát câu có bài đọc").toBe(true);
   const td = tienDoMoi((await docCaiDat(page))[0].beId);
-  let n = 0;
   for (const c of daiNhat.values()) for (const daSai of [0, 2]) {
-    await page.goto("/#/vuon");
+    await page.goto("/vuon");
     const cau = [{ maBai: c.maBai, mucDo: c.mucDo, mau: c.mau, hat: bam(c.id), vai: "bai-nay" }];
     await ghiKho(page, "tienDo", { ...td, luot: { id: "thu", maBai: c.maBai, batDau: "2026-12-18T00:00:00.000Z", cau, ketQua: daSai ? [{ dung: false, sao: false, giay: 5 }] : [], viTri: 0, daSai, hatTuongTu: null, xongCau: false } });
-    await page.goto(`/?${n++}#/bai/${c.maBai}/lam`);
+    await page.goto(`/bai/${c.maBai}/lam`);
     await expect(page.getByRole("img", { name: "Câu 1 trên 1" })).toBeVisible();
     for (const dong of c.de.split("\n")) await expect(page.getByRole("heading", { level: 1 })).toContainText(dong);
     if (c.baiDoc) await expect(page.getByRole("region", { name: c.baiDoc.tieuDe, exact: true })).toBeVisible();
@@ -375,9 +379,9 @@ for (const lop of [1, 2, 3, 4, 5] as const) test(`không tràn ngang ở 360, 76
     const c = CAU_TV.find((x) => x.maBai === b.ma)!;
     const cau = Array.from({ length: 10 }, () => ({ maBai: b.ma, mucDo: c.mucDo, mau: c.mau, hat: bam(c.id), vai: "bai-nay" }));
     const ketQua = cau.map((_, i) => ({ dung: i < 8, sao: i < 8, giay: 5 }));
-    await page.goto("/#/vuon");
+    await page.goto("/vuon");
     await ghiKho(page, "tienDo", { ...td, luotCuoi: { id: "xong", maBai: b.ma, batDau: "2026-12-18T00:00:00.000Z", cau, ketQua, viTri: 10, daSai: 0, hatTuongTu: null, xongCau: false } });
-    await page.goto(`/?${n++}#/ket-qua`);
+    await page.goto(`/ket-qua`);
     await expect(page.getByRole("heading", { name: "Đúng 8 trên 10 câu" })).toBeVisible();
     await expect(page.getByText(b.ten)).toBeVisible();
     await soat(`${b.ma} kết quả`);
@@ -421,7 +425,7 @@ for (const { ma, duocDoc } of [{ ma: "V1-01", duocDoc: false }, { ma: "V1-02", d
     await thayCau(page, 0, c);
     await soat();
     await dien(page, c, true); await traLoi(page);
-    await expect(page.getByText("Đúng rồi!")).toBeVisible();
+    await expect(page.getByText(loiKhen(c))).toBeVisible();
     await soat();
   });
 
@@ -482,4 +486,27 @@ test("làm xong một lượt Tiếng Việt, vườn Toán vẫn mời học ti
   await expect(hocTiep).toContainText(BAI[BAI_TOAN].ten);
   await hocTiep.getByRole("link", { name: "Học tiếp" }).click();
   await expect(page.getByRole("img", { name: "Câu 3 trên 10" })).toBeVisible();
+});
+
+// ---------- Bài đọc dài trên điện thoại ----------
+
+test("bài đọc dài ở 390px: Mở rộng thì thấy hết bài, Thu gọn thì về khung cuộn, câu vẫn trả lời được", async ({ page }) => {
+  const c = CAU_TV.filter((x) => BAI[x.maBai].lop === 5 && x.baiDoc && x.dang === "chon").sort((a, b) => b.baiDoc!.chu.length - a.baiDoc!.chu.length)[0] as CauSoanSan;
+  await taoBe(page, 5);
+  const td = tienDoMoi((await docCaiDat(page))[0].beId);
+  await ghiKho(page, "tienDo", { ...td, luot: { id: "thu", maBai: c.maBai, batDau: "2026-12-18T00:00:00.000Z", cau: [{ maBai: c.maBai, mucDo: c.mucDo, mau: c.mau, hat: bam(c.id), vai: "bai-nay" }], ketQua: [], viTri: 0, daSai: 0, hatTuongTu: null, xongCau: false } });
+  await page.goto(`/bai/${c.maBai}/lam`);
+  const doan = page.getByRole("region", { name: c.baiDoc!.tieuDe, exact: true });
+  await expect(doan).toContainText(c.baiDoc!.chu);
+  const conKhuat = () => doan.evaluate((e) => e.scrollHeight - e.clientHeight);
+  expect(await conKhuat(), "bài phải dài hơn khung thì phép thử mới có nghĩa").toBeGreaterThan(4);
+  await page.getByRole("button", { name: "Mở rộng", exact: true }).click();
+  const thuGon = page.getByRole("button", { name: "Thu gọn", exact: true });
+  await expect(thuGon).toHaveAttribute("aria-expanded", "true");
+  await expect.poll(conKhuat, { message: "mở rộng rồi mà chữ vẫn bị khuất" }).toBeLessThanOrEqual(1);
+  await thuGon.click();
+  await expect(page.getByRole("button", { name: "Mở rộng", exact: true })).toHaveAttribute("aria-expanded", "false");
+  await expect.poll(conKhuat).toBeGreaterThan(4);
+  await dien(page, c, true); await traLoi(page);
+  await expect(page.getByText(loiKhen(c))).toBeVisible();
 });

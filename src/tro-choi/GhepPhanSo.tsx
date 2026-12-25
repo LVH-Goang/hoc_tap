@@ -12,7 +12,8 @@ import { BieuTuong, DenGoiY } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
 import { SO_CAP, SO_VONG, taoVan } from "./ghep-phan-so-logic";
 import { useGhiTroChoi } from "./useGhiTroChoi";
-import { DauVan, KetThucVan } from "./VeTroChoi";
+import { DauTro } from "./KhungTro";
+import { KetThucVan } from "./VeTroChoi";
 import "./tro-choi-2.css";
 
 export function GhepPhanSo() {
@@ -50,7 +51,7 @@ function Van({ choiLai }: { choiLai: () => void }) {
     else if (xong.length) vung.current?.querySelector<HTMLButtonElement>(".tc2-hinh:not(:disabled)")?.focus({ preventScroll: true });
   }, [xong.length, xongVong]);
 
-  if (nghi) return <section className="tc2"><HetGio veVuon /></section>;
+  if (nghi) return <><DauTro ten="Ghép phân số" /><HetGio veVuon /></>;
   if (!vong) return <KetThucVan ten="Ghép phân số" dung={diem} tong={SO_VONG * SO_CAP} loi="hình ghép đúng ngay lần đầu" choiLai={choiLai} />;
 
   const xet = (h: number, t: number) => {
@@ -73,8 +74,9 @@ function Van({ choiLai }: { choiLai: () => void }) {
   };
 
   return (
-    <section className="tc2 tc2-ghep" data-dang-choi>
-      <DauVan ten="Ghép phân số" buoc={`Vòng ${vi + 1}/${SO_VONG}`} />
+    <>
+    <DauTro ten="Ghép phân số" buoc={`Vòng ${vi + 1}/${SO_VONG}`} kq={Array(diem).fill(true)} tong={SO_VONG * SO_CAP} vach={false} />
+    <section className="van van-khung tc2 tc2-ghep" data-dang-choi>
       <p className="tc2-dan" ref={dan} tabIndex={-1} style={{ outline: "none" }}><b>{vong.loiDan}</b><span>Chạm một hình, rồi chạm thẻ của hình đó.</span></p>
       <div className="tc2-ban" ref={vung}>
         <ul className="tc2-cac-hinh" aria-label="Các hình">
@@ -102,5 +104,6 @@ function Van({ choiLai }: { choiLai: () => void }) {
       </div>
       {xongVong && <footer className="chan"><button ref={tiep} type="button" className="nut chinh" onClick={sang}>{vi + 1 < SO_VONG ? "Vòng tiếp" : "Xem kết quả"}</button></footer>}
     </section>
+    </>
   );
 }

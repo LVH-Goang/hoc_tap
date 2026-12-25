@@ -54,6 +54,14 @@
       { "tieuDe": "Tìm một phần trước", "chu": "4 thùng như nhau đựng 48 lít dầu. 7 thùng như thế đựng bao nhiêu lít?\nMột thùng: 48 : 4 = 12 (lít)\n7 thùng: 12 × 7 = 84 (lít)" },
       { "tieuDe": "Đừng nhầm nhé", "chu": "Đừng dừng ở giữa đường. 360 kg mới là số gạo còn lại, chưa phải mỗi bao.\nĐọc lại câu hỏi rồi mới trả lời, nhớ ghi đơn vị.\nThử lại: 40 × 9 + 140 = 500. Đúng rồi!" }
     ] },
+  { "ma": "T4-16", "lop": 4, "mon": "Toán", "chuDe": "Giải toán", "ten": "Bài toán rút về đơn vị", "mucTieu": ["Tìm giá trị của một phần trước", "Tìm giá trị của nhiều phần, hoặc tìm số phần"], "baiTruoc": ["T4-03", "T4-14"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Tìm một phần trước", "chu": "3 hộp bút như nhau có 36 chiếc. Hỏi 5 hộp có bao nhiêu chiếc?\nChưa biết ngay 5 hộp. Con tìm số bút trong 1 hộp trước.\nBước này gọi là rút về đơn vị." },
+      { "tieuDe": "Hỏi nhiều phần: chia rồi nhân", "chu": "1 hộp có: 36 : 3 = 12 (chiếc)\n5 hộp có: 12 × 5 = 60 (chiếc)" },
+      { "tieuDe": "Hỏi số phần: chia rồi chia", "chu": "3 hộp có 36 chiếc. Hỏi 84 chiếc xếp đầy mấy hộp?\n1 hộp có: 36 : 3 = 12 (chiếc)\nSố hộp là: 84 : 12 = 7 (hộp)" },
+      { "tieuDe": "Hai kiểu bài đứng cạnh nhau", "chu": "Bước một luôn giống nhau: chia để tìm một phần.\nBước hai: hỏi nhiều phần thì nhân, hỏi số phần thì chia.", "hinh": { "loai": "bang", "cot": ["Số hộp", "Số bút"], "hang": [["3", "36"], ["1", "12"], ["5", "60"], ["7", "84"]] } },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Cách này chỉ dùng khi các phần bằng nhau. Con tìm chữ “như nhau”, “cùng loại”, “chảy đều” trong đề.\nXem kĩ đơn vị của đáp số: hỏi số bút thì ghi chiếc, hỏi số hộp thì ghi hộp." }
+    ] },
   { "ma": "T4-07", "lop": 4, "mon": "Toán", "chuDe": "Phân số", "ten": "Phân số", "mucTieu": ["Đọc, viết, rút gọn phân số", "Quy đồng và so sánh hai phân số"], "baiTruoc": ["T4-03"], "trangThai": "cho-duyet",
     "baiGiang": [
       { "tieuDe": "Phân số là gì?", "chu": "Cái bánh chia thành 4 phần bằng nhau, tô màu 3 phần.\nPhần tô màu là {3/4} cái bánh.\n4 là mẫu số, 3 là tử số.\nPhép chia 3 : 4 cũng viết được là {3/4}.", "hinh": { "loai": "phan-so", "tu": 3, "mau": 4, "kieu": "tron" } },
@@ -76,6 +84,14 @@
       { "tieuDe": "Phân số của một số", "chu": "Tìm {3/4} của 20 cái kẹo.\nChia 20 cái thành 4 phần: 20 : 4 = 5.\nLấy 3 phần: 5 × 3 = 15 (cái).", "hinh": { "loai": "phan-so", "tu": 3, "mau": 4, "kieu": "thanh" } },
       { "tieuDe": "Chia hai phân số", "chu": "Giữ nguyên phân số thứ nhất, đảo ngược phân số thứ hai rồi nhân.\n{3/4} : {2/5} = {3/4} × {5/2} = {15/8}" },
       { "tieuDe": "Đừng nhầm nhé", "chu": "Chỉ đảo ngược phân số thứ hai thôi.\n{1/2} : {3/4} = {1/2} × {4/3} = {4/6} = {2/3}\nTính xong, con xem còn rút gọn được không." }
+    ] },
+  { "ma": "T4-15", "lop": 4, "mon": "Toán", "chuDe": "Phân số", "ten": "Tìm phân số của một số", "mucTieu": ["Tìm phân số của một số bằng phép chia và phép nhân", "Giải bài toán có lời văn dạng này"], "baiTruoc": ["T4-07", "T4-09"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Chia rồi lấy mấy phần", "chu": "Tìm {3/4} của 20.\nMẫu số 4: chia 20 thành 4 phần bằng nhau.\nTử số 3: lấy 3 phần như thế.", "hinh": { "loai": "phan-so", "tu": 3, "mau": 4, "kieu": "thanh" } },
+      { "tieuDe": "Tính từng bước", "chu": "Một phần: 20 : 4 = 5\nBa phần: 5 × 3 = 15\nVậy {3/4} của 20 là 15." },
+      { "tieuDe": "Viết gọn", "chu": "Muốn tìm {3/4} của 20, con lấy 20 nhân với {3/4}.\n20 × {3/4} = 15\nChia cho mẫu số trước rồi nhân với tử số thì tính nhẩm dễ hơn." },
+      { "tieuDe": "Trong bài toán", "chu": "Đội văn nghệ có 35 bạn, {2/5} số bạn là nam. Đội có mấy bạn nam?\n35 : 5 = 7 (bạn)\n7 × 2 = 14 (bạn)" },
+      { "tieuDe": "Đừng nhầm nhé", "chu": "Đừng dừng lại ở 7 bạn, đó mới là {1/5}.\nĐừng chia cho tử số.\nPhần cần tìm bé hơn cả số đã cho, vì {2/5} bé hơn 1." }
     ] },
   { "ma": "T4-10", "lop": 4, "mon": "Toán", "chuDe": "Hình học", "ten": "Góc và đường thẳng", "mucTieu": ["Nhận ra góc nhọn, góc vuông, góc tù, góc bẹt", "Nhận ra hai đường thẳng vuông góc, song song"], "baiTruoc": ["T3-09"], "trangThai": "cho-duyet",
     "baiGiang": [
@@ -106,5 +122,13 @@
       { "tieuDe": "So sánh các cột", "chu": "Cột cao nhất là Vẽ: 15 bạn. Cột thấp nhất là Hát: 5 bạn.\nBơi hơn Cờ: 12 − 8 = 4 (bạn).", "hinh": { "loai": "bieu-do-cot", "ten": "Số bạn chọn từng môn", "donVi": "bạn", "muc": [{ "ten": "Bơi", "so": 12 }, { "ten": "Cờ", "so": 8 }, { "ten": "Vẽ", "so": 15 }, { "ten": "Hát", "so": 5 }] } },
       { "tieuDe": "Tổng và trung bình", "chu": "Có tất cả: 12 + 8 + 15 + 5 = 40 (bạn).\nTrung bình mỗi môn: 40 : 4 = 10 (bạn).", "hinh": { "loai": "bieu-do-cot", "ten": "Số bạn chọn từng môn", "donVi": "bạn", "muc": [{ "ten": "Bơi", "so": 12 }, { "ten": "Cờ", "so": 8 }, { "ten": "Vẽ", "so": 15 }, { "ten": "Hát", "so": 5 }] } },
       { "tieuDe": "Đừng nhầm nhé", "chu": "Nhìn đúng tên cột rồi mới đọc số, nhớ ghi đơn vị.\nHỏi “lớn hơn 8 bạn” thì không tính cột bằng 8.\nỞ biểu đồ này có 2 cột lớn hơn 8: Bơi và Vẽ.", "hinh": { "loai": "bieu-do-cot", "ten": "Số bạn chọn từng môn", "donVi": "bạn", "muc": [{ "ten": "Bơi", "so": 12 }, { "ten": "Cờ", "so": 8 }, { "ten": "Vẽ", "so": 15 }, { "ten": "Hát", "so": 5 }] } }
+    ] },
+  { "ma": "T4-17", "lop": 4, "mon": "Toán", "chuDe": "Đo lường và biểu đồ", "ten": "Số lần xuất hiện của một sự kiện", "mucTieu": ["Ghi và đếm số lần xuất hiện của một sự kiện", "Đọc bảng kết quả và so sánh số lần"], "baiTruoc": ["T3-12"], "trangThai": "cho-duyet",
+    "baiGiang": [
+      { "tieuDe": "Làm nhiều lần, ghi từng lần", "chu": "Nam tung một đồng xu 10 lần. Mỗi lần, Nam ghi mặt xuất hiện:\nN, S, S, N, N, S, N, N, S, N", "hinh": { "loai": "dong-xu", "mat": "ngua" } },
+      { "tieuDe": "Lập bảng", "chu": "Đếm chữ N: 6 lần. Đếm chữ S: 4 lần.\nVậy mặt N xuất hiện 6 lần, mặt S xuất hiện 4 lần.", "hinh": { "loai": "bang", "cot": ["Mặt xuất hiện", "Số lần"], "hang": [["Mặt N", "6"], ["Mặt S", "4"]] } },
+      { "tieuDe": "So sánh số lần", "chu": "6 > 4 nên mặt N xuất hiện nhiều hơn.\nNhiều hơn: 6 − 4 = 2 (lần)" },
+      { "tieuDe": "Kiểm tra bằng tổng", "chu": "Mỗi lần tung ghi vào đúng một hàng.\nCộng các hàng: 6 + 4 = 10, đúng bằng số lần tung." },
+      { "tieuDe": "Tung xúc xắc", "chu": "Con xúc xắc có 6 mặt nên bảng có 6 hàng.\nSố lần xuất hiện mặt có số chấm chẵn là 3 + 5 + 2 = 10 (lần).", "hinh": { "loai": "bang", "cot": ["Mặt xuất hiện", "Số lần"], "hang": [["1 chấm", "4"], ["2 chấm", "3"], ["3 chấm", "6"], ["4 chấm", "5"], ["5 chấm", "1"], ["6 chấm", "2"]] } }
     ] }
 ]

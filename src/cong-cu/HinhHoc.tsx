@@ -4,7 +4,7 @@ import { NhomChon } from "../thanh-phan/NhomChon";
 import { BieuTuong, MAU } from "../thanh-phan/Ve";
 import { net, PhanHoi, useGiuTay, type ThuocTinhCongCu } from "./chung";
 import { cheDoCuaLop, datKichThuoc, hinhDoCuaLop, tenGoc, tinhHinh, type CheDoHinh, type HinhDo, type KichThuoc } from "./tinh";
-import "./vua-man.css";
+import "./cong-cu.css";
 
 const TEN_CHE_DO: Record<CheDoHinh, string> = { "dien-tich": "Diện tích", goc: "Đo góc", "nhan-hinh": "Nhận hình" };
 const TEN_HINH_DO: Record<HinhDo, string> = { "chu-nhat": "Chữ nhật", vuong: "Vuông", "tam-giac": "Tam giác", thang: "Hình thang", tron: "Hình tròn" };
@@ -13,7 +13,7 @@ export function HinhHoc(tt: ThuocTinhCongCu) {
   const ds = cheDoCuaLop(tt.lop);
   const [che, datChe] = useState<CheDoHinh>(ds[0]);
   return <>
-    {ds.length > 1 && <NhomChon nhan="Chọn việc" lop="cc-chon" giaTri={che} muc={ds.map((x) => ({ giaTri: x, noiDung: TEN_CHE_DO[x] }))} onChon={datChe} />}
+    {ds.length > 1 && <NhomChon nhan="Chọn việc" lop="cc-viec" giaTri={che} muc={ds.map((x) => ({ giaTri: x, noiDung: TEN_CHE_DO[x] }))} onChon={datChe} />}
     {che === "dien-tich" ? <DienTich {...tt} /> : che === "goc" ? <Goc {...tt} /> : <NhanHinh {...tt} />}
   </>;
 }
@@ -53,20 +53,22 @@ function DienTich({ lop, doc }: ThuocTinhCongCu) {
   const chu = (x: number, y: number, s: string) => <text x={x} y={y} textAnchor="middle" dominantBaseline="central" fontSize="18" fontWeight="800" fill={MAU.muc} stroke={MAU.nen} strokeWidth="5" paintOrder="stroke">{s}</text>;
   const moTa = `${TEN_HINH_DO[hinh]}: ${soDo.map(([k, ten]) => `${ten.toLowerCase()} ${kt[k]} cm`).join(", ")}`;
 
-  return <>
-    <div className="cc-khung">
+  return <div className="cc-lam">
+    <div className="cc-chon-o">
       <NhomChon nhan="Chọn hình" lop="cc-chon" giaTri={hinh} muc={ds.map((x) => ({ giaTri: x, noiDung: TEN_HINH_DO[x] }))} onChon={doiHinh} />
-      <div className="cc-doi">
+    </div>
+    <div className="cc-khung">
         <svg className="cc-giay" viewBox={`0 0 ${rong} ${caoKhung}`} {...net} role="img" aria-label={moTa}>
           <defs><pattern id="o-ke" x={tron ? rong / 2 : x0} y={tron ? caoKhung / 2 : y0} width={O} height={O} patternUnits="userSpaceOnUse"><path d={`M${O} 0H0V${O}`} fill="none" stroke="#b9d4c8" strokeWidth="1.500" /></pattern></defs>
           <rect x="1" y="1" width={rong - 2} height={caoKhung - 2} rx="16" fill="url(#o-ke)" stroke="none" />
-          <g fill={MAU.sao} fillOpacity=".45" strokeWidth="3.500">{hinhVe}</g>
+          <g fill={MAU.sao} fillOpacity=".45" strokeWidth="2.500">{hinhVe}</g>
           {tron ? chu(rong / 2 + (a * O) / 2, caoKhung / 2 - 14, `${a} cm`)
             : <>{chu((x0 + x1) / 2, y1 + 17, `${a} cm`)}
               {hinh === "thang" && chu(x0 + (Math.floor((a - b) / 2) + b / 2) * O, y0 - 16, `${b} cm`)}
-              {hinh !== "vuong" && chu(hinh === "chu-nhat" ? x0 - 24 : x0 + (hinh === "tam-giac" ? Math.round(a / 3) : Math.floor((a - b) / 2)) * O + 24, (y0 + y1) / 2, `${cao} cm`)}</>}
+              {hinh !== "vuong" && chu(hinh === "chu-nhat" ? x0 - 33 : x0 + (hinh === "tam-giac" ? Math.round(a / 3) : Math.floor((a - b) / 2)) * O + 31, (y0 + y1) / 2, `${cao} cm`)}</>}
         </svg>
-        <div className="cc-cot">
+    </div>
+        <div className="cc-dk cc-cot">
           {soDo.map(([k, ten, min, max]) => <div key={k} className="cc-buoc" role="group" aria-label={ten}>
             <button className="nut-tron" aria-label={`${ten} giảm`} aria-disabled={kt[k] <= min} onClick={() => kt[k] > min && dat(k, kt[k] - 1)}><Tru /></button>
             <b aria-live="polite">{ten} {kt[k]} cm</b>
@@ -77,13 +79,11 @@ function DienTich({ lop, doc }: ThuocTinhCongCu) {
             <p><span>Diện tích</span><b>{do_ ? "?" : kq.dienTich}</b></p>
           </div>
         </div>
-      </div>
-    </div>
     <div className="cc-chan">
       {doc && <button className="nut-tron" aria-label="Đọc to" onClick={() => doc(moTa)}><BieuTuong ten="loa" /></button>}
       <button className="nut chinh" onClick={() => datDo(!do_)}>{do_ ? "Xem cách tính" : "Đố em tính"}</button>
     </div>
-  </>;
+  </div>;
 }
 
 /* ---- Góc: lớp 3 xem góc vuông bằng ê ke, lớp 4 trở lên đo bằng thước đo góc ---- */
@@ -121,7 +121,7 @@ function Goc({ lop, doc }: ThuocTinhCongCu) {
   const hienEKe = !coThuoc && (!do_ || (chon !== null && chon !== loai(g)));
   const loi = do_ ? `Đây là góc gì?` : coThuoc ? `Góc ${g} độ là góc ${loai(g)}.` : `Đây là góc ${loai(g)}.`;
 
-  return <>
+  return <div className="cc-lam">
     <div className="cc-khung">
       <p className="cc-so-to" aria-live="polite">{do_ ? "Đây là góc gì?" : `Góc ${loai(g)}${coThuoc ? `: ${g}°` : ""}`}</p>
       <svg ref={giay} className="cc-giay cc-goc" viewBox="0 0 360 220" {...net} role="img" aria-label={do_ ? "Một góc cần gọi tên" : loi}
@@ -129,7 +129,7 @@ function Goc({ lop, doc }: ThuocTinhCongCu) {
         onPointerDown={(e) => { if (do_) return; chamNgoai.current = e.pointerType === "touch" && !(e.target as Element).hasAttribute("data-cam"); if (chamNgoai.current) return; keo.current = true; e.currentTarget.setPointerCapture(e.pointerId); theo(e); }}
         onPointerMove={(e) => keo.current && theo(e)} onPointerUp={() => (keo.current = false)} onPointerCancel={() => (keo.current = false)}>
         {hienThuoc && <>
-          <path d={`M${C - 130} ${D}A130 130 0 01${C + 130} ${D}Z`} fill={MAU.troi} />
+          <path d={`M${C - 130} ${D}A130 130 0 01${C + 130} ${D}Z`} fill="#E6F2FA" />
           {Array.from({ length: 37 }, (_, i) => { const [p, q] = diem(i * 5, 130), [s, u] = diem(i * 5, i % 6 ? 122 : 114); return <path key={i} d={`M${p} ${q}L${s} ${u}`} strokeWidth="1.500" />; })}
           {[0, 30, 60, 90, 120, 150, 180].map((v) => { const [p, q] = diem(v, 152); return <text key={v} x={p} y={v % 180 ? q : q - 10} textAnchor="middle" dominantBaseline="central" fontSize="13" fontWeight="600" fill={MAU.muc} stroke="none">{v}</text>; })}
         </>}
@@ -137,10 +137,12 @@ function Goc({ lop, doc }: ThuocTinhCongCu) {
         {g === 90 && !do_
           ? <path d={`M${C + 24} ${D}v-24h-24`} fill="none" stroke={MAU.qua} strokeWidth="4" />
           : <path d={`M${C + 40} ${D}A40 40 0 00${cx} ${cy}`} fill="none" stroke={MAU.qua} strokeWidth="4" />}
-        <path d={`M${C + 165} ${D}H${C}L${x} ${y}`} fill="none" stroke={MAU.la} strokeWidth="7" />
+        <path d={`M${C + 165} ${D}H${C}L${x} ${y}`} fill="none" stroke={MAU.la} strokeWidth="5" />
         <circle cx={C} cy={D} r="7" fill={MAU.sao} />
         {!do_ && <><circle cx={x} cy={y} r="14" fill={MAU.sao} /><circle data-cam cx={x} cy={y} r="30" fill="transparent" stroke="none" /></>}
       </svg>
+    </div>
+    <div className="cc-dk">
       {do_ ? <>
         <NhomChon nhan="Chọn tên góc" lop="cc-chon" giaTri={chon} muc={luaChon.map((v) => ({ giaTri: v, noiDung: `Góc ${v}` }))} onChon={datChon} />
         {chon && <PhanHoi dung={chon === loai(g)}>{chon === loai(g) ? `Đúng rồi! Đây là góc ${chon}.` : coThuoc ? "Thử lại nhé. Em so góc này với góc vuông xem." : "Thử lại nhé. Em nhìn ê ke vừa đặt vào góc xem."}</PhanHoi>}
@@ -155,7 +157,7 @@ function Goc({ lop, doc }: ThuocTinhCongCu) {
       {doc && <button className="nut-tron" aria-label="Đọc to" onClick={() => doc(loi)}><BieuTuong ten="loa" /></button>}
       <button className="nut chinh" onClick={doMoi}>{do_ ? "Góc khác" : "Đố em"}</button>
     </div>
-  </>;
+  </div>;
 }
 
 /* ---- Nhận hình: hình được học tới lớp đang chọn ---- */
@@ -182,18 +184,16 @@ function NhanHinh({ lop, doc }: ThuocTinhCongCu) {
   const h = ds[i] ?? ds[0];
   const moTa = (lop >= 3 && h.moTa3) || h.moTa;
   const ve = (noiDung: ReactNode) => <svg viewBox="0 0 100 100" {...net} aria-hidden="true">{noiDung}</svg>;
-  return <>
+  return <div className="cc-lam">
     <div className="cc-khung">
-      <div className="cc-doi">
         <div className="cc-hinh-to" aria-live="polite">{ve(h.ve)}<h2>{h.ten}</h2><p>{moTa}</p></div>
-        <ul className="cc-ds-hinh" aria-label="Chọn hình">
+    </div>
+        <ul className="cc-dk cc-ds-hinh" aria-label="Chọn hình">
           {ds.map((x, j) => <li key={x.ten}><button aria-pressed={j === i} aria-label={x.ten} title={x.ten} onClick={() => datI(j)}>{ve(x.ve)}</button></li>)}
         </ul>
-      </div>
-    </div>
     <div className="cc-chan">
       {doc && <button className="nut-tron" aria-label="Đọc to" onClick={() => doc(`${h.ten}. ${moTa}`)}><BieuTuong ten="loa" /></button>}
       <button className="nut chinh" onClick={() => datI((i + 1) % ds.length)}>Hình tiếp theo</button>
     </div>
-  </>;
+  </div>;
 }

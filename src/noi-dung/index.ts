@@ -19,6 +19,21 @@ import v2 from "./tieng-viet-lop-2.json" with { type: "json" };
 import v3 from "./tieng-viet-lop-3.json" with { type: "json" };
 import v4 from "./tieng-viet-lop-4.json" with { type: "json" };
 import v5 from "./tieng-viet-lop-5.json" with { type: "json" };
+// Đợt mở rộng 24/12/2026 (B2b): mỗi lớp thêm 6 bài, để file riêng cho dễ soạn và dễ duyệt
+import w1 from "./tieng-viet-lop-1-them.json" with { type: "json" };
+import w2 from "./tieng-viet-lop-2-them.json" with { type: "json" };
+import w3 from "./tieng-viet-lop-3-them.json" with { type: "json" };
+import w4 from "./tieng-viet-lop-4-them.json" with { type: "json" };
+import w5 from "./tieng-viet-lop-5-them.json" with { type: "json" };
+// Đợt mở rộng 24/12/2026 (B3b) của ba môn còn lại
+import y1 from "./tu-nhien-xa-hoi-lop-1-them.json" with { type: "json" };
+import y2 from "./tu-nhien-xa-hoi-lop-2-them.json" with { type: "json" };
+import y3 from "./tu-nhien-xa-hoi-lop-3-them.json" with { type: "json" };
+import h4 from "./khoa-hoc-lop-4-them.json" with { type: "json" };
+import h5 from "./khoa-hoc-lop-5-them.json" with { type: "json" };
+import t3 from "./tin-hoc-lop-3-them.json" with { type: "json" };
+import t4 from "./tin-hoc-lop-4-them.json" with { type: "json" };
+import t5 from "./tin-hoc-lop-5-them.json" with { type: "json" };
 import l1 from "./toan-lop-1.json" with { type: "json" };
 import l2 from "./toan-lop-2.json" with { type: "json" };
 import l3 from "./toan-lop-3.json" with { type: "json" };
@@ -33,8 +48,38 @@ const sTepSoanSan = z.object({
   baiDoc: sBaiDoc.extend({ id: z.string().min(1) }).array(),
   cauHoi: z.looseObject({ baiDoc: z.string().optional() }).array(),
 });
+/** Bản bán gói: file đã bị tách phần trả phí (scripts/tach-noi-dung.ts). Có gói đã tải về máy thì thay bằng file đầy đủ. */
+const sTepDaTach = z.object({ ten: z.string(), traPhi: z.string().array(), phienBan: z.string() });
+const THIEU = new Set<string>();
+/** Bài cần gói mà máy này chưa có bài giảng và câu hỏi */
+export const thieuNoiDung = (ma: string): boolean => THIEU.has(ma);
+export const conThieuNoiDung = (): boolean => THIEU.size > 0;
+/** Phiên bản nội dung trả phí đúng với bản web này; undefined là web đã có đủ */
+export let phienBanTraPhi: string | undefined;
+export const PHIEN_BAN_DANG_DUNG = globalThis.__goiNoiDung?.phienBan;
+function ghepTraPhi(f: unknown): z.infer<typeof sTepSoanSan> {
+  const tach = sTepDaTach.safeParse(f);
+  if (!tach.success) return sTepSoanSan.parse(f);
+  const { ten, traPhi, phienBan } = tach.data, nen = sTepSoanSan.parse(f);
+  phienBanTraPhi = phienBan;
+  // Ghép theo từng bài: gói đã cất cũ hơn web thì bài nào có vẫn học được, chỉ bài mới thêm là thiếu
+  const kin = new Set(traPhi), day = sTepSoanSan.safeParse(globalThis.__goiNoiDung?.tep[ten]);
+  const baiCo = new Map((day.data?.bai ?? []).filter((b) => kin.has(b.ma)).map((b) => [b.ma, b]));
+  const doc = new Set([...nen.baiDoc, ...(day.data?.baiDoc ?? [])].map((d) => d.id));
+  const cauCo = (day.data?.cauHoi ?? []).filter((c) => kin.has(String(c.maBai)));
+  // Một câu không đọc được thì coi như thiếu cả bài đó, không để hỏng cả web
+  for (const c of cauCo) if ((c.baiDoc !== undefined && !doc.has(c.baiDoc)) || !sCauHoi.safeParse({ ...c, baiDoc: undefined }).success) baiCo.delete(String(c.maBai));
+  for (const m of traPhi) if (!baiCo.has(m)) THIEU.add(m);
+  const cau = [...nen.cauHoi, ...cauCo.filter((c) => baiCo.has(String(c.maBai)))];
+  const docNen = new Set(nen.baiDoc.map((d) => d.id));
+  return {
+    bai: nen.bai.map((b) => baiCo.get(b.ma) ?? b),
+    baiDoc: [...nen.baiDoc, ...(day.data?.baiDoc ?? []).filter((d) => !docNen.has(d.id))],
+    cauHoi: nen.bai.flatMap((b) => cau.filter((c) => c.maBai === b.ma)),
+  };
+}
 const docSoanSan = (ds: unknown[]) => {
-  const tep = ds.map((f) => sTepSoanSan.parse(f));
+  const tep = ds.map(ghepTraPhi);
   const cau: CauHoi[] = tep.flatMap((f) => {
   const doc = new Map(f.baiDoc.map((d) => [d.id, { tieuDe: d.tieuDe, chu: d.chu }]));
   return f.cauHoi.map((c) => {
@@ -44,9 +89,9 @@ const docSoanSan = (ds: unknown[]) => {
   });
   return { bai: tep.flatMap((f) => f.bai), cau };
 };
-export const { bai: DS_BAI_TV, cau: CAU_TV } = docSoanSan([v1, v2, v3, v4, v5]);
+export const { bai: DS_BAI_TV, cau: CAU_TV } = docSoanSan([v1, w1, v2, w2, v3, w3, v4, w4, v5, w5]);
 /** Bài mẫu các môn khác (chặng 3). Để riêng với Tiếng Việt: máy kiểm tra duyệt đọc hai nhóm theo hai cách */
-export const { bai: DS_BAI_KHAC, cau: CAU_KHAC } = docSoanSan([a1, a2, a3, a4, a5, x1, x2, x3, k4, k5, c3, c4, c5]);
+export const { bai: DS_BAI_KHAC, cau: CAU_KHAC } = docSoanSan([a1, a2, a3, a4, a5, x1, y1, x2, y2, x3, y3, k4, h4, k5, h5, c3, t3, c4, t4, c5, t5]);
 
 /** Mọi môn, để tra theo mã bài. DS_BAI và BAI_THEO_LOP chỉ gồm Toán. */
 export const BAI: Record<string, BaiHoc> = Object.fromEntries([...DS_BAI, ...DS_BAI_TV, ...DS_BAI_KHAC].map((b) => [b.ma, b]));

@@ -2,6 +2,8 @@
  * Thành phần dùng chung cho các màn hình phụ huynh (C13b): khung trang gọn, ô nhập có nhãn và lỗi ngay dưới ô,
  * hộp hỏi, dòng trạng thái đồng bộ, câu báo lỗi. Cùng màu và chữ với khu vườn, ít hình hơn.
  */
+import { BAT_THANH_TOAN } from "../luu-tru/bat-thanh-toan";
+import { LIEN_HE } from "../luu-tru/ten-dang-nhap";
 import { useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
 import { Navigate, useNavigate } from "react-router";
 import type { LoiApi, LoiDangNhap, PhienPhuHuynh, TrangThaiDongBo } from "../luu-tru/tai-khoan";
@@ -12,22 +14,24 @@ import { Cay } from "./Ve";
 /** Biểu tượng nét đơn giản, cùng kiểu nét với Ve.tsx (viền tròn đầu, dùng màu chữ hiện tại) */
 const DUONG = {
   "canh-bao": <><circle cx="12" cy="12" r="9" /><path d="M12 7.500v5.500M12 16.300v.1" strokeWidth="3" /></>,
+  toi: <path d="M9 5l7 7-7 7" />,
   dung: <path d="M5 13l4.500 4.500L19 7" strokeWidth="3.200" />,
   mat: <><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z" /><circle cx="12" cy="12" r="3" /></>,
   "mat-gach": <><path d="M2.500 12S6 5.500 12 5.500 21.500 12 21.500 12 18 18.500 12 18.500 2.500 12 2.500 12z" /><circle cx="12" cy="12" r="3" /><path d="M4 4l16 16" /></>,
   mang: <><path d="M3 9a14 14 0 0118 0M6 12.500a9 9 0 0112 0M9 16a4 4 0 016 0M12 19.500v.1" /><path d="M4 4l16 16" /></>,
   "dong-bo": <><path d="M20 8a8 8 0 00-14-2M4 4v4h4M4 16a8 8 0 0014 2M20 20v-4h-4" /></>,
+  chep: <><rect x="8.500" y="8.500" width="12" height="12" rx="2.500" /><path d="M15.500 8.500V6A2.500 2.500 0 0013 3.500H6A2.500 2.500 0 003.500 6v7A2.500 2.500 0 006 15.500h2.500" /></>,
   dong: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
   tat: <><circle cx="12" cy="12" r="9" /><path d="M8 12h8" /></>,
-  "may-khac": <><rect x="2.500" y="4.500" width="13" height="10" rx="2" /><path d="M5 19h7M9 14.500V19" /><rect x="14" y="10" width="7.500" height="11" rx="2" fill="var(--nen)" /><path d="M17.700 18v.1" /></>,
+  "may-khac": <><rect x="2.500" y="4.500" width="13" height="10" rx="2" /><path d="M5 19h7M9 14.500V19" /><rect x="14" y="10" width="7.500" height="11" rx="2" fill="var(--the)" /><path d="M17.700 18v.1" /></>,
 } as const;
 export function Bt({ ten, co = 22 }: { ten: keyof typeof DUONG; co?: number }) {
   return <svg width={co} height={co} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.400" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{DUONG[ten]}</svg>;
 }
 
-// ---------- Giữ từ ghép trên một dòng ----------
+// ---------- Giữ từ ghép và số tiền trên một dòng ----------
 /** Không dùng cho câu test tìm bằng biểu thức chính quy (dấu cách không ngắt làm biểu thức không khớp). */
-const TU_GHEP_PH = /(dữ liệu|tài khoản|đăng xuất|hết hạn|mã mới|thời gian|tiến độ|chuyên môn|hồ sơ|con vật|học thử)/giu;
+const TU_GHEP_PH = /(dữ liệu|tài khoản|đăng xuất|hết hạn|mã mới|thời gian|tiến độ|chuyên môn|hồ sơ|con vật|học thử|\d{1,3}(?: \d{3})+(?: đ(?!\p{L}))?)/giu;
 export const giu = (s: string) => s.replace(TU_GHEP_PH, (t) => t.replaceAll(" ", "\u00a0"));
 
 // ---------- Câu báo lỗi ----------
@@ -37,12 +41,14 @@ export const CAU_MAT_MANG = "Chưa có mạng, thử lại khi có mạng";
 export function cauLoiDangNhap(loi: LoiDangNhap, ngu: "dang-nhap" | "dang-ky" | "ma" | "mat-khau" = "dang-nhap"): string {
   switch (loi) {
     case "SAI_THONG_TIN":
-      if (ngu === "dang-nhap") return "Email hoặc mật khẩu chưa đúng";
+      if (ngu === "dang-nhap") return "Tên hoặc mật khẩu chưa đúng";
       if (ngu === "ma") return "Mã chưa đúng hoặc đã hết hạn. Kiểm tra lại, hoặc gửi mã mới nhé.";
       if (ngu === "mat-khau") return "Mật khẩu chưa đúng. Thử gõ lại nhé.";
-      return "Chưa tạo được tài khoản với thông tin này. Kiểm tra email và mật khẩu rồi thử lại nhé.";
+      return "Chưa tạo được tài khoản với thông tin này. Kiểm tra tên và mật khẩu rồi thử lại nhé.";
+    case "TEN_DA_CO": return "Tên này đã có người dùng. Thêm vài chữ hoặc số nhé, ví dụ năm sinh của bố mẹ.";
     case "EMAIL_CHUA_XAC_MINH": return "Email này chưa được xác minh. Nhập mã số trong thư để xác minh nhé.";
     case "MAT_KHAU_YEU": return "Mật khẩu này dễ đoán. Thử một mật khẩu dài hơn, khác với mật khẩu thường dùng.";
+    case "BI_KHOA": return `Tài khoản này đang bị khoá. ${LIEN_HE ? `Nhắn ${LIEN_HE}` : "Liên hệ người quản lý trang"} để biết lý do.`;
     case "QUA_NHIEU": return "Đã thử nhiều lần quá. Đợi vài phút rồi thử lại nhé.";
     case "MAT_MANG": return CAU_MAT_MANG;
     case "LOI_MAY_CHU": return "Máy chủ đang bận. Nội dung đã nhập vẫn còn, thử lại sau ít phút nhé.";
@@ -86,10 +92,14 @@ export function KhungPhuHuynh({ tieuDe, moTa, children, lop = "" }: { tieuDe: st
 }
 
 /** Màn hình cần có phiên: chưa kiểm tra xong thì chờ, không có phiên thì về đăng nhập */
-export function CanPhien({ children }: { children: (p: PhienPhuHuynh) => ReactNode }) {
+/** Màn hình đang định mở thì phải đăng nhập. Đăng nhập, đăng ký xong và về tới màn chọn bé thì main.tsx đưa trở lại đây. Tải lại trang thì quên. */
+let henVe: string | null = null;
+export function layHenVe(): string | null { const h = henVe; henVe = null; return h; }
+
+export function CanPhien({ children, veLai }: { children: (p: PhienPhuHuynh) => ReactNode; veLai?: string }) {
   const { phien, san } = useTaiKhoan();
   if (!san) return <DangTai />;
-  if (!phien) return <Navigate to="/dang-nhap" replace />;
+  if (!phien) { if (veLai) henVe = veLai; return <Navigate to="/dang-nhap" replace />; }
   return <>{children(phien)}</>;
 }
 
@@ -119,7 +129,7 @@ export function ONhapMatKhau({ nhan, loi, goiY, moi, ...ruot }: Omit<ThuocTinhO,
       <div className="hang-mat-khau">
         <input id={id} type={hien ? "text" : "password"} autoComplete={moi ? "new-password" : "current-password"} autoCapitalize="none" spellCheck={false}
           aria-invalid={loi ? true : undefined} aria-describedby={mo} {...ruot} />
-        <button type="button" className="nut nho" aria-pressed={hien} onClick={() => datHien(!hien)}><Bt ten={hien ? "mat-gach" : "mat"} />{hien ? "Ẩn chữ" : "Hiện chữ"}</button>
+        <button type="button" className="mat-mk" aria-label={hien ? "Ẩn chữ" : "Hiện chữ"} title={hien ? "Ẩn chữ" : "Hiện chữ"} onClick={() => datHien(!hien)}><Bt ten={hien ? "mat-gach" : "mat"} /></button>
       </div>
       {loi && <DongLoi id={idLoi}>{loi}</DongLoi>}
     </div>
@@ -225,11 +235,17 @@ export function ChinhSachDuLieu() {
       <p className="ghi-chu">Bản thử, chờ người có chuyên môn pháp lý xem.</p>
       <dl>
         <dt>Lưu ngay khi tạo tài khoản</dt>
-        <dd>{giu("Email và mật khẩu của phụ huynh. Hai thứ này được lưu trước bước đồng ý.")}</dd>
+        <dd>{giu("Tên đăng nhập (hoặc email) và mật khẩu của phụ huynh, thêm số liên hệ nếu phụ huynh có ghi. Những thứ này được lưu trước bước đồng ý. Để chặn đăng ký hàng loạt, máy chủ giữ mã băm của địa chỉ mạng trong một ngày.")}</dd>
         <dt>Lưu thêm sau khi phụ huynh đồng ý</dt>
         <dd>{giu("Biệt danh, lớp và hình con vật của bé. Việc học của bé: bài đã làm, từng câu trả lời (kể cả đáp án bé gõ hoặc chọn), câu đúng hay sai, thời gian từng câu, giờ làm bài, mã nhận diện của máy, và bản chụp tiến độ (ngày cần ôn, bài đã vững). Không cần tên thật, ngày sinh, ảnh hay địa chỉ.")}</dd>
         <dt>Để làm gì</dt>
         <dd>{giu("Để bé học tiếp trên máy khác, ôn lại câu sai đúng ngày và để phụ huynh xem báo cáo. Không quảng cáo, không công cụ theo dõi.")}</dd>
+        {BAT_THANH_TOAN && <><dt>Khi mua gói học</dt>
+        <dd>{giu("Máy chủ lưu đơn hàng (gói, số tiền, giờ tạo, giờ trả), mã giao dịch ngân hàng báo về và hạn dùng gói. Không lưu số thẻ hay thông tin đăng nhập ngân hàng. Xoá tài khoản thì đơn hàng và hạn gói cũng bị xoá.")}</dd></>}
+        {BAT_THANH_TOAN && <><dt>Thưởng tháng</dt>
+        <dd>{giu("Mặc định bé không tham gia. Phụ huynh bật thì bé có một mã 4 số. Nếu bé được thưởng, các phụ huynh khác thấy biệt danh, mã và lớp của bé. Ban quản trị thấy số ngày học, tên tài khoản (hoặc email) và số liên hệ của phụ huynh để chọn và báo tin. Tắt đi hoặc dừng đồng bộ thì các nhà khác không thấy bé nữa.")}</dd></>}
+        <dt>Khi báo một câu sai</dt>
+        <dd>{giu("Chỉ khi phụ huynh bấm gửi: câu hỏi, đáp án, câu trả lời của bé và lời phụ huynh viết. Người soạn bài không thấy tên bé hay tên nhà.")}</dd>
         <dt>Dừng đồng bộ</dt>
         <dd>{giu("Phụ huynh có thể dừng bất cứ lúc nào. Dữ liệu đã gửi trước đó vẫn nằm trên máy chủ cho đến khi được xoá.")}</dd>
         <dt>Xoá thế nào</dt>

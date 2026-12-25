@@ -479,6 +479,11 @@
     "xoa-gia-dinh": { "verify_jwt": false },
     "tao-don-hang": { "verify_jwt": false },
     "quan-tri-cap-goi": { "verify_jwt": false },
+    "quan-tri-tai-khoan": { "verify_jwt": false },
+    // Tạo tài khoản mới nên chưa có phiên: hàm tự kiểm tên miền và giới hạn lượt
+    "dang-ky": { "verify_jwt": false },
+    "quen-mat-khau": { "verify_jwt": false },
+    "noi-dung-tra-phi": { "verify_jwt": false },
     // Cổng thanh toán gọi tới, không có phiên người dùng: hàm tự kiểm tra chữ ký HMAC
     "thong-bao-thanh-toan": { "verify_jwt": false }
   },

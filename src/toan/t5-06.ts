@@ -16,13 +16,16 @@ export default boSinh("T5-06", 1000000, {
   },
   3: {
     tuLuanNam: (r) => {
-      const n = r.so(2, 9) * 20, p = r.chon([15, 20, 25, 30, 35, 40, 45, 60]), x = (n * p) / 100;
-      const [de, dv, v] = r.chon([
+      // Mỗi bối cảnh có khoảng số riêng; số phần trăm khác 50 để đáp số không trùng bước đầu
+      const chonSo = (tu: number, den: number, buoc: number, pt: readonly number[]) => r.lap(() => ({ n: r.so(tu / buoc, den / buoc) * buoc, p: r.chon(pt) }), (y) => (y.n * y.p) % 100 === 0);
+      const i = r.so(0, 3), { n, p } = [() => chonSo(20, 45, 1, [40, 45, 55, 60]), () => chonSo(100, 300, 10, [10, 15, 20, 25, 30, 35, 40]), () => chonSo(40, 180, 10, [20, 25, 30, 35, 40, 45, 60]), () => chonSo(40, 200, 10, [20, 25, 30, 35, 40, 45, 60])][i]();
+      const x = (n * p) / 100;
+      const [de, dv, v] = ([
         [`Lớp học có ${n} học sinh, trong đó ${p}% là học sinh nữ. Hỏi lớp học có bao nhiêu học sinh nam?`, "học sinh", "học sinh nữ"],
         [`Một trường có ${n} học sinh lớp Năm. Có ${p}% số học sinh tham gia câu lạc bộ cờ vua. Hỏi có bao nhiêu học sinh không tham gia câu lạc bộ cờ vua?`, "học sinh", "học sinh tham gia"],
         [`Một đàn có ${n} con gà và vịt, trong đó ${p}% là vịt. Hỏi đàn có bao nhiêu con gà?`, "con", "con vịt"],
         [`Vườn nhà bác Hai có ${n} cây ăn quả, trong đó ${p}% là cây cam. Hỏi vườn có bao nhiêu cây ăn quả khác?`, "cây", "cây cam"],
-      ] as const);
+      ] as const)[i];
       return giaiToan(de, n - x, `Tìm ${p}% của ${n} trước, rồi lấy tất cả trừ đi.`, [`${n} : 100 × ${p} = ${x} (${v})`, `${n} − ${x} = ${n - x} (${dv})`], { donVi: dv });
     },
     giamGia: (r) => { const p = r.chon([10, 20, 25, 30, 50]), g = r.so(4, 40) * 20000, hoi = r.co(), v = r.chon(["đôi giày", "chiếc cặp", "bộ xếp hình", "chiếc áo khoác"]); return raSo(r, `Một ${v} giá ${vs(g)} đồng được giảm giá ${p}%. ${hoi ? "Sau khi giảm, giá còn" : "Số tiền được giảm là"} bao nhiêu?`, hoi ? g - (g * p) / 100 : (g * p) / 100, [[hoi ? (g * p) / 100 : g - (g * p) / 100, hoi ? "Đó là số tiền được giảm. Con trừ tiếp nhé." : "Đó là giá sau khi giảm."], [hoi ? g - p * 1000 : p * 1000, `${p}% là một phần của giá tiền, không phải ${p} nghìn đồng.`], [g + (g * p) / 100, "Giảm giá thì giá phải thấp hơn lúc đầu."]], [`Tìm ${p}% của ${vs(g)} trước.`, `${vs(g)} : 100 × ${p} = ${vs((g * p) / 100)} (đồng)`, ...(hoi ? [`${vs(g)} − ${vs((g * p) / 100)} = ${vs(g - (g * p) / 100)} (đồng)`] : ["Đó chính là số tiền được giảm."])], { donVi: "đồng" }); },

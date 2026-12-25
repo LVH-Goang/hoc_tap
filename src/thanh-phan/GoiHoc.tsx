@@ -1,16 +1,14 @@
 /**
  * Thành phần dùng chung cho các màn hình chặng 6 (C13b mục 11 đến 17): viết tiền, ngày, nhãn trạng thái đơn,
- * đếm ngược, khung chờ tải, và tấm khoá "cần gói học" cho màn hình của bé.
+ * đếm ngược, khung chờ tải.
  */
 import { useEffect, useState, type ReactNode } from "react";
-import { Link } from "react-router";
 import type { TrangThaiDon } from "../luu-tru/thanh-toan";
 import { Bt, giu } from "./PhuHuynh";
-import { MAU } from "./Ve";
 import "../trang/thanh-toan.css";
 
-/** Cách liên hệ khi có việc chưa tự xong (đơn chờ kiểm tra, trả rồi mà chưa mở gói). Chủ dự án điền email hỗ trợ vào đây. */
-export const EMAIL_HO_TRO = "";
+/** Cách liên hệ khi có việc chưa tự xong (đơn chờ kiểm tra, trả rồi mà chưa mở gói). Điền ở VITE_EMAIL_HO_TRO trong .env. */
+export const EMAIL_HO_TRO = (import.meta.env.VITE_EMAIL_HO_TRO as string | undefined)?.trim() ?? "";
 
 /** 12000 thành "12 000 đ": dấu cách không ngắt, để số và chữ đ không bị tách dòng */
 export function tien(n: number): string {
@@ -89,29 +87,4 @@ export function LoiTai({ chu, onThuLai }: { chu: string; onThuLai: () => void })
 /** Khung thông tin có tiêu đề nhỏ, dùng cho từng nhóm trong màn hình thanh toán */
 export function Dong({ nhan, children }: { nhan: string; children: ReactNode }) {
   return <div className="tt-dong"><dt>{nhan}</dt><dd>{children}</dd></div>;
-}
-
-// ---------- Tấm khoá cho màn hình của bé ----------
-const KhoaHinh = () => (
-  <svg width="72" height="72" viewBox="0 0 48 48" fill="none" stroke={MAU.muc} strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d="M15 22v-6a9 9 0 0118 0v6" />
-    <rect x="9" y="22" width="30" height="21" rx="5" fill={MAU.sao} />
-    <circle cx="24" cy="31" r="3.200" fill={MAU.muc} /><path d="M24 33v5" />
-  </svg>
-);
-
-/**
- * Hiện thay cho nội dung trả phí khi hết gói. Dùng ở màn hình của bé: không có nút mua, chỉ nhắn bé nhờ người lớn.
- * Tiến độ và báo cáo cũ không bị khoá, nói rõ để phụ huynh yên tâm.
- */
-export function ManKhoaGoi({ tenPhan }: { tenPhan?: string }) {
-  return (
-    <main className="trang giua tt-khoa" data-lop="1">
-      <KhoaHinh />
-      <h1>{tenPhan ? giu(`${tenPhan} cần gói học`) : "Phần này cần gói học"}</h1>
-      <p>Nhờ ba mẹ mở trong góc phụ huynh nhé.</p>
-      <p className="ghi-chu">{giu("Tiến độ của em vẫn còn nguyên. Em vẫn học được các bài miễn phí.")}</p>
-      <Link className="nut chinh to" to="/">Về vườn</Link>
-    </main>
-  );
 }

@@ -70,12 +70,12 @@ const dungCauO = (l: Luot): CauHoi => {
 };
 const cauCua = (l: Luot) => l.cau.map((c) => NGUON[c.maBai].sinhDe(c.hat, c.mucDo, c.mau));
 /** Đặt sẵn một lượt gồm đúng các câu này rồi mở màn làm bài */
-async function moLuotSan(page: Page, ds: CauHoi[], daSai = 0, dau = "a") {
-  await page.goto("/#/vuon");
+async function moLuotSan(page: Page, ds: CauHoi[], daSai = 0) {
+  await page.goto("/vuon");
   const td = tienDoMoi((await docCaiDat(page))[0].beId);
   const cau = ds.map((c) => ({ maBai: c.maBai, mucDo: c.mucDo, mau: c.mau, hat: bam(c.id), vai: "bai-nay" as const }));
   await ghiKho(page, "tienDo", { ...td, luot: { id: "thu", maBai: ds[0].maBai, batDau: "2026-12-18T00:00:00.000Z", cau, ketQua: daSai ? [{ dung: false, sao: false, giay: 5 }] : [], viTri: 0, daSai, hatTuongTu: null, xongCau: false } });
-  await page.goto(`/?${dau}#/bai/${ds[0].maBai}/lam`);
+  await page.goto(`/bai/${ds[0].maBai}/lam`);
   await expect(page.getByRole("img", { name: `Câu 1 trên ${ds.length}` })).toBeVisible();
 }
 
@@ -103,7 +103,7 @@ for (const { may, giong } of [{ may: "chỉ có giọng Việt", giong: [VIET] }
     const ma = "A1-02", t = BAI[ma].tiengAnh!;
     await giaGiong(page, giong);
     await taoBe(page, 1);
-    await page.goto(`/#/bai/${ma}`);
+    await page.goto(`/bai/${ma}`);
     const bao = page.getByText("Máy chưa có giọng Tiếng Anh. Con nhờ người lớn đọc giúp nhé.");
     await buocAnh(page, 1); await expect(bao).toBeVisible();
     await expect(page.getByRole("switch")).toHaveCount(0);
@@ -161,11 +161,10 @@ test("máy không có giọng Tiếng Anh: câu ôn đến hạn cũng không ph
     const [maBai, mucDo, mau] = k.split("|");
     return [k, { maBai, mucDo: Number(mucDo), mau, bac: 0, ngayOn: mucNghe.includes(k) ? "2026-01-01" : "2026-02-01" }];
   }));
-  let n = 0;
   for (const b of baiCuaLop(1, "tieng-anh")) {
-    await page.goto("/#/vuon");
+    await page.goto("/vuon");
     await ghiKho(page, "tienDo", { ...tienDoMoi(beId), on });
-    await page.goto(`/?${n++}#/bai/${b.ma}/lam`);
+    await page.goto(`/bai/${b.ma}/lam`);
     await expect(page.getByRole("img", { name: "Câu 1 trên 10" })).toBeVisible();
     const l = await doiLuot(page, (x) => x.maBai === b.ma);
     expect(l.cau.filter((c) => c.vai === "on").length, "phải có câu ôn thì phép thử mới có nghĩa").toBe(2);
@@ -178,7 +177,7 @@ test("máy không có giọng Tiếng Anh: câu ôn đến hạn cũng không ph
 test("trình duyệt không trả giọng nào: đợi rồi lập lượt không có câu nghe", async ({ page }) => {
   await giaGiong(page, []);
   await taoBe(page, 1);
-  await page.goto("/#/bai/A1-01/lam");
+  await page.goto("/bai/A1-01/lam");
   await expect(page.getByRole("img", { name: "Câu 1 trên 10" })).toBeVisible();
   expect(cauCua(await doiLuot(page, (x) => x.maBai === "A1-01")).filter((c) => c.doc)).toEqual([]);
   expect(await daDoc(page)).toEqual([]);
@@ -186,7 +185,7 @@ test("trình duyệt không trả giọng nào: đợi rồi lập lượt khôn
 
 /** Góc phụ huynh, qua cổng chọn số */
 async function vaoGoc(page: Page) {
-  await page.goto("/#/");
+  await page.goto("/");
   await page.getByRole("link", { name: "Phụ huynh" }).click();
   await moCong(page);
   await expect(page.getByRole("heading", { name: "Góc phụ huynh" })).toBeVisible();
@@ -256,7 +255,7 @@ test("máy có giọng Anh: các lượt tự lập có câu nghe", async ({ pag
   await taoBe(page, 1);
   let tong = 0;
   for (const b of baiCuaLop(1, "tieng-anh")) {
-    await page.goto(`/#/bai/${b.ma}/lam`);
+    await page.goto(`/bai/${b.ma}/lam`);
     await expect(page.getByRole("img", { name: "Câu 1 trên 10" })).toBeVisible();
     tong += cauCua(await doiLuot(page, (x) => x.maBai === b.ma)).filter((c) => c.doc).length;
   }
@@ -351,17 +350,17 @@ for (const { ten, cach, ma } of [{ ten: "chỉ bằng bàn phím", cach: "phim" 
     const t = BAI[ma].tiengAnh!;
     await giaGiong(page, [VIET, ANH]);
     if (cach === "phim") {
-      await page.goto("/#/be-moi");
+      await page.goto("/be-moi");
       await tabToi(page, page.getByRole("group", { name: "Con học lớp mấy?" }).getByRole("radio").first());
       await page.keyboard.press("Space");
       await bamPhim(page, nut(page, "Vào vườn"));
-      await page.waitForURL(/#\/vuon/);
+      await page.waitForURL(/\/vuon/);
       await bamPhim(page, page.getByRole("group", { name: "Chọn môn" }).getByRole("button", { name: "Tiếng Anh", exact: true }));
       for (let n = await page.locator("button.luong").count(); n > 0; n--) await bamPhim(page, page.locator('button.luong[aria-expanded="false"]').first());
       await bamPhim(page, page.getByRole("link", { name: new RegExp(`^${thoat(BAI[ma].ten)}`) }));
     } else {
       await taoBe(page, 1);
-      await page.goto(`/#/bai/${ma}`);
+      await page.goto(`/bai/${ma}`);
     }
 
     await buocAnh(page, 1);
@@ -466,7 +465,7 @@ for (const b of baiCuaLop(1, "tieng-anh")) test(`không tràn ngang ở 360, 768
   const t = b.tiengAnh!;
   await giaGiong(page, [VIET, ANH]);
   await taoBe(page, 1);
-  await page.goto(`/#/bai/${b.ma}`);
+  await page.goto(`/bai/${b.ma}`);
   await buocAnh(page, 1); await soat("bước 1");
   await nut(page, "Tiếp").click();
   await buocAnh(page, 2);
@@ -491,9 +490,8 @@ for (const b of baiCuaLop(1, "tieng-anh")) test(`không tràn ngang ở 360, 768
     const cu = daiNhat.get(c.mau);
     if (!cu || chuCua(c) > chuCua(cu)) daiNhat.set(c.mau, c);
   }
-  let n = 0;
   for (const c of daiNhat.values()) for (const daSai of [0, 2]) {
-    await moLuotSan(page, [c], daSai, String(n++));
+    await moLuotSan(page, [c], daSai);
     if (daSai) await expect(page.getByText("Cùng xem cách làm")).toBeVisible();
     await soat(`${c.id}${daSai ? " lời giải" : ""}`);
   }
@@ -507,7 +505,7 @@ for (const lop of [1, 2, 3, 4, 5] as const) test(`thẻ từ lớp ${lop}: hình
   await taoBe(page, lop);
   const loi: string[] = [];
   for (const b of baiCuaLop(lop, "tieng-anh")) {
-    await page.goto(`/#/bai/${b.ma}`);
+    await page.goto(`/bai/${b.ma}`);
     await buocAnh(page, 1);
     await expect(page.getByText(b.ten, { exact: true }).first()).toBeVisible();
     for (const width of [360, 390, 1280]) {

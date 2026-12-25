@@ -228,7 +228,7 @@ export function MaQR({ noiDung, nhan, co = 240 }: { noiDung: string; nhan: strin
   return (
     <svg className="ma-qr" width={co} height={co} viewBox={`0 0 ${n + 2 * le} ${n + 2 * le}`} role="img" aria-label={nhan} shapeRendering="crispEdges">
       <rect width={n + 2 * le} height={n + 2 * le} fill="#FFFFFF" />
-      <path d={d} fill="#17324D" />
+      <path d={d} fill="#16211D" />
     </svg>
   );
 }

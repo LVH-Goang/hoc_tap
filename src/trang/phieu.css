@@ -1,32 +1,59 @@
 /* Phiếu bài tập A4: điều khiển trên màn hình, tờ giấy xem trước và kiểu in */
-.phieu-bt { max-width: 860px; }
-.phieu-chon-loc { display: flex; flex-direction: column; gap: var(--c3); background: var(--nen); border-radius: 22px; padding: var(--c2); }
-.phieu-chon-loc legend { font-weight: 800; margin-bottom: 8px; }
-.phieu-hang { display: flex; flex-wrap: wrap; gap: 8px; }
-.phieu-o { position: relative; flex: 1 1 52px; max-width: 110px; }
+.phieu-chon-loc { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; }
+.phieu-lop, .phieu-ds-bai, .phieu-chot { min-width: 0; padding: clamp(16px, 1.8vw, 28px); background: var(--the); border: 1px solid var(--vien); border-radius: var(--goc); }
+.phieu-chot { display: flex; flex-direction: column; gap: 16px; }
+.phieu-chot .nut { width: 100%; }
+/* legend nổi lên viền của fieldset, nên thả trôi để nằm trong thẻ */
+.phieu-chon-loc legend { float: left; width: 100%; margin-bottom: 14px; padding: 0; font-size: 21px; font-weight: 800; color: var(--la); }
+.phieu-chon-loc legend + * { clear: both; }
+.phieu-hang { display: flex; flex-wrap: wrap; gap: 10px; }
+.phieu-o { position: relative; flex: 1 1 52px; max-width: 96px; }
 .phieu-o input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.phieu-o span { display: grid; place-items: center; min-height: 52px; border: 2.5px solid var(--vien); border-radius: var(--bo); font-weight: 800; }
-.phieu-o input:checked + span { border-color: var(--muc); background: var(--sao-nhat); box-shadow: inset 0 0 0 2px var(--muc); }
+.phieu-o span { display: grid; place-items: center; min-height: 50px; border: 1.5px solid var(--vien-dam); border-radius: 40px; background: var(--the); font-weight: 700; }
+.phieu-o:hover span { background: #F1EFE2; }
+.phieu-o input:checked + span { border-color: var(--muc); background: var(--muc); color: #fff; }
 .phieu-o input:focus-visible + span { outline: 4px solid var(--muc); outline-offset: 3px; }
-.phieu-mon { border: 2.5px solid var(--vien); border-radius: var(--bo); padding: 0 12px; }
-.phieu-mon + .phieu-mon { margin-top: 10px; }
-.phieu-mon summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; cursor: pointer; }
-.phieu-mon[open] { padding-bottom: 12px; }
-.phieu-chu-de { font-weight: 600; color: var(--dat); margin-top: 10px; }
-.phieu-bai { display: flex; align-items: center; gap: 12px; min-height: 48px; cursor: pointer; }
+.phieu-mon { clear: both; border-top: 1px solid var(--vien); }
+.phieu-mon summary { display: flex; align-items: center; gap: 12px; min-height: 60px; cursor: pointer; list-style: none; }
+.phieu-mon summary::-webkit-details-marker { display: none; }
+.phieu-mon summary b { flex: 1; font-size: 1.1em; }
+.phieu-mon summary span { color: var(--chu-phu); }
+.phieu-mon summary::after { content: ""; width: 10px; height: 10px; margin: 0 6px; border: solid var(--la); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) translate(-3px, -3px); }
+.phieu-mon[open] summary::after { transform: rotate(-135deg) translate(-3px, -3px); }
+.phieu-mon[open] { padding-bottom: 20px; }
+.phieu-bt .phieu-mon > .nut.phu { min-height: 46px; padding: 6px 20px; border: 1.5px solid var(--vien-dam); text-decoration: none; font-size: 1em; }
+.phieu-bt .phieu-mon > .nut.phu:hover { background: var(--la-nhat); }
+.phieu-khong-in { margin-top: 12px; color: var(--chu-phu); font-size: 16px; }
+.phieu-cac-chu-de { columns: 2 340px; column-gap: 32px; margin-top: 6px; }
+.phieu-cac-chu-de > div { break-inside: avoid; padding-top: 14px; }
+.phieu-chu-de { font-weight: 700; color: var(--la); padding-bottom: 4px; }
+.phieu-bai { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 0; cursor: pointer; }
+.phieu-bai + .phieu-bai { border-top: 1px solid var(--vien); }
+.phieu-bai[data-khong-in] { cursor: default; color: var(--chu-phu); }
 .phieu-bai > span { flex: 1; min-width: 0; }
-.phieu-nhan { flex: none; border: 2px dashed var(--muc); border-radius: 8px; padding: 0 8px; font-size: .8em; font-style: normal; font-weight: 600; white-space: nowrap; }
+.phieu-bai small { display: block; font-size: 15px; color: var(--chu-phu); }
+.phieu-nhan { flex: none; border-radius: 20px; padding: 1px 12px; background: var(--vang); font-size: 15px; font-style: normal; font-weight: 600; white-space: nowrap; }
 .phieu-bai input { width: 24px; height: 24px; flex: none; margin: 0; accent-color: var(--la); }
-.phieu-bao { background: var(--sao-nhat); border: 2px solid var(--sao); border-radius: var(--bo); padding: 10px var(--c2); }
-.phieu-chon-loc .nut:not(.chinh, .phu) { background: var(--nen); }
-.phieu-ket-qua { display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 12px; }
+.phieu-bao { background: var(--vang); border-radius: 14px; padding: 12px 16px; text-wrap: pretty; }
+.phieu-ket-qua { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; scroll-margin-top: 84px; padding: 16px clamp(16px, 1.8vw, 28px); background: var(--la-nhat); border-radius: var(--goc); }
+.phieu-ket-qua > p:not(.phieu-bao) { flex: 1 1 220px; font-weight: 600; }
+.phieu-ket-qua > .phieu-bao { flex: 1 1 100%; }
+.phieu-ket-qua .nut { min-width: 180px; }
 .phieu-ket-qua:focus { outline: none; }
+/* Màn rộng: danh sách bài là cột lớn, số câu và nút tạo phiếu dính bên phải */
+@media screen and (min-width: 860px) {
+  .phieu-chon-loc { grid-template-columns: minmax(0, 1fr) clamp(270px, 24vw, 340px); align-items: start; }
+  .phieu-lop, .phieu-ds-bai { grid-column: 1; }
+  .phieu-chot { grid-column: 2; grid-row: 1 / span 2; position: sticky; top: 92px; }
+  .phieu-chot .phieu-o { flex-basis: calc(50% - 10px); max-width: none; }
+}
 
 /* Tờ giấy */
 .phieu-xem { display: flex; flex-direction: column; gap: var(--c3); }
 .phieu-to { width: 100%; max-width: 210mm; margin: 0 auto; background: #fff; border: 2px solid var(--muc); border-radius: 6px; padding: var(--c3) var(--c2); font-size: 12.5pt; overflow-wrap: break-word; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 .phieu-to:is([data-lop="1"], [data-lop="2"]) { font-size: 15pt; }
-.phieu-to h2 { font-size: 1.35em; }
+.phieu-to { --vien-dam: var(--muc); }
+.phieu-to h2 { font-size: 1.35em; color: var(--muc); }
 .phieu-to h3 { font-size: 1em; font-weight: 800; margin: 0; }
 .phieu-dau { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; border-bottom: 2px solid var(--muc); padding-bottom: 8px; }
 .phieu-ban-thu { border: 2px dashed var(--muc); border-radius: 8px; padding: 2px 12px; font-weight: 800; white-space: nowrap; }
@@ -87,20 +114,20 @@
   body:has(.phieu-bt) #goc { display: block; min-height: 0; }
   body:has(.phieu-bt) .thong-bao, .phieu-bt .phieu-an { display: none !important; }
   main.phieu-bt, main.phieu-bt[data-lop] { display: block; max-width: none; margin: 0; padding: 0; }
+  /* Khung có cột mục của góc phụ huynh cũng trả về dạng khối, bỏ đệm */
+  .ph-khung:has(.phieu-bt) { display: block; padding: 0; }
+  .ph-khung:has(.phieu-bt) > .ph-muc { display: none; }
+  .ph-khung > main.phieu-bt.phieu-bt { display: block; max-width: none; margin: 0; padding: 0; }
   .phieu-xem { display: block; }
   .phieu-to { max-width: none; margin: 0; border: 0; border-radius: 0; padding: 0; }
   .phieu-dap-an { break-before: page; }
   .phieu-dau, .phieu-ten, .phieu-doc h3 { break-after: avoid; }
 }
 
-/* Màn chọn phiếu: cùng kiểu với góc phụ huynh. Lúc in, đầu trang và khung chọn đều ẩn. */
-.phieu-bt > .dau-ph { align-items: center; justify-content: center; }
-.phieu-bt > .dau-ph h1 { color: var(--la); font-size: 1.5em; }
-.phieu-bt > .dau-ph h1:focus { outline: none; }
 @media screen {
-  .phieu-chon-loc { border: 2px solid var(--muc); box-shadow: 0 12px 28px rgb(23 50 77 / .12); }
-  .phieu-to { box-shadow: 0 12px 28px rgb(23 50 77 / .12); }
+  .phieu-to { border: 1px solid var(--vien); box-shadow: 0 2px 10px rgb(22 33 29 / .08); }
 }
+@media screen and (min-width: 700px) { .phieu-to { padding: 14mm; } }
 @media screen and (max-width: 560px) {
   .phieu-ten i { flex-basis: calc(100% - 7em); }
   .phieu-ten i.ngan { flex: 1 1 calc(100% - 4em); }

@@ -1,8 +1,9 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import type { KhoDuLieu } from "../src/luu-tru/kho";
-import { datLaiPinBangMa, datPin, daDatPin, kiemTraPin, laPinHopLe, SO_LAN_SAI_TOI_DA, THOI_GIAN_KHOA } from "../src/luu-tru/pin";
+import { boPinDenHan, CHO_BO_PIN, datLaiPinBangMa, datPin, daDatPin, kiemTraPin, xinBoPin, laPinHopLe, SO_LAN_SAI_TOI_DA, THOI_GIAN_KHOA } from "../src/luu-tru/pin";
 import { tienDoMoi } from "../src/luu-tru/kieu-luu";
-import { demOnTheoMon, moLuotOn, mucOnDenHan, sangCau, taoLuotOn } from "../src/luyen-tap/luot";
+import { demOnTheoMon, ghiTraLoi, luotOnDo, moLuot, moLuotOn, mucOnDenHan, sangCau, taoLuotOn } from "../src/luyen-tap/luot";
+import { NGUON } from "../src/luyen-tap/nguon";
 import { BO_SINH } from "../src/toan";
 import { khoaOn } from "../src/luyen-tap/lich-on";
 
@@ -65,5 +66,67 @@ describe("lượt ôn", () => {
     expect(l.loai).toBe("on"); expect(l.cau.length).toBeLessThanOrEqual(10);
     const td2 = sangCau({ ...td, luot: { ...l, ketQua: l.cau.map(() => ({ dung: true, giay: 5, lanSai: 0 })) as never, viTri: l.cau.length - 1 } }, new Date(2026, 11, 20));
     expect(Object.keys(td2.bai)).toEqual([]);
+  });
+});
+
+describe("mất cả PIN lẫn mã khôi phục", () => {
+  it("xin bỏ PIN: chưa đủ giờ thì PIN còn, đủ giờ thì đặt được PIN mới; xin lại không kéo dài giờ chờ", async () => {
+    const k = khoGia(), t0 = 5_000_000; await datPin(k, "1111");
+    expect(await boPinDenHan(k, t0 + CHO_BO_PIN * 9)).toBe(false); // chưa xin thì không bao giờ tự bỏ
+    expect(await xinBoPin(k, t0)).toBe(t0 + CHO_BO_PIN);
+    expect(await xinBoPin(k, t0 + 1000)).toBe(t0 + CHO_BO_PIN);
+    expect(await boPinDenHan(k, t0 + CHO_BO_PIN - 1)).toBe(false); expect(await daDatPin(k)).toBe(true);
+    expect(await boPinDenHan(k, t0 + CHO_BO_PIN)).toBe(true); expect(await daDatPin(k)).toBe(false);
+    expect((await datPin(k, "2468")).ok).toBe(true);
+    expect(await boPinDenHan(k, t0 + CHO_BO_PIN * 9)).toBe(false); // PIN mới không bị yêu cầu cũ xoá mất
+  });
+  it("bé tự bấm xin bỏ: phụ huynh nhập đúng PIN thì yêu cầu bị huỷ và được báo", async () => {
+    const k = khoGia(), t0 = 5_000_000; await datPin(k, "2468"); await xinBoPin(k, t0);
+    expect(await kiemTraPin(k, "2468", t0 + 1000)).toEqual({ trangThai: "dung", daHuyXinBo: true });
+    expect(await boPinDenHan(k, t0 + CHO_BO_PIN)).toBe(false);
+  });
+});
+
+describe("mở web qua http trong mạng nhà (không có crypto.subtle)", () => {
+  afterEach(() => vi.unstubAllGlobals());
+  it("vẫn đặt và kiểm tra được PIN, vẫn không lưu PIN dạng chữ", async () => {
+    vi.stubGlobal("crypto", { getRandomValues: <T extends ArrayBufferView>(a: T) => { const b = a as unknown as Uint8Array; for (let i = 0; i < b.length; i++) b[i] = i * 7 + 3; return a; } });
+    const k = khoGia(), r = await datPin(k, "2468"); if (!r.ok) throw new Error("phải đặt được");
+    expect((await kiemTraPin(k, "2468")).trangThai).toBe("dung"); expect((await kiemTraPin(k, "2469")).trangThai).toBe("sai");
+    expect(await k.docCaiDat("pinPhuHuynh")).not.toContain("2468");
+    expect((await datLaiPinBangMa(k, r.maKhoiPhuc, "1357")).ok).toBe(true);
+  });
+});
+
+describe("lượt ôn không đè lượt bài đang dở", () => {
+  const luc = new Date(2026, 11, 20, 9), H = "2026-12-01";
+  const muc = (maBai: string, k = 0) => ({ maBai, mucDo: 1 as const, mau: Object.keys(BO_SINH[maBai].mau[1])[k], bac: 0, ngayOn: H });
+  const gieo = (...ds: ReturnType<typeof muc>[]) => ({ ...tienDoMoi("u"), on: Object.fromEntries(ds.map((m) => [khoaOn(m), m])) });
+
+  it("nghỉ bài, ôn (câu đầu cùng bài), rồi mở bài khác: cả lượt bài lẫn lượt ôn đều còn", () => {
+    let td = moLuot(gieo(muc("T3-01"), muc("T3-02")), "T3-01", 3, 1, luc);
+    td = ghiTraLoi(td, true, 5, luc); const luotBai = td.luot!;
+    td = moLuotOn(td, 3, 2, luc); expect(td.luot!.maBai).toBe("T3-01");
+    td = ghiTraLoi(td, true, 5, luc); const luotOn = td.luot!;
+    td = moLuot(td, "T3-05", 3, 3, luc);
+    expect(td.luotDo["T3-01"]).toEqual(luotBai); expect(luotOnDo(td)).toEqual(luotOn);
+    expect(moLuot(td, "T3-01", 3, 4, luc).luot).toEqual(luotBai);
+    expect(moLuotOn(td, 3, 4, luc).luot).toEqual(luotOn);
+  });
+  it("đang ôn mà mở chính bài của câu đầu thì được lượt của bài", () => {
+    let td = moLuotOn(gieo(muc("T3-01")), 3, 1, luc); td = ghiTraLoi(td, false, 5, luc);
+    const sau = moLuot(td, "T3-01", 3, 2, luc);
+    expect(sau.luot!.loai).toBeUndefined(); expect(sau.luot!.cau).toHaveLength(10); expect(luotOnDo(sau)).toEqual(td.luot);
+  });
+  it("đang ôn dở Toán mà chọn Tiếng Việt thì mở đúng Tiếng Việt", () => {
+    const v = Object.values(NGUON).find((b) => b.ma.startsWith("V3"))!, mucDo = ([1, 2, 3] as const).find((m) => Object.keys(v.mau[m]).length)!;
+    const mv = { maBai: v.ma, mucDo, mau: Object.keys(v.mau[mucDo])[0], bac: 0, ngayOn: H }, td0 = gieo(muc("T3-01"));
+    let td = moLuotOn({ ...td0, on: { ...td0.on, [khoaOn(mv)]: mv } }, 3, 1, luc, false, "T"); td = ghiTraLoi(td, false, 5, luc);
+    expect(moLuotOn(td, 3, 2, luc, false, "V").luot!.cau.every((c) => c.maBai[0] === "V")).toBe(true);
+    expect(moLuotOn(td, 3, 2, luc, false, "T")).toBe(td);
+  });
+  it("nhiều hơn 10 mục đến hạn thì lượt vẫn chỉ 10 câu", () => {
+    const ds = Object.keys(BO_SINH).filter((m) => m.startsWith("T3-")).slice(0, 12).map((m) => muc(m)); expect(ds).toHaveLength(12);
+    expect(moLuotOn(gieo(...ds), 3, 1, luc).luot!.cau).toHaveLength(10);
   });
 });

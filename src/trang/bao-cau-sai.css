@@ -1,0 +1,14 @@
+/* Phụ huynh báo câu sai: câu bên trái, phần trả lời bên phải khi màn rộng. Phần chữa câu dùng lại của đề kiểm tra. */
+.nut-bao-cau { display: inline-flex; align-items: center; gap: 8px; align-self: flex-start; justify-self: start; min-height: 44px; font-size: 16px; color: var(--chu-phu); text-decoration: underline; text-underline-offset: 3px; }
+.nut-bao-cau:hover { color: var(--la); }
+.nut-bao-cau svg { flex: none; }
+.bcs fieldset { display: grid; gap: 10px; margin: 0; padding: 0; border: 0; min-width: 0; }
+.bcs-y { display: flex; align-items: center; gap: 14px; min-height: 56px; padding: 8px 18px; border: 1.5px solid var(--vien); border-radius: 18px; cursor: pointer; }
+.bcs-y input { flex: none; width: 22px; height: 22px; accent-color: var(--la); }
+.bcs-y:hover { background: #F6F4E8; }
+.bcs-y:has(:checked) { border-color: var(--la); background: var(--la-nhat); font-weight: 600; }
+.bcs-y:has(:focus-visible) { outline: 3px solid var(--la); outline-offset: 2px; }
+.bcs-y input:focus-visible { outline: none; }
+.bcs-cau { align-content: start; }
+.bcs-dau { display: grid; place-items: center; width: 60px; height: 60px; border-radius: 20px; background: var(--la-nhat); color: var(--la-dam); }
+@media (min-width: 760px) { .phu-huynh.bcs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; align-content: start; } .phu-huynh.bcs > header { grid-column: 1 / -1; } }

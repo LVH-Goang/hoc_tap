@@ -14,7 +14,10 @@ ban-luu/
 .env.*.local
 supabase/.temp
 supabase/functions/.env
+# Sinh lại khi build bản bán gói, hoặc bằng npm run tao-noi-dung-tra-phi
+supabase/functions/noi-dung-tra-phi/goi.json
 dist-1b
+dist-thu
 
 # File xuất cho giáo viên duyệt, sinh lại bằng npm run kiem-tra-noi-dung
 duyet-noi-dung.csv

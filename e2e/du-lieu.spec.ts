@@ -6,20 +6,22 @@ import { cauDangLam, dienTraLoi, docCaiDat, docKho, ghiKho, taoBe } from "./chun
 
 test("hai bé trên một máy không lẫn dữ liệu", async ({ page }) => {
   await taoBe(page, 1, "Bi");
-  await page.goto("/#/bai/T1-04/lam");
+  await page.goto("/bai/T1-04/lam");
   await dienTraLoi(page, await cauDangLam(page), true); await page.waitForTimeout(1600);
   await page.getByRole("button", { name: "Trả lời" }).click(); await expect(page.getByText("Đúng rồi!")).toBeVisible();
-  await taoBe(page, 5, "Na"); await page.goto("/#/bai/T5-02/lam"); await dienTraLoi(page, await cauDangLam(page), false); await page.getByRole("button", { name: "Trả lời" }).click(); await expect(page.getByText("Thử lại nhé")).toBeVisible(); await page.goto("/#/vuon");
+  await taoBe(page, 5, "Na"); await page.goto("/bai/T5-02/lam"); await dienTraLoi(page, await cauDangLam(page), false); await page.getByRole("button", { name: "Trả lời" }).click(); await expect(page.getByText("Thử lại nhé")).toBeVisible();
+  // goto là tải lại trang: chờ kho ghi xong như ca dưới
+  await expect.poll(async () => (await docKho(page)).filter((t) => t.luot?.daSai === 1 || t.sao === 1).length).toBe(2); await page.goto("/vuon");
   await expect(page.getByRole("heading", { name: "Vườn Toán lớp 5" })).toBeVisible();
   await expect(page.getByLabel("0 sao")).toBeVisible(); await expect(page.getByText("Hôm nay: 1/10 câu")).toBeVisible();
-  await page.goto("/#/"); await page.getByRole("button", { name: /Bi/ }).click();
+  await page.goto("/"); await page.getByRole("button", { name: /Bi/ }).click();
   await expect(page.getByRole("heading", { name: "Vườn Toán lớp 1" })).toBeVisible();
   await expect(page.getByLabel("1 sao")).toBeVisible(); await expect(page.getByText("Hôm nay: 1/10 câu")).toBeVisible();
   const td = await docKho(page); expect(td.map((t) => t.sao).sort()).toEqual([0, 1]); expect(new Set(td.map((t) => t.beId)).size).toBe(2);
 });
 
 test("tải lại trang giữa lượt vẫn tiếp tục đúng câu, đúng số lần đã sai", async ({ page }) => {
-  await taoBe(page, 3); await page.goto("/#/bai/T3-10/lam");
+  await taoBe(page, 3); await page.goto("/bai/T3-10/lam");
   for (let i = 0; i < 2; i++) { await dienTraLoi(page, await cauDangLam(page), true); await page.getByRole("button", { name: "Trả lời" }).click(); await page.waitForTimeout(400); await page.getByRole("button", { name: "Câu tiếp" }).click(); }
   const c = await cauDangLam(page); await dienTraLoi(page, c, false); await page.getByRole("button", { name: "Trả lời" }).click(); await expect(page.getByText("Thử lại nhé")).toBeVisible();
   // Màn hình đổi ngay, kho ghi sau vài mili giây: chờ kho ghi xong rồi mới tải lại (bé thật không bấm F5 nhanh vậy)
@@ -57,7 +59,7 @@ test("trình duyệt chặn lưu: vẫn học được và có báo phụ huynh"
 });
 
 test("ổ đĩa đầy giữa chừng: không mất câu đang làm, có báo", async ({ page }) => {
-  await taoBe(page, 1); await page.goto("/#/bai/T1-04/lam"); const c = await cauDangLam(page);
+  await taoBe(page, 1); await page.goto("/bai/T1-04/lam"); const c = await cauDangLam(page);
   await page.evaluate(() => { IDBObjectStore.prototype.put = () => { throw new DOMException("đầy", "QuotaExceededError"); }; });
   await dienTraLoi(page, c, true); await page.getByRole("button", { name: "Trả lời" }).click();
   await expect(page.getByText("Đúng rồi!")).toBeVisible(); await expect(page.getByText("Máy này chưa lưu được tiến độ.")).toBeVisible();
@@ -66,9 +68,9 @@ test("ổ đĩa đầy giữa chừng: không mất câu đang làm, có báo", 
 
 /** Đưa bé vào đúng một câu, giữ nguyên phần còn lại của lượt */
 async function datCau(page: Page, ma: string, mucDo: 1 | 2 | 3, mau: string) {
-  await page.goto("/#/vuon"); const [{ beId }] = await docCaiDat(page);
+  await page.goto("/vuon"); const [{ beId }] = await docCaiDat(page);
   await ghiKho(page, "tienDo", { ...tienDoMoi(beId), luot: { id: "thu", maBai: ma, batDau: "2026-12-16T00:00:00Z", cau: [{ maBai: ma, mucDo, mau, hat: 11, vai: "bai-nay" }], ketQua: [], viTri: 0, daSai: 0, hatTuongTu: null } });
-  await page.goto(`/?thu#/bai/${ma}/lam`); await page.waitForSelector(".khung-bai");
+  await page.goto(`/bai/${ma}/lam`); await page.waitForSelector(".khung-bai");
 }
 const timMau = (hop: (c: CauHoi) => boolean) => { for (const b of Object.values(BO_SINH)) for (const m of [1, 2, 3] as const) for (const mau of Object.keys(b.mau[m])) if (hop(b.sinhDe(11, m, mau))) return [b.ma, m, mau] as const; throw new Error("không có mẫu nào hợp"); };
 
@@ -91,16 +93,16 @@ test("điền phân số sai rồi bấm phím số trên màn hình: số vào 
 });
 
 test("đang dở bài này mà mở bài khác: quay lại vẫn làm tiếp đúng câu", async ({ page }) => {
-  await taoBe(page, 3); await page.goto("/#/bai/T3-10/lam");
+  await taoBe(page, 3); await page.goto("/bai/T3-10/lam");
   for (let i = 0; i < 2; i++) { await dienTraLoi(page, await cauDangLam(page), true); await page.getByRole("button", { name: "Trả lời" }).click(); await page.waitForTimeout(400); await page.getByRole("button", { name: "Câu tiếp" }).click(); }
   const c = await cauDangLam(page);
-  await page.goto("/#/bai/T3-04/lam"); await expect(page.getByRole("img", { name: "Câu 1 trên 10" })).toBeVisible();
-  await page.goto("/#/bai/T3-10/lam"); await expect(page.getByRole("img", { name: "Câu 3 trên 10" })).toBeVisible();
+  await page.goto("/bai/T3-04/lam"); await expect(page.getByRole("img", { name: "Câu 1 trên 10" })).toBeVisible();
+  await page.goto("/bai/T3-10/lam"); await expect(page.getByRole("img", { name: "Câu 3 trên 10" })).toBeVisible();
   await expect.poll(() => cauDangLam(page)).toEqual(c);
 });
 
 test("trả lời đúng sau khi sai rồi tải lại trang: không bắt làm lại", async ({ page }) => {
-  await taoBe(page, 3); await page.goto("/#/bai/T3-10/lam"); const c = await cauDangLam(page);
+  await taoBe(page, 3); await page.goto("/bai/T3-10/lam"); const c = await cauDangLam(page);
   await dienTraLoi(page, c, false); await page.getByRole("button", { name: "Trả lời" }).click(); await expect(page.getByText("Thử lại nhé")).toBeVisible();
   await dienTraLoi(page, c, true); await page.getByRole("button", { name: "Trả lời" }).click(); await expect(page.getByText("Con sửa được rồi!")).toBeVisible();
   await page.waitForTimeout(1600); // kho ghi sau khi màn hình đổi; bé thật không bấm F5 ngay lúc đó
@@ -108,8 +110,8 @@ test("trả lời đúng sau khi sai rồi tải lại trang: không bắt làm 
 });
 
 test("mở hai tab cùng một bé: tab cũ không ghi đè việc vừa làm ở tab kia", async ({ page, context }) => {
-  await taoBe(page, 3); const hai = await context.newPage(); await hai.goto("/#/bai/T3-10/lam");
+  await taoBe(page, 3); const hai = await context.newPage(); await hai.goto("/bai/T3-10/lam");
   for (let i = 0; i < 2; i++) { await expect(hai.getByRole("img", { name: `Câu ${i + 1} trên 10` })).toBeVisible(); await dienTraLoi(hai, await cauDangLam(hai), true); await hai.waitForTimeout(1600); await hai.getByRole("button", { name: "Trả lời" }).click(); await hai.waitForTimeout(400); await hai.getByRole("button", { name: "Câu tiếp" }).click(); }
   await page.bringToFront(); await page.evaluate(() => dispatchEvent(new Event("focus"))); await expect(page.getByLabel("2 sao")).toBeVisible();
-  await page.goto("/#/bai/T3-10/lam"); await expect(page.getByRole("img", { name: "Câu 3 trên 10" })).toBeVisible();
+  await page.goto("/bai/T3-10/lam"); await expect(page.getByRole("img", { name: "Câu 3 trên 10" })).toBeVisible();
 });

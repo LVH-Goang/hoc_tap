@@ -1,21 +1,12 @@
 import { test, type Page } from "@playwright/test";
-import { dangODauCong, moCong } from "./chung";
+import { dangODauCong, giaLap, moCong } from "./chung";
 
 // Chụp 7 màn hình chặng 6 vào anh-chup/ để xem bằng mắt. Cần bản build có VITE_THANH_TOAN_GIA_LAP=1 (node scripts/build-gia-lap.mjs).
 // Chạy riêng: CHUP=1 node scripts/chay-playwright.mjs test chup-chang-6
 test.skip(!process.env.CHUP, "chỉ chạy khi cần chụp ảnh");
 
-/** Lấy dịch vụ giả lập (có giaLapCongTra, tuaThoiGian) từ props của NguonThanhToan trong cây React: chỉ test dùng, không sửa mã web */
-const GIA_LAP = `(() => {
-  const m = document.querySelector("main") ?? document.body;
-  const k = Object.keys(m).find((x) => x.startsWith("__reactFiber$"));
-  for (let f = m[k]; f; f = f.return) if (f.memoizedProps && f.memoizedProps.giaLapCongTra) return f.memoizedProps;
-  return null;
-})()`;
-const giaLap = (page: Page, ham: string) => page.evaluate(`(() => { const g = ${GIA_LAP}; ${ham} })()`);
-
 async function di(page: Page, hash: string) {
-  await page.evaluate((h) => { location.hash = h; }, hash);
+  await page.evaluate((h) => { history.pushState(null, "", h); dispatchEvent(new PopStateEvent("popstate")); }, hash);
   await page.waitForTimeout(500);
   if (await dangODauCong(page)) await moCong(page);
   await page.waitForTimeout(500);
@@ -27,7 +18,7 @@ for (const rong of [360, 390, 768, 1280]) test(`chụp chặng 6 ở ${rong}px`,
   await page.setViewportSize({ width: rong, height: rong === 1280 ? 800 : rong === 768 ? 1024 : 800 });
   const chup = async (ten: string) => { await page.evaluate(() => document.fonts.ready); await page.screenshot({ path: `anh-chup/c6-${rong}-${ten}.png`, fullPage: true }); };
 
-  await page.goto("/#/goi"); await page.waitForTimeout(800);
+  await page.goto("/goi"); await page.waitForTimeout(800);
   if (await dangODauCong(page)) await moCong(page);
   await page.getByText("Gói tháng").first().waitFor();
   await chup("1-goi-chua-mua");
@@ -42,9 +33,9 @@ for (const rong of [360, 390, 768, 1280]) test(`chụp chặng 6 ở ${rong}px`,
   // Mã QR
   await di(page, "/goi"); await page.getByText("Gói tháng").first().waitFor();
   await page.getByRole("button", { name: /Trả bằng mã QR/ }).click();
-  await page.waitForURL(/#\/thanh-toan\/[^/]+$/); await page.waitForTimeout(600);
+  await page.waitForURL(/\/thanh-toan\/[^/]+$/); await page.waitForTimeout(600);
   await chup("2-qr");
-  const donId = await page.evaluate(() => location.hash.split("/").pop()!);
+  const donId = await page.evaluate(() => location.pathname.split("/").pop()!);
   await page.clock.fastForward(14 * 60_000); await page.waitForTimeout(300); await chup("2b-qr-sap-het");
   // Mất mạng: mô phỏng lỗi hỏi trạng thái
   await giaLap(page, `g.thanhToan.__t = g.thanhToan.trangThaiDon; g.thanhToan.trangThaiDon = async () => ({ ok: false, loi: { ma: "LOI_MAY_CHU", thongBao: "x", thuLai: true } });`);
@@ -57,14 +48,14 @@ for (const rong of [360, 390, 768, 1280]) test(`chụp chặng 6 ở ${rong}px`,
   await di(page, "/goi"); await page.getByText("Gói năm").first().waitFor();
   await page.getByText("Gói năm").first().click();
   await page.getByRole("button", { name: /Trả bằng mã QR/ }).click();
-  await page.waitForURL(/#\/thanh-toan\/[^/]+$/); const id2 = await page.evaluate(() => location.hash.split("/").pop()!);
+  await page.waitForURL(/\/thanh-toan\/[^/]+$/); const id2 = await page.evaluate(() => location.pathname.split("/").pop()!);
   await giaLap(page, `g.giaLapCongTra(${JSON.stringify(id2)});`);
   await page.clock.fastForward(5000); await page.waitForURL(/ket-qua/); await page.waitForTimeout(600); await chup("3b-ket-qua-da-tra");
   // Chờ kiểm tra: trả sai số tiền
   await di(page, "/goi"); await page.getByText("Gói tháng").first().waitFor();
   await page.getByText("Gói tháng").first().click();
   await page.getByRole("button", { name: /Trả bằng mã QR/ }).click();
-  await page.waitForURL(/#\/thanh-toan\/[^/]+$/); const id3 = await page.evaluate(() => location.hash.split("/").pop()!);
+  await page.waitForURL(/\/thanh-toan\/[^/]+$/); const id3 = await page.evaluate(() => location.pathname.split("/").pop()!);
   await giaLap(page, `g.giaLapCongTraSoTien(${JSON.stringify(id3)}, 60000);`);
   await page.clock.fastForward(5000); await page.waitForURL(/ket-qua/); await page.waitForTimeout(600); await chup("3c-ket-qua-cho-kiem-tra");
   void donId;
@@ -84,6 +75,6 @@ for (const rong of [360, 390, 768, 1280]) test(`chụp chặng 6 ở ${rong}px`,
   await page.getByLabel("Mật khẩu", { exact: true }).fill("mat-khau-mau-123");
   await page.getByLabel("Mã 6 chữ số").fill("123456");
   await page.getByRole("button", { name: "Đăng nhập" }).click();
-  await page.waitForURL(/quan-tri\/noi-dung/); await page.waitForTimeout(600); await chup("6-quan-tri-noi-dung");
+  await page.waitForURL(/quan-tri\/tong-quan/); await page.waitForTimeout(600); await chup("6-quan-tri-noi-dung");
   await di(page, "/quan-tri/don"); await page.waitForTimeout(800); await chup("7-quan-tri-don");
 });

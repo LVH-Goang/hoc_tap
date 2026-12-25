@@ -13,16 +13,18 @@ export default boSinh("T4-05", 100000, {
   },
   3: {
     tuLuanBonNgay: (r) => {
-      const d = bo(r, 4, 20, 90), t = d.reduce((a, b) => a + b), tb = t / 4, ds = d.join(", ");
-      const [de, dv] = r.chon([
+      // [từ, đến, bước] theo từng bối cảnh: sách, cây, vỏ chai, gạo, vòng sân, nước
+      const i = r.so(0, 5), [tu, den, buoc] = ([[20, 90, 1], [8, 30, 1], [10, 40, 1], [20, 90, 1], [2, 12, 1], [30, 90, 10]] as const)[i];
+      const d = bo(r, 4, tu, den).map((x) => x * buoc), t = d.reduce((a, b) => a + b), tb = t / 4, ds = d.join(", ");
+      const [de, dv] = ([
         [`Bốn ngày liền, thư viện cho mượn ${ds} quyển sách. Trung bình mỗi ngày thư viện cho mượn bao nhiêu quyển sách?`, "quyển"],
         [`Bốn tổ trồng được ${ds} cây xanh. Trung bình mỗi tổ trồng được bao nhiêu cây?`, "cây"],
         [`Bốn bạn nhặt được ${ds} chiếc vỏ chai nhựa. Trung bình mỗi bạn nhặt được bao nhiêu chiếc vỏ chai?`, "chiếc"],
         [`Bốn ngày, cửa hàng bán được ${ds} kg gạo. Trung bình mỗi ngày cửa hàng bán bao nhiêu ki-lô-gam gạo?`, "kg"],
         [`Trong bốn buổi tập, Nam chạy được ${ds} vòng quanh sân. Trung bình mỗi buổi Nam chạy được bao nhiêu vòng?`, "vòng"],
         [`Bốn ngày, một máy bơm bơm được ${ds} lít nước vào bể. Trung bình mỗi ngày máy bơm được bao nhiêu lít nước?`, "lít"],
-      ] as const);
-      return giaiToan(de, tb, "Cộng số của cả bốn lần lại, rồi chia cho 4.", [`${d.join(" + ")} = ${t}`, `${t} : 4 = ${tb} (${dv})`], { donVi: dv });
+      ] as const)[i];
+      return giaiToan(de, tb, "Cộng số của cả bốn lần lại, rồi chia cho 4.", [`${d.join(" + ")} = ${vs(t)}`, `${vs(t)} : 4 = ${tb} (${dv})`], { donVi: dv });
     },
     timSo: (r) => { const tb = r.so(20, 90), a = r.lap(() => r.so(tb - 15, tb + 15), (x) => x !== tb), b = tb * 2 - a; return dien(`Trung bình cộng của hai số là ${tb}. Số thứ nhất là ${a}. Số thứ hai là bao nhiêu?`, b, ["Tìm tổng hai số trước: trung bình cộng nhân 2.", `${tb} × 2 = ${tb * 2}`, `${tb * 2} − ${a} = ${b}`], { sai: [[Math.abs(tb - a), "Con tìm tổng hai số trước."], [tb * 2, "Đó là tổng của hai số."]] }); },
     timTong: (r) => { const n = r.so(3, 6), tb = r.so(15, 99); return raSo(r, `Trung bình cộng của ${n} số là ${tb}. Tổng của ${n} số đó là bao nhiêu?`, n * tb, [[n + tb, "Con làm phép nhân nhé."]], ["Tổng bằng trung bình cộng nhân với số các số hạng.", `${tb} × ${n} = ${n * tb}`]); },

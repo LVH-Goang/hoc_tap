@@ -58,5 +58,5 @@ describe("kiemGiaiToan riêng lẻ", () => {
     expect(kiemGiaiToan(c({ dapAn: "14", ketQuaCan: ["9"], giaiThich: ["12 + 5 = 17.", "17 − 3 = 14."] })).join()).toContain("ketQuaCan");
   });
   it("dòng mẫu đúng mà kết quả cuối khác đáp số: mẫu tự chấm sai", () => { expect(kiemGiaiToan(c({ dapAn: "15", giaiThich: ["12 + 5 = 17."] })).join()).toContain("tự chấm vẫn SAI"); });
-  it("đáp số thập phân", () => { expect(kiemGiaiToan(c({ dapAn: "3,5", giaiThich: ["1,5 + 2 = 3,5."] }))).toEqual([]); });
+  it("đáp số thập phân", () => { expect(kiemGiaiToan(c({ de: "Sợi dây dài 1,5 m, nối thêm 2 m. Sợi dây dài bao nhiêu mét?", dapAn: "3,5", giaiThich: ["1,5 + 2 = 3,5."] }))).toEqual([]); });
 });
