@@ -566,7 +566,7 @@ for (const rong of [360, 390, 768, 1280]) for (const lop of [1, 3, 5] as Lop[]) 
   }
   await page.goto("/goc-hoc"); await soat("góc học");
   const cc = await page.getByRole("main").getByRole("listitem").getByRole("link").evaluateAll((ds) => ds.map((a) => (a as HTMLAnchorElement).pathname).filter((h) => h.startsWith("/goc-hoc/")));
-  expect(cc.length).toBe(lop === 1 ? 4 : 5);
+  expect(cc.length).toBe({ 1: 5, 2: 6, 3: 5, 4: 5, 5: 5 }[lop]);
   for (const h of cc) { await page.goto(h); await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); await soat(h); }
   await page.goto("/de-kiem-tra"); await soat("chọn đề");
   await page.getByRole("button", { name: /^Đề cuối kì/ }).click();

@@ -31,7 +31,7 @@ export function OnTap() {
     <main className="trang san co-thanh khung-rong on-tap" data-lop={be.lop}>
       <DauVuon />
       {tong === 0 && !dangDo ? <>
-        <DaiTieuDe nhan="Ôn tập" tieuDe={<>Giỏi quá! <span className="ot-loi">{thieu ? "Em đã ôn hết các câu mở được" : "Hôm nay em không còn câu nào cần ôn"}</span></>} moTa="Câu nào làm sai sẽ tự quay lại đây."
+        <DaiTieuDe lop="gon" nhan="Ôn tập" tieuDe={<>Giỏi quá! <span className="ot-loi">{thieu ? "Em đã ôn hết các câu mở được" : "Hôm nay em không còn câu nào cần ôn"}</span></>} moTa="Câu nào làm sai sẽ tự quay lại đây."
           hinh={<div className="ban-vui"><ConVat ma={be.conVat} co={150} /><Cay trangThai="vung" giong={3} co={120} /></div>} />
         <section className="the-khoi ot-het">
           {thieu > 0 && <CauCanGoi n={thieu} />}
@@ -39,7 +39,7 @@ export function OnTap() {
           <div className="ot-lua"><Link to="/so-cau-sai" className="nut to">Sổ câu sai</Link><Link to="/vuon" className="nut chinh to">Về vườn</Link></div>
         </section>
       </> : <>
-        <DaiTieuDe nhan={`Lớp ${be.lop}`} tieuDe="Ôn tập" moTa="Những câu em từng sai quay lại để em làm lại cho vững."
+        <DaiTieuDe lop="gon" nhan={`Lớp ${be.lop}`} tieuDe="Ôn tập" moTa="Những câu em từng sai quay lại để em làm lại cho vững."
           hinh={<div className="ban-vui"><ConVat ma={be.conVat} co={150} /><BinhTuoi co={110} /></div>} />
         <div className="bo-cot hai">
           <div className="cot-chinh ot-chinh">

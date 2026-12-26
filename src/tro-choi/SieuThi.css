@@ -79,3 +79,4 @@ button.st-to:active { transform: translateY(2px); }
   .st[data-buoc="tien"] .loi { gap: 10px; padding: 10px 12px; } .st[data-buoc="tien"] .loi > svg { width: 34px; height: 34px; }
 }
 @media (max-width: 619px) and (max-height: 780px) { .st[data-buoc="tien"] .st-mai { display: none; } .st[data-buoc="tien"] .st-quay { padding-top: 10px; } }
+.st-hang button:not([disabled], [aria-disabled]) { box-shadow: 0 4px 0 rgb(22 33 29 / .16); }

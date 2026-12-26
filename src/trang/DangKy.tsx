@@ -3,7 +3,7 @@ import { Link, useNavigate } from "react-router";
 import { MAT_KHAU_TOI_THIEU } from "../luu-tru/tai-khoan";
 import { DANG_KY_EMAIL, DANG_TEN, suaTen } from "../luu-tru/ten-dang-nhap";
 import { useTaiKhoan } from "../tai-khoan";
-import { ChinhSachDuLieu, DongLoi, KhungPhuHuynh, ONhapChu, ONhapMatKhau, cauLoiDangNhap, denOLoi, dungEmail, useDangXuLy, useDiSauKhiCoPhien } from "../thanh-phan/PhuHuynh";
+import { ChinhSachDuLieu, DongLoi, KhungPhuHuynh, TabTaiKhoan, ONhapChu, ONhapMatKhau, cauLoiDangNhap, denOLoi, dungEmail, useDangXuLy, useDiSauKhiCoPhien } from "../thanh-phan/PhuHuynh";
 import { MaTaiKhoan } from "../thanh-phan/MaTaiKhoan";
 import { DauTrang } from "../thanh-phan/DauTrang";
 import { moCongSauDangNhap, useGiuCong } from "./GocPhuHuynh";
@@ -53,6 +53,7 @@ export function DangKy() {
     <><DauTrang ve="/dang-nhap" />
     <KhungPhuHuynh tieuDe="Tạo tài khoản phụ huynh" lop="ph-vao" moTa="Để bé học tiếp trên mọi máy và bố mẹ xem được bé học thế nào.">
       <form className="khung-ph" onSubmit={gui} noValidate aria-busy={dang}>
+        <TabTaiKhoan dang="dang-ky" />
         {loiChung && <DongLoi>{loiChung}</DongLoi>}
         <ONhapChu nhan={DANG_KY_EMAIL ? "Tên đăng nhập hoặc email" : "Tên đăng nhập"} name="ten" autoComplete="username" autoCapitalize="none" spellCheck={false}
           goiY="Chữ thường không dấu và số, ví dụ mebong88."

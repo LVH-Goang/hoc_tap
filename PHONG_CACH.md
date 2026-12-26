@@ -1,12 +1,10 @@
-# Phong cách giao diện (từ 24/12/2026)
+# Phong cách giao diện (từ 26/12/2026)
 
-Chủ dự án chọn kiểu này cho **toàn bộ web**, thay kiểu khu vườn cũ (nền xanh trời chuyển màu, viền mực đậm, nút có bóng dày bên dưới).
-Chỉ học bố cục và cảm giác từ ảnh mẫu. Không dùng tên, logo, chữ hay tranh của trang mẫu; mọi hình là SVG tự vẽ.
-
-Ý "khu vườn" vẫn còn trong nội dung (cây lớn theo bài học, con vật, sao). Cái đổi là cách trình bày.
+Chủ dự án chọn kiểu vui, nhiều màu cho **toàn bộ web** (lấy cảm giác từ tienganhvui.com), thay kiểu phẳng ngày 24/12/2026.
+Chỉ học bố cục và cảm giác. Không dùng tên, logo, chữ hay tranh của trang mẫu; mọi hình là SVG tự vẽ.
 
 ## Cảm giác
-Sáng, ấm, thoáng, gọn như một cuốn sách bài tập đẹp. Màu phẳng, viền mảnh, chữ to rõ. Vui nhờ màu môn học và hình minh hoạ, không nhờ viền dày hay bóng đổ.
+Vui, nhiều màu nhưng thoáng và dễ dùng. Nền ngoài nhạt, gần phẳng, chỉ có đồi mờ ở đáy, không lẫn với khối trong. Nội dung nằm trên các khối trắng bo tròn. Ô chọn nhiều màu có biểu tượng, nút dày bấm "lún" được.
 
 ## Màu
 
@@ -26,14 +24,14 @@ Sáng, ấm, thoáng, gọn như một cuốn sách bài tập đẹp. Màu ph�
 
 Màu môn (nền phẳng của dải tiêu đề, mục đang mở; chữ luôn `--muc`): Toán `#A8D8FA`, Tiếng Việt `#FFD0B0`, Tiếng Anh `#D9CCF7`, TN & XH `#C4E8B8`, Khoa học `#B3E6DE`, Tin học và Công nghệ `#FBDF93`.
 
-## Khối
-- Thẻ: bo góc 24–28px, viền 1px `--vien`, không bóng hoặc bóng rất nhẹ. Đệm trong 24–40px trên máy tính, 16–20px trên điện thoại.
-- Dải tiêu đề mỗi màn chính: rộng hết khung, bo 28px, màu môn; chữ nhỏ in hoa giãn cách, tên màn rất to, dòng phụ, hình SVG bên phải.
-- Nút: hình viên thuốc, cao từ 48px. Chính: nền `--la`, chữ trắng. Phụ: nền thẻ, viền mảnh. Không viền mực dày, không bóng khối bên dưới.
-- Chọn một trong nhiều: hàng nút viên thuốc, cái đang chọn nền `--muc` chữ trắng (hoặc `--la` trong thanh đầu trang).
-- Ô số câu: tròn, viền mảnh; đang mở nền `--muc`; đã làm nền `--la-nhat` kèm dấu.
-- Nhãn nhỏ: viên thuốc nền nhạt.
-- Thanh đầu trang: dải trắng hết bề ngang, viền dưới 1px, dính khi cuộn; menu dạng viên thuốc.
+## Nền và khối
+- Nền trang: trời rất nhạt chuyển sang kem, đồi và cây mờ ở đáy. Không đặt mây, cầu vồng, khinh khí cầu sau nội dung.
+- Khối lớn: nền trắng, bo 28px, viền trắng ngà hoặc xanh rất nhạt, bóng mềm rộng.
+- Thẻ trong khối: bo 20px, viền 2px màu nhạt cùng tông, bóng khối 4–6px ở đáy.
+- Ô chủ đề, môn, công cụ, trò chơi: lưới ô pastel, mỗi nhóm một màu, biểu tượng lớn ở giữa, tên đậm bên dưới.
+- Thẻ bài: phần trên là hình trong nền màu có nhãn viên thuốc; dưới là tên, mô tả ngắn, vài nhãn số liệu, nút rộng hết thẻ.
+- Nút: bo 14–16px, cao từ 48px, chữ đậm, bóng khối ở đáy, bấm thì lún xuống. Chính: xanh ngọc `#12805F` hoặc xanh dương `#2563EB`, chữ trắng. Phụ: trắng viền nhạt.
+- Thanh đầu trang: khối trắng nổi, bo 20px, menu trong một dải nền nhạt; điện thoại có menu đáy.
 
 ## Chữ
 Be Vietnam Pro. Tên màn 40–64px đậm 700; tiêu đề khối 26–40px màu `--la`; đề bài từ 22px; chữ thường 17–18px; chữ phụ từ 15px. Chữ nhỏ in hoa chỉ dùng cho nhãn ngắn.

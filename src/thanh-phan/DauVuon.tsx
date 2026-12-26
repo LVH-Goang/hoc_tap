@@ -11,6 +11,7 @@ import { useBe } from "../vuon";
 import { useGiong } from "./am-thanh";
 import { BieuTuong, Cay, ConVat, Sao } from "./Ve";
 import { tenKemLop } from "./DauTrang";
+import { LoiTaiKhoan } from "./LoiTaiKhoan";
 import "../trang/vuon.css";
 import "./dau-vuon.css";
 
@@ -47,6 +48,7 @@ export function DauVuon(_: { mon?: Mon }) {
           <li><Link className="nut" to="/">Đổi hồ sơ</Link></li>
           <li><Link className="nut" to="/goc-cua-em">Huy hiệu của em</Link></li>
         </ul>
+        <div className="ho-so-tk"><LoiTaiKhoan /></div>
         <Link className="nut ho-so-ph" to="/phu-huynh">Góc phụ huynh</Link>
         <p className="ghi-chu">Góc phụ huynh mở bằng mã PIN 4 số. Mã này chỉ để bé không vào nhầm.</p>
       </HopHoi>

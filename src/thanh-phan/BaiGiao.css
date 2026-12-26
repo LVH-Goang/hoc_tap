@@ -1,0 +1,15 @@
+/* Bài bố mẹ giao ở Vườn */
+.bg { display: grid; gap: 10px; }
+.bg header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.bg h2 { flex: 1; min-width: 0; font-size: clamp(1.25em, 1.5vw, 1.6em); }
+.bg ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 290px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.bg li { display: grid; min-width: 0; }
+.bg a { display: flex; align-items: center; gap: 12px; min-height: 68px; padding: 8px 10px; border: 1px solid var(--vien); border-radius: 18px; text-decoration: none; line-height: 1.3; }
+.bg a:hover { background: #F6F4E8; }
+.bg a[data-xong] { background: var(--la-nhat); border-color: transparent; }
+.bg-o { display: grid; place-items: center; flex: none; width: 48px; height: 48px; border-radius: 16px; background: var(--vang); }
+.bg a[data-xong] .bg-o { background: var(--the); color: var(--la); }
+.bg-chu { flex: 1; display: grid; min-width: 0; } .bg-chu b { font-weight: 600; text-wrap: pretty; } .bg-chu small { font-size: max(16px, .82em); color: var(--chu-phu); }
+.bg a[data-xong] small { color: var(--muc); font-weight: 600; }
+.bg a > svg { color: var(--la); }
+

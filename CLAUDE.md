@@ -43,7 +43,7 @@ Có thêm sau: `npm run kiem-tra-noi-dung` (chặng 2), `npx supabase db reset` 
 9. Không sửa file ngoài thư mục này.
 10. Giao diện, tên biến và chú thích bằng tiếng Việt. Số viết kiểu Việt Nam: `3,5`, `12 000`, `×`, `:`.
 11. Báo thật: lệnh nào chưa chạy, phần nào chưa kiểm tra thì nói rõ.
-12. Giao diện nào làm ra hay sửa cũng phải đẹp và tạo hứng khởi, không để kiểu mặc định: bố cục rõ, theo đúng `PHONG_CACH.md` (chủ dự án chọn ngày 24/12/2026, thay kiểu khu vườn cũ). Đẹp bằng bố cục, không rải hình trang trí lặp lại. Chụp ảnh tự xem trước khi báo xong.
+12. Giao diện nào làm ra hay sửa cũng phải đẹp và tạo hứng khởi, không để kiểu mặc định: bố cục rõ, theo đúng `PHONG_CACH.md` (chủ dự án chọn kiểu vui, nhiều màu ngày 26/12/2026, thay kiểu phẳng 24/12). Đẹp bằng bố cục, không rải hình trang trí lặp lại. Chụp ảnh tự xem trước khi báo xong.
 
 ## Chia việc
 

@@ -50,3 +50,8 @@
   .tro[data-tro="dua-bang-nhan"] .dua-the { min-height: 44px; }
   .dua-ky-luc { padding-block: 4px; }
 }
+/* Màn hình rộng và cao: phím số to cho tay bé */
+@media (min-width: 900px) and (min-height: 850px) {
+  .dua-cau .ban-phim { max-width: 640px; gap: 14px; }
+  .dua-cau .ban-phim button { min-height: 86px; font-size: 1.7em; }
+}

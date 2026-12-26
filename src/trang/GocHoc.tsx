@@ -1,4 +1,4 @@
-/** Góc học: 5 công cụ, sổ tay và lối tới huy hiệu (C8, C9b). Các công cụ nằm ở src/cong-cu. */
+/** Góc học: các công cụ, sổ tay và lối tới huy hiệu (C8, C9b). Các công cụ nằm ở src/cong-cu. */
 import { useEffect, useRef, type ComponentType } from "react";
 import { Link, Navigate, useParams } from "react-router";
 import { BangNhan } from "../cong-cu/BangNhan";
@@ -6,6 +6,7 @@ import { HinhCongCu, TEN_CONG_CU, type ThuocTinhCongCu } from "../cong-cu/chung"
 import { DongHo } from "../cong-cu/DongHo";
 import { HinhHoc } from "../cong-cu/HinhHoc";
 import { SoTay } from "../cong-cu/SoTay";
+import { TapViet } from "../cong-cu/TapViet";
 import { TiaSo } from "../cong-cu/TiaSo";
 import { congCuCuaLop, type MaCongCu } from "../cong-cu/tinh";
 import { useDocTo } from "../thanh-phan/am-thanh";
@@ -15,7 +16,7 @@ import { BieuTuong, MAU, Sao } from "../thanh-phan/Ve";
 import { useBe } from "../vuon";
 import "./goc-hoc.css";
 
-const CONG_CU: Record<MaCongCu, ComponentType<ThuocTinhCongCu>> = { "dong-ho": DongHo, "tia-so": TiaSo, "bang-nhan": BangNhan, "hinh-hoc": HinhHoc, "so-tay": SoTay };
+const CONG_CU: Record<MaCongCu, ComponentType<ThuocTinhCongCu>> = { "dong-ho": DongHo, "tia-so": TiaSo, "bang-nhan": BangNhan, "hinh-hoc": HinhHoc, "so-tay": SoTay, "tap-viet": TapViet };
 
 /** Hình của dải tiêu đề: đồng hồ, ê ke, thước kẻ */
 const HINH_GOC = <svg viewBox="0 0 300 180" stroke={MAU.muc} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">

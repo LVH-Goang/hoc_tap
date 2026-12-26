@@ -13,6 +13,7 @@ import { useTaiKhoan } from "../tai-khoan";
 import { useDocTo, useGiong } from "../thanh-phan/am-thanh";
 import { DauTrang, tenKemLop } from "../thanh-phan/DauTrang";
 import { NhomChon } from "../thanh-phan/NhomChon";
+import { PhViecCuaBe } from "../thanh-phan/PhViecCuaBe";
 import { Bt, DongLoi, DongThanhCong, HopHoi, KhungPhuHuynh, ONhapChu, giu, useDangXuLy } from "../thanh-phan/PhuHuynh";
 import { ConVat } from "../thanh-phan/Ve";
 import { tenThang } from "../luyen-tap/thang-cham-hoc";
@@ -219,7 +220,7 @@ function CacMuc({ cot }: { cot?: boolean }) {
     { ten: "Việc học", muc: [
       { den: "/phu-huynh/bao-cao", ten: "Xem báo cáo học tập", hinh: "bao-cao", phu: "Thời gian học, bài đã vững, lỗi hay gặp" },
       { den: "/phu-huynh/phieu", ten: "In phiếu bài tập", hinh: "phieu", phu: "Phiếu A4 kèm trang đáp án", thu: CON_BAN_THU },
-      ...(cot ? [{ den: "/phu-huynh", ten: "Giờ học và mã PIN", hinh: "gio", phu: "" } as const] : []),
+      ...(cot ? [{ den: "/phu-huynh", ten: "Giao bài và giờ học", hinh: "gio", phu: "" } as const] : []),
     ] },
     { ten: "Gia đình", muc: [
       ...(!dv.coBackend ? [] : phien ? [
@@ -308,7 +309,7 @@ function Menu({ luuBeGiuChon, thanhToan, nguonTin }: Props) {
   const rong = useManRong();
   const { phien } = useTaiKhoan();
   return (
-    <KhungPhuHuynh tieuDe="Góc phụ huynh" moTa="Xem bé học thế nào, đặt giờ học và giữ dữ liệu của gia đình." lop="ph-goc">
+    <KhungPhuHuynh tieuDe="Góc phụ huynh" moTa="Xem bé học thế nào, giao bài, đặt giờ học và giữ dữ liệu của gia đình." lop="ph-goc">
       {nguonTin && phien && <TinBan key={`b-${phien.id}`} nguon={nguonTin} />}
       {thanhToan && phien && <NhacGoi key={phien.id} thanhToan={thanhToan} />}
       {thanhToan && phien && <TinThuong key={`t-${phien.id}`} thanhToan={thanhToan} />}
@@ -392,18 +393,20 @@ function SoPhut({ luuBeGiuChon }: Props) {
   if (!cuaNguoiKhac) return null;
   const ds = dsBe.filter((b) => !cuaNguoiKhac.includes(b.id));
   const be = ds.find((b) => b.id === chon) ?? ds.find((b) => b.id === dangChon?.id) ?? ds[0];
-  return (
+  return <>
+    {/* Một chỗ chọn bé cho cả ba thẻ: số phút, mục tiêu tuần, giao bài */}
+    {be && ds.length > 1 && <section className="ph-ngang" aria-label="Bé đang xem"><NhomChon nhan="Chọn bé" giaTri={be.id} onChon={datChon}
+      muc={ds.map((b) => ({ giaTri: b.id, noiDung: <><ConVat ma={b.conVat} co={36} />{tenKemLop(b)}</> }))} /></section>}
     <section className="khung-ph ph-gio">
       <h2>Số phút học mỗi ngày</h2>
       <p className="ghi-chu">Bấm là lưu ngay. Hết giờ, bé làm xong câu đang làm rồi được nhắc nghỉ.</p>
       {!be ? <p>Chưa có hồ sơ bé nào.</p> : <>
-        {ds.length > 1 && <NhomChon nhan="Chọn bé" giaTri={be.id} onChon={datChon}
-          muc={ds.map((b) => ({ giaTri: b.id, noiDung: <><ConVat ma={b.conVat} co={36} />{tenKemLop(b)}</> }))} />}
         <PhutCuaBe key={be.id} be={be} luu={luuBeGiuChon} motBe={ds.length === 1} />
         <LopCuaBe key={`lop-${be.id}`} be={be} luu={luuBeGiuChon} />
       </>}
     </section>
-  );
+    {be && <PhViecCuaBe key={be.id} be={be} />}
+  </>;
 }
 
 /** Đổi lớp khi bé lên lớp mới. Để ở đây chứ không ở màn của bé: lớp đã chọn lúc tạo hồ sơ, bé bấm nhầm là vườn đổi hết bài. */

@@ -71,18 +71,17 @@ export function ChonDe() {
         {dangDo?.traLoi.some((x) => x !== null) ? theDo : <div className="the-khoi"><HetGio veVuon /></div>}
         {xemLai}
       </> : <>
-        <DaiTieuDe mon={monDung} nhan={`Lớp ${be.lop} · ${TEN_MON[monDung]}`} tieuDe="Đề kiểm tra" moTa={LOI_NHAC} />
+        <DaiTieuDe mon={monDung} lop="gon" nhan={`Lớp ${be.lop} · ${TEN_MON[monDung]}`} tieuDe="Đề kiểm tra" moTa={LOI_NHAC} />
 
         {theDo}
         {xemLai}
 
-        <div className="dk-tuy-chon">
-          {coMon.length > 1 && <NhomChon nhan="Chọn môn" lop="dk-mon" giaTri={monDung} onChon={(m) => datHoi({ mon: m }, { replace: true })} muc={coMon.map((m) => ({ giaTri: m, noiDung: TEN_MON[m] }))} />}
-          <label className="dk-gat"><input type="checkbox" role="switch" checked={tinhGio} onChange={(e) => datTinhGio(e.target.checked)} /><span aria-hidden="true" />Tính giờ</label>
-        </div>
-
         <section className="the-khoi dk-chon-de" aria-labelledby="dk-ca">
           <h2 id="dk-ca">Chọn đề</h2>
+          <div className="dk-tuy-chon">
+            {coMon.length > 1 && <NhomChon nhan="Chọn môn" lop="dk-mon" giaTri={monDung} onChon={(m) => datHoi({ mon: m }, { replace: true })} muc={coMon.map((m) => ({ giaTri: m, noiDung: TEN_MON[m] }))} />}
+            <label className="dk-gat"><input type="checkbox" role="switch" checked={tinhGio} onChange={(e) => datTinhGio(e.target.checked)} /><span aria-hidden="true" />Tính giờ</label>
+          </div>
           <div className="dk-loai">
             {(["nhanh", "giua-ki", "cuoi-ki"] as const).filter((l) => l === "nhanh" || loaiCoSan.includes(l)).map((loai) => (
               <button key={loai} type="button" className={loai === "nhanh" && !dangDo ? "nut cam" : "nut"} onClick={() => chonDe(loai)}>
@@ -109,7 +108,7 @@ export function ChonDe() {
                     <li key={b.ma}>
                       <button type="button" className="dk-bai" onClick={() => chonDe("bai", b.ma)}>
                         <span className="dk-o"><Cay trangThai={tt} giong={k % 3} co={30} /></span>
-                        <span className="dk-chu"><b>{b.ten}</b><span>{tt !== "moi" ? `${TEN_TRANG_THAI[tt]} · ` : ""}Làm đề bài này</span></span>
+                        <span className="dk-chu"><b>{b.ten}</b><span className={tt === "moi" ? "an" : undefined}>{tt !== "moi" ? `${TEN_TRANG_THAI[tt]} · ` : ""}Làm đề bài này</span></span>
                         <BieuTuong ten="toi" co={22} />
                       </button>
                     </li>
@@ -137,7 +136,7 @@ export function DauVao() {
   return (
     <main className="trang san co-thanh khung-rong de-kt" data-lop={be.lop}>
       <DauVuon />
-      <DaiTieuDe nhan={`Lớp ${be.lop}`} tieuDe="Mình bắt đầu từ đâu?" moTa="Làm 10 câu ngắn để tìm bài hợp với con nhất." hinh={<div className="dk-ban-vui"><ConVat ma={be.conVat} co={150} /></div>} />
+      <DaiTieuDe lop="gon" nhan={`Lớp ${be.lop}`} tieuDe="Mình bắt đầu từ đâu?" moTa="Làm 10 câu ngắn để tìm bài hợp với con nhất." hinh={<div className="dk-ban-vui"><ConVat ma={be.conVat} co={150} /></div>} />
       {nghi ? <div className="the-khoi"><HetGio veVuon /></div> : <div className="bo-cot hai">
         <section className="the-khoi dv-chon" aria-labelledby="dv-mon">
           <h2 id="dv-mon">Chọn môn</h2>
@@ -165,7 +164,7 @@ function HopNho({ de, loi, chinh, lamChinh, phu, lamPhu, dong }: { de: string; l
       <h2 id="dk-hoi">{de}</h2>
       <p>{loi}</p>
       <button type="button" className="nut chinh" autoFocus onClick={roi(lamChinh)}>{chinh}</button>
-      <button type="button" className="nut phu" onClick={roi(lamPhu)}>{phu}</button>
+      <button type="button" className="nut" onClick={roi(lamPhu)}>{phu}</button>
     </dialog>
   );
 }
@@ -384,7 +383,7 @@ function KetQuaDe({ de }: { de: De }) {
   return (
     <main className="trang san co-thanh khung-rong de-kt dk-ket" data-lop={be.lop} data-mon={de.mon}>
       <DauVuon />
-      <DaiTieuDe mon={de.mon} refTieuDe={tieuDe} nhan={`Lớp ${de.lop} · ${TEN_MON[de.mon]}`} tieuDe={dauVao ? "Mình biết bắt đầu từ đâu rồi!" : khen} moTa={dauVao ? "Bài kiểm tra đầu vào chỉ để chọn bài hợp với con." : `${tenHienThi(de.loai, de.chuDe)} · ${LOI_NHAC}`}
+      <DaiTieuDe mon={de.mon} lop="gon" refTieuDe={tieuDe} nhan={`Lớp ${de.lop} · ${TEN_MON[de.mon]}`} tieuDe={dauVao ? "Mình biết bắt đầu từ đâu rồi!" : khen} moTa={dauVao ? "Bài kiểm tra đầu vào chỉ để chọn bài hợp với con." : `${tenHienThi(de.loai, de.chuDe)} · ${LOI_NHAC}`}
         hinh={<div className="dk-ban-vui"><ConVat ma={be.conVat} co={150} /></div>} />
 
       <div className="bo-cot hai">

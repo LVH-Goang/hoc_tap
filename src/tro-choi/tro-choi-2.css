@@ -57,3 +57,10 @@
 }
 @media (min-width: 1500px) and (min-height: 900px) { .tc2-ve .hinh-svg { width: min(100%, 27dvh); } }
 @media (min-width: 620px) and (max-width: 899px) and (min-height: 900px) { .tc2-hinh { min-height: 220px; } .tc2-ve .hinh-svg { width: 150px; } .tc2-the { min-height: 110px; } .tc2-bien button { min-height: 200px; } .tc2-de { padding: 44px 24px; } }
+/* Thẻ chọn dày, có màu, bấm thì lún */
+.tc2-the:not([data-tt]):not([aria-pressed="true"]), .tc2-bien button:not([data-tt]) { box-shadow: 0 5px 0 rgb(22 33 29 / .18); }
+.tc2-the:not([data-tt]):not([aria-pressed="true"]) { background: var(--nhat); }
+.tc2-bien li:nth-child(1) button:not([data-tt]) { background: #E4F3FD; }
+.tc2-bien li:nth-child(2) button:not([data-tt]) { background: #FFEFE3; }
+.tc2-bien li:nth-child(3) button:not([data-tt]) { background: #F2EDFC; }
+.tc2-bien button:active:not([aria-disabled]), .tc2-the:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 2px 0 rgb(22 33 29 / .18); }

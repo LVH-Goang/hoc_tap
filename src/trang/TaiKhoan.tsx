@@ -32,11 +32,11 @@ function NoiDung({ phien }: { phien: PhienPhuHuynh }) {
       {!phien.tenDangNhap && <PhanEmail />}
       <PhanMatKhau ten={phien.tenDangNhap} />
       {phien.tenDangNhap && <PhanMaKhoiPhuc ten={phien.tenDangNhap} />}
+      <PhanDuLieu />
       <PhanDangXuat />
       </div>
       <div className="tk-cot">
       <PhanDongBo />
-      <PhanDuLieu />
       <PhanNoiDung />
       <PhanGiongDoc />
       </div>

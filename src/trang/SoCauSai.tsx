@@ -53,7 +53,7 @@ export function SoCauSai() {
   return (
     <main className="trang san co-thanh khung-rong cau-sai" data-lop={be.lop}>
       <DauVuon />
-      <DaiTieuDe nhan={`Lớp ${be.lop} · Ôn tập`} tieuDe="Sổ câu sai" moTa="Xem lại câu cũ, hiểu cách làm rồi thử lại nhé."
+      <DaiTieuDe lop="gon" nhan={`Lớp ${be.lop} · Ôn tập`} tieuDe="Sổ câu sai" moTa="Xem lại câu cũ, hiểu cách làm rồi thử lại nhé."
         hinh={<div className="ban-vui"><ConVat ma={be.conVat} co={150} /></div>} />
       {so === null ? <p className="the-khoi" role="status">Đang mở sổ…</p>
         : so === "loi" ? <section className="the-khoi cs-trong" role="alert"><h2>Chưa mở được sổ</h2><p>Em nhờ người lớn tải lại trang giúp nhé.</p><Link className="nut" to="/on-tap">Quay lại Ôn tập</Link></section>

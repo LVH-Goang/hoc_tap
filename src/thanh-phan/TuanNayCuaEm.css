@@ -1,0 +1,11 @@
+/* Tuần này của em: bảy ô. Đã học có dấu đúng; hôm nay là ô nền đậm kèm chữ "Nay" */
+.tuan-dau { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 14px; }
+.tuan-dau h2 { font-size: clamp(1.25em, 1.5vw, 1.6em); }
+.tuan-o { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: clamp(4px, 1vw, 12px); margin-bottom: 12px; padding: 0; list-style: none; }
+.tuan-o li { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 8px 0 4px; border: 1px solid var(--vien); border-radius: 18px; font-size: 16px; font-weight: 700; line-height: 1.3; }
+.tuan-dau-ngay { display: grid; place-items: center; width: min(34px, 90%); aspect-ratio: 1; border: 2px dashed var(--vien-dam); border-radius: 50%; }
+.tuan-nay-chu { min-height: 1.3em; }
+.tuan-o li[data-hoc] { background: var(--la-nhat); border-color: transparent; }
+.tuan-o li[data-hoc] .tuan-dau-ngay { border: 2px solid var(--la); background: var(--the); color: var(--la); }
+.tuan-o li[data-nay] { background: var(--muc); border-color: var(--muc); color: #fff; }
+.tuan-o li[data-nay] .tuan-dau-ngay { border-color: var(--the); }

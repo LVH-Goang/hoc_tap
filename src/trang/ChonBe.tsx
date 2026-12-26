@@ -3,6 +3,7 @@ import { Link, Navigate, useNavigate } from "react-router";
 import type { Lop } from "../kieu";
 import { saoCon } from "../luyen-tap/trang-tri";
 import { DaiTieuDe } from "../thanh-phan/DaiTieuDe";
+import { LoiTaiKhoan } from "../thanh-phan/LoiTaiKhoan";
 import { BieuTuong, Cay, CON_VAT, ConVat, MAU, Sao } from "../thanh-phan/Ve";
 import { TOI_DA_BE, maMoi, type Be } from "../luu-tru/kieu-luu";
 import { DangTai } from "../thanh-phan/TrangThai";
@@ -45,7 +46,7 @@ export const HinhBan = ({ ma }: { ma: string }) => <svg viewBox="0 0 400 330" {.
 
 /** Thanh đầu của các màn chưa vào vườn: tên web bên trái, lối nhỏ cho phụ huynh bên phải */
 export const DauNgoai = ({ children }: { children?: ReactNode }) => (
-  <div className="cb-dau" data-lop="3"><p className="cb-ten"><Cay trangThai="vung" giong={2} co={34} />Khu vườn của em</p>{children}</div>
+  <div className="cb-dau" data-lop="3"><p className="cb-ten"><Cay trangThai="vung" giong={2} co={34} />Khu vườn của em</p><div className="cb-loi">{children}<LoiTaiKhoan /></div></div>
 );
 const LoiPhuHuynh = () => <Link className="nut nho cb-ph" to="/phu-huynh">Phụ huynh</Link>;
 
@@ -82,6 +83,11 @@ function useSaoCacBe(dsBe: Be[]) {
   return sao;
 }
 
+/** Ba điều web làm, dạng nhãn trong dải chào (ẩn ở màn hẹp) */
+export const DiemNhan = () => <ul className="cb-diem">
+  {["10 câu mỗi lượt", "Chấm và giải thích ngay", "Ôn lại câu sai"].map((c) => <li key={c}><BieuTuong ten="dung" co={18} />{c}</li>)}
+</ul>;
+
 export function ChonBe() {
   const { dsBe, chonBe } = useVuon();
   const { dv, phien, san } = useTaiKhoan();
@@ -98,7 +104,7 @@ export function ChonBe() {
     <main className="trang khung-rong chon-be" data-lop="1">
       <DauNgoai><LoiPhuHuynh /></DauNgoai>
       <div className="cb-hai">
-        <DaiTieuDe lop="cb-bang" tieuDe="Ai vào vườn hôm nay?" moTa="Con chạm vào bạn của mình nhé." hinh={<HinhVuon />} />
+        <DaiTieuDe lop="cb-bang" tieuDe="Ai vào vườn hôm nay?" moTa="Con chạm vào bạn của mình nhé." hinh={<HinhVuon />}><DiemNhan /></DaiTieuDe>
         <ul className="cb-ds" data-so={Math.min(dsBe.length + 1, 5)}>
           {dsBe.map((b) => (
             <li key={b.id}><button className="cb-be" onClick={async () => { await chonBe(b.id); di("/vuon"); }}>

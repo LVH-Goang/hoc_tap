@@ -43,6 +43,7 @@ const HINH: Record<MaCongCu, ReactNode> = {
   "bang-nhan": <>{[0, 1].map((h) => [0, 1, 2].map((c) => <VatG key={`${h}${c}`} ma="hoa" x={9 + c * 26} y={14 + h * 27} co={26} />))}</>,
   "hinh-hoc": <><path d="M8 68l22-42 22 42z" fill={MAU.la} /><circle cx="66" cy="28" r="17" fill={MAU.sao} /><path d="M54 48h32v24H54z" fill={MAU.qua} /></>,
   "so-tay": <><path d="M48 24c-9-8-22-9-36-6v46c14-3 27-2 36 6 9-8 22-9 36-6V18c-14-3-27-2-36 6z" fill={MAU.nen} /><path d="M48 24v46" fill="none" /><path d="M21 31l18 2M21 42l18 2M21 53l12 1" fill="none" stroke={MAU.la} /><path d="M62 16h12v28l-6-6-6 6z" fill={MAU.qua} /></>,
+  "tap-viet": <><rect x="8" y="10" width="62" height="60" rx="8" fill={MAU.nen} /><path d="M14 30h50M14 54h50" fill="none" stroke={MAU.la} strokeDasharray="3 5" /><path d="M40 34c-18-8-24 20-8 20 6 0 10-6 10-20v14c0 8 8 8 12 0" fill="none" strokeWidth="4" /><path d="M60 52l20-40 10 5-20 40-11 8z" fill={MAU.sao} /><path d="M60 52l10 5" /></>,
 };
 export const HinhCongCu = ({ ma, co = 96 }: { ma: MaCongCu; co?: number }) =>
   <svg width={co} height={(co * 5) / 6} viewBox="0 0 96 80" {...net} strokeWidth="2" aria-hidden="true">{HINH[ma]}</svg>;
@@ -54,4 +55,5 @@ export const TEN_CONG_CU: Record<MaCongCu, { ten: string; moTa: string; mau: Mon
   "bang-nhan": { ten: "Bảng nhân", moTa: "Đếm từng hàng hoa", mau: "tieng-viet" },
   "hinh-hoc": { ten: "Bảng hình", moTa: "Hình, góc, diện tích", mau: "tieng-anh" },
   "so-tay": { ten: "Sổ tay", moTa: "Từ và công thức", mau: "khoa-hoc" },
+  "tap-viet": { ten: "Tập viết", moTa: "Tô chữ và số", mau: "tieng-viet" },
 };

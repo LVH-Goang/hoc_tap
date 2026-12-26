@@ -89,3 +89,4 @@
 .cbao-gio > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; color: var(--la); text-decoration: underline; text-underline-offset: 3px; }
 .cbao-cau { display: grid; gap: 12px; padding-top: 8px; }
 @media (min-width: 760px) { .cbao-hai { grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); } }
+.tt-ten-tk > a { display: inline-flex; align-items: center; min-height: 44px; }

@@ -20,11 +20,11 @@
 .dk-tuy-chon { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .dk-chon-de { display: grid; gap: 16px; }
 .dk-loai { display: grid; gap: 12px; }
-.dk-loai .nut { justify-content: space-between; gap: 14px; min-height: 80px; padding: 12px 26px; border-radius: 44px; text-align: left; }
+.dk-loai .nut { justify-content: space-between; gap: 14px; min-height: 80px; padding: 12px 26px; border-radius: 20px; text-align: left; }
 .dk-loai .nut > span { display: grid; gap: 2px; min-width: 0; } .dk-loai b { font-size: 1.15em; font-weight: 800; line-height: 1.25; }
 .dk-loai small { font-size: max(16px, .82em); font-weight: 600; }
 .dk-moi { display: flex; align-items: center; gap: 8px; font-size: max(17px, .9em); color: var(--chu-phu); }
-.dk-theo-bai { display: grid; gap: 14px; } .dk-theo-bai > h2 { font-size: clamp(1.25em, 1.7vw, 1.7em); }
+.dk-theo-bai { display: grid; gap: 14px; padding: clamp(10px, 1.8vw, 28px); background: var(--the); border: 1px solid var(--vien-khoi); border-radius: var(--goc); box-shadow: var(--bong-mem); } .dk-theo-bai > h2 { font-size: clamp(1.25em, 1.7vw, 1.7em); }
 .dk-cac-cd { display: grid; gap: clamp(14px, 1.5vw, 24px); align-items: start; }
 .dk-cd { display: grid; gap: 8px; }
 .dk-cd > header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 14px; padding: 2px 6px 6px; }
@@ -183,3 +183,46 @@
 .dv-con { width: 100%; text-align: left; } .dv-con summary { min-height: 44px; display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--la); cursor: pointer; list-style: none; } .dv-con summary::-webkit-details-marker { display: none; } .dv-con summary::before { content: "+"; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--la-nhat); font-weight: 800; } .dv-con[open] summary::before { content: "−"; } .dv-con a { display: flex; align-items: center; min-height: 44px; color: var(--la); }
 /* Hình rộng không được đẩy thẻ chữa câu ra ngoài khung */
 .dk-chua { grid-template-columns: minmax(0, 1fr); } .dk-chua > li > * { min-width: 0; max-width: 100%; }
+/* ---- Bố cục thoáng (26/12/2026): một việc chính mỗi màn, ít khung lồng khung ---- */
+/* Hộp hỏi: to, hai nút rộng bằng nhau */
+.dk-hop { width: min(92vw, 520px); padding: clamp(24px, 4vw, 40px); gap: 18px; font-size: 20px; }
+.dk-hop h2 { font-size: 1.5em; } .dk-hop .nut { width: 100%; min-height: 60px; }
+/* Chọn đề: môn và tính giờ nằm ngay trong thẻ "Chọn đề", rồi tới ba ô đề lớn */
+.dk-chon-de { gap: clamp(16px, 2vw, 26px); }
+.dk-loai { gap: 16px; } .dk-loai .nut { min-height: 104px; }
+.dk-vao { min-height: 60px; padding: 14px 4px 0; border-top: 1px solid var(--vien); border-radius: 0; background: none; }
+.dk-moi { margin-top: -8px; }
+/* Đề theo bài: thẻ chủ đề đứng thẳng trên nền, xếp kiểu cột báo nên không hở lỗ */
+.dk-theo-bai { gap: 16px; padding: 12px 0 0; background: none; border: 0; box-shadow: none; }
+.dk-theo-bai > h2 { justify-self: start; padding: 6px 20px; border-radius: 16px; background: var(--the); }
+.dk-cac-cd { display: block; }
+.dk-cd { break-inside: avoid; margin-bottom: clamp(14px, 1.5vw, 24px); }
+.dk-bai { position: relative; min-height: 64px; }
+@media (min-width: 768px) { .dk-cac-cd { columns: 2; column-gap: clamp(14px, 1.5vw, 24px); } }
+@media (min-width: 1500px) { .dk-cac-cd:has(> :nth-child(3)) { columns: 3; } }
+
+/* Đang làm: tiêu đề chỉ là dòng chữ, hai cột phụ lùi lại để câu hỏi nổi nhất */
+:root .de-kt.dk-dang-lam .dai-td { background: none; box-shadow: none; }
+:root .dk-dang-lam .dk-phong { box-shadow: none; }
+:root .dk-dang-lam .dk-phan { background: var(--the); box-shadow: none; }
+@media (min-width: 768px) {
+  .dk-dang-lam .dai-td.gon { padding: 4px 8px; } .dk-dang-lam .dai-td .dai-hinh { display: none; }
+  .dk-cau { gap: clamp(18px, 2vw, 32px); }
+}
+
+/* Chữa đề: khối điểm to, câu chữa hai cột thẳng hàng khi màn rất rộng */
+.dk-so-diem { flex-wrap: wrap; row-gap: 0; }
+.dk-chua > li > details { margin-top: auto; }
+.dk-chua { gap: clamp(14px, 1.5vw, 24px); }
+@media (min-width: 1400px) { .dk-ket .dk-chua { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+
+/* Điện thoại: dải tiêu đề chỉ còn chữ, không chiếm nửa màn hình */
+@media (max-width: 559px) {
+  .de-kt:not(.dk-dang-lam) .dai-hinh { display: none; }
+  .de-kt:not(.dk-dang-lam) .dai-td { grid-template-columns: minmax(0, 1fr); }
+  .dk-tuy-chon .nhom-chon > * { min-height: 46px; }
+  .dk-loai .nut { min-height: 80px; padding-inline: 18px; }
+  .dv-chon.the-khoi { padding: 14px; }
+  .dv-hinh { width: 84px; height: 72px; } .dv-hinh svg { width: 72px; } .dv-chon button { gap: 12px; min-height: 92px; }
+  .dk-chua > li { gap: 12px; }
+}

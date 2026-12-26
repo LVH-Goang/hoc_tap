@@ -9,12 +9,7 @@ import "./chon-be.css";
 export function GioiThieu() {
   return (
     <main className="trang khung-rong gioi-thieu" data-lop="1">
-      <DauNgoai>
-        <div className="loi-nguoi-lon">
-          <Link className="nut nho cb-ph" to="/phu-huynh">Phụ huynh</Link>
-          <Link className="nut nho cb-ph" to="/dang-nhap">Phụ huynh đăng nhập</Link>
-        </div>
-      </DauNgoai>
+      <DauNgoai><Link className="nut nho cb-ph" to="/phu-huynh">Phụ huynh</Link></DauNgoai>
       <DaiTieuDe lop="gt-bang" nhan="Lớp 1 đến lớp 5" tieuDe="Khu vườn của em" moTa="Mỗi ngày một bài ngắn, mười câu, có giải thích ngay." hinh={<HinhVuon />}>
         <Link className="nut cam to" to="/be-moi">Học thử ngay</Link>
         <p className="ghi-chu">Học thử không cần đăng ký. Tiến độ lưu trên máy này.</p>

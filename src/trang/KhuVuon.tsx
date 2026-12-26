@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router";
+import { BaiGiaoCuaBe } from "../thanh-phan/BaiGiao";
 import { KeHoachHomNay } from "../thanh-phan/KeHoachHomNay";
 import { DaiTieuDe } from "../thanh-phan/DaiTieuDe";
 import { DauVuon } from "../thanh-phan/DauVuon";
@@ -12,7 +13,7 @@ import { BAI, baiCuaLop, chuDeCuaLop, monCuaLop, thieuNoiDung, type Mon } from "
 import { ngayCua } from "../luyen-tap/lich-on";
 import { NGUON } from "../luyen-tap/nguon";
 import { MUC_TIEU_NGAY, TEN_TRANG_THAI, demOnTheoMon, hetGio, trangThaiBai } from "../luyen-tap/luot";
-import { BieuTuong, Cay, ConVat } from "../thanh-phan/Ve";
+import { BieuTuong, Cay, ConVat, VatG } from "../thanh-phan/Ve";
 import { useGiong } from "../thanh-phan/am-thanh";
 import { HetGio } from "../thanh-phan/TrangThai";
 import { NhomChon, type MucChon } from "../thanh-phan/NhomChon";
@@ -21,6 +22,9 @@ import type { XetKhoa } from "../luyen-tap/khoa-goi";
 import { useBe } from "../vuon";
 import { TEN_MON, TEN_NGAN, monDangHoc, nhoMon } from "./mon";
 import "./vuon.css";
+
+/** Hình của ô chủ đề, lần lượt theo thứ tự luống */
+const HINH_CHU_DE = ["tao", "ca", "hoa", "bong", "la", "ca-rot"];
 
 /** Nút chọn môn (chỉ môn lớp này có bài) */
 const HINH: Record<Mon, Parameters<typeof BieuTuong>[0]["ten"]> = { toan: "cong", "tieng-viet": "sach", "tieng-anh": "chu-abc", "tu-nhien-xa-hoi": "dia-cau", "khoa-hoc": "binh", "tin-hoc": "may-tinh" };
@@ -86,18 +90,7 @@ export function KhuVuon() {
             </div>
           </>}
         </section>
-        <aside className="v-phu" aria-label="Hôm nay của em">
-          {!nghi && <KeHoachHomNay onCon={tongOn} boNghe={giong === "khong"} />}
-          <div className="the-khoi gon muc-tieu">
-            <span className="v-vong" role="progressbar" aria-label="Mục tiêu hôm nay" aria-valuemin={0} aria-valuemax={MUC_TIEU_NGAY} aria-valuenow={Math.min(soCau, MUC_TIEU_NGAY)}>
-              <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33" /><circle cx="40" cy="40" r="33" pathLength="100" strokeDasharray={`${phan * 100} 100`} opacity={phan ? 1 : 0} /></svg>
-              <b aria-hidden="true">{dat ? <BieuTuong ten="dung" co={34} /> : soCau}</b>
-            </span>
-            <div><b>{dat ? "Vườn hôm nay đã đủ nước!" : `Hôm nay: ${soCau}/${MUC_TIEU_NGAY} câu`}</b>
-              <span className="phan-thuong">{dat ? "Đúng ngay lần đầu vẫn được 1 sao." : "Đúng ngay lần đầu được 1 sao."}</span></div>
-          </div>
-          <div className="the-khoi gon v-do"><DoiDoTrangTri /></div>
-        </aside>
+        <BaiGiaoCuaBe />
         <section className="v-chu-de" aria-labelledby="v-cd">
           <h2 id="v-cd">Các chủ đề</h2>
           <ul className="cac-luong">
@@ -106,10 +99,10 @@ export function KhuVuon() {
               const vung = ds.filter((b) => trangThaiBai(td, b.ma) === "vung").length;
               return <li key={ten} className="the-khoi" data-mo={coMo || undefined}>
                 <button type="button" className="luong" aria-expanded={coMo} aria-label={`${ten}, ${vung}/${ds.length} bài vững`} onClick={() => bat(k)}>
+                  <span className="v-hinh" aria-hidden="true"><svg viewBox="0 0 48 48"><VatG ma={HINH_CHU_DE[k % HINH_CHU_DE.length]} /></svg></span>
                   <span className="v-ten-cd">{ten}</span>
                   <span className="v-mui"><BieuTuong ten={coMo ? "len" : "xuong"} co={22} /></span>
-                  <span className="dem"><span className="vach"><i style={{ width: `${(vung / ds.length) * 100}%` }} /></span>Đã thuộc {vung}/{ds.length} bài</span>
-                  <span className="hang-cay">{ds.map((b, i) => <Cay key={b.ma} trangThai={trangThaiBai(td, b.ma)} giong={i + k} co={36} />)}</span>
+                  <span className="dem"><span className="vach"><i style={{ width: `${(vung / ds.length) * 100}%` }} /></span><span>Đã thuộc <span className="lien">{vung}/{ds.length} bài</span></span></span>
                 </button>
                 <ul className="bai-luong">{hien.map((b) => {
                   const t = trangThaiBai(td, b.ma), nen = b.ma === bai.ma, khoaBai = !nen && khoa(b.ma);
@@ -124,6 +117,18 @@ export function KhuVuon() {
             })}
           </ul>
         </section>
+        <aside className="v-phu" aria-label="Hôm nay của em">
+          {!nghi && <KeHoachHomNay onCon={tongOn} boNghe={giong === "khong"} />}
+          <div className="the-khoi gon muc-tieu">
+            <span className="v-vong" role="progressbar" aria-label="Mục tiêu hôm nay" aria-valuemin={0} aria-valuemax={MUC_TIEU_NGAY} aria-valuenow={Math.min(soCau, MUC_TIEU_NGAY)}>
+              <svg viewBox="0 0 80 80" aria-hidden="true"><circle cx="40" cy="40" r="33" /><circle cx="40" cy="40" r="33" pathLength="100" strokeDasharray={`${phan * 100} 100`} opacity={phan ? 1 : 0} /></svg>
+              <b aria-hidden="true">{dat ? <BieuTuong ten="dung" co={34} /> : soCau}</b>
+            </span>
+            <div><b>{dat ? "Vườn hôm nay đã đủ nước!" : `Hôm nay: ${soCau}/${MUC_TIEU_NGAY} câu`}</b>
+              <span className="phan-thuong">{dat ? "Đúng ngay lần đầu vẫn được 1 sao." : "Đúng ngay lần đầu được 1 sao."}</span></div>
+          </div>
+          <div className="the-khoi gon v-do"><DoiDoTrangTri /></div>
+        </aside>
       </div>
     </main>
   );

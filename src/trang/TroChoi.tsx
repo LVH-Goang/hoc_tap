@@ -39,6 +39,7 @@ export function DanhSachTroChoi() {
                   <span className="tro-ten"><b>{t.ten}</b><small>{t.moTa}</small></span>
                   <span className="tro-nhan"><span>{MON_TRO[t.ma] ?? "Toán"}</span><span>Lớp {t.lop[0]}–{t.lop[t.lop.length - 1]}</span></span>
                 </span>
+                <span className="tro-nut" aria-hidden="true">Chơi<BieuTuong ten="toi" co={22} /></span>
                 <span className="tro-mui"><BieuTuong ten="toi" co={24} /></span>
               </Link>
             </li>

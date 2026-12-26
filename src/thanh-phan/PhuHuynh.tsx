@@ -5,7 +5,7 @@
 import { BAT_THANH_TOAN } from "../luu-tru/bat-thanh-toan";
 import { LIEN_HE } from "../luu-tru/ten-dang-nhap";
 import { useEffect, useId, useRef, useState, type FormEvent, type InputHTMLAttributes, type ReactNode } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Link, Navigate, useNavigate } from "react-router";
 import type { LoiApi, LoiDangNhap, PhienPhuHuynh, TrangThaiDongBo } from "../luu-tru/tai-khoan";
 import { useTaiKhoan } from "../tai-khoan";
 import { DangTai } from "./TrangThai";
@@ -82,6 +82,10 @@ export function DongThanhCong({ children }: { children: ReactNode }) {
 }
 
 // ---------- Khung trang, ô nhập ----------
+export const TabTaiKhoan = ({ dang }: { dang: "dang-nhap" | "dang-ky" }) => <nav className="tk-tab" aria-label="Đăng nhập hoặc đăng ký">
+  <Link to="/dang-nhap" aria-current={dang === "dang-nhap" ? "page" : undefined}>Đăng nhập</Link>
+  <Link to="/dang-ky" aria-current={dang === "dang-ky" ? "page" : undefined}>Đăng ký</Link>
+</nav>;
 export function KhungPhuHuynh({ tieuDe, moTa, children, lop = "" }: { tieuDe: string; moTa?: ReactNode; children: ReactNode; lop?: string }) {
   return (
     <main className={`trang phu-huynh ${lop}`} data-lop="3">

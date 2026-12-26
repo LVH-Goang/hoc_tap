@@ -1,5 +1,5 @@
 /* Chọn bé, tạo bé, giới thiệu. Dải tiêu đề, thẻ, nút lấy từ khối dùng chung ở kieu-dang.css */
-.trang:is(.chon-be, .be-moi, .gioi-thieu) { --mon: var(--mon-tu-nhien-xa-hoi); justify-content: flex-start; gap: clamp(14px, 1.5vw, 24px); padding-top: 0; padding-bottom: clamp(16px, 2vw, 32px); text-align: left; background: var(--nen); }
+.trang:is(.chon-be, .be-moi, .gioi-thieu) { --mon: var(--mon-tu-nhien-xa-hoi); justify-content: flex-start; gap: clamp(14px, 1.5vw, 24px); padding-top: 0; padding-bottom: clamp(16px, 2vw, 32px); text-align: left; }
 
 /* Thanh đầu trang: dải trắng hết bề ngang, viền dưới mảnh */
 .cb-dau { display: flex; align-items: center; justify-content: space-between; gap: 8px 12px; min-height: 64px; padding-block: 8px; font-size: 18px; border-image: linear-gradient(var(--the) calc(100% - 1px), var(--vien) 0) fill 0 // 0 100vw; }
@@ -27,15 +27,15 @@
 .cb-ds li { display: flex; min-width: 0; --mau-be: var(--mon-tin-hoc); }
 .cb-ds li:nth-child(5n + 2) { --mau-be: var(--mon-toan); } .cb-ds li:nth-child(5n + 3) { --mau-be: var(--mon-tieng-viet); }
 .cb-ds li:nth-child(5n + 4) { --mau-be: var(--mon-tieng-anh); } .cb-ds li:nth-child(5n + 5) { --mau-be: var(--mon-khoa-hoc); }
-.cb-be { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 8px 8px 18px; border: 1px solid var(--vien); border-radius: var(--goc); background: var(--the); font-size: 1em; line-height: 1.25; text-align: center; text-decoration: none; transition: border-color .15s, transform .15s; }
+.cb-be { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 8px; min-width: 0; padding: 8px 8px 18px; border: 2px solid var(--vien-khoi); border-radius: var(--goc); background: var(--the); box-shadow: 0 6px 0 var(--day), var(--bong-mem); font-size: 1em; line-height: 1.25; text-align: center; text-decoration: none; transition: border-color .15s, transform .15s; }
 .cb-be:hover { border-color: var(--la); transform: translateY(-3px); } .cb-be:active { transform: none; }
 .cb-anh { display: grid; place-items: center; align-self: stretch; flex: 1; padding: clamp(14px, 2vw, 34px) 8px; border-radius: 19px; background: var(--mau-be); }
 .cb-anh .con-vat { width: clamp(84px, 9vw, 168px); height: auto; }
 .cb-be > b { margin-top: 4px; max-width: 100%; font-size: clamp(1em, 1.7vw, 1.4em); overflow-wrap: anywhere; }
 .cb-nhan { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; }
 .cb-nhan .nhan-vien { padding-inline: 12px; font-size: 17px; }
-.cb-them { justify-content: center; min-height: 128px; background: transparent; border: 1.5px dashed var(--vien-dam); }
-.cb-them:hover { background: var(--the); }
+.cb-them { justify-content: center; min-height: 128px; background: var(--the); border: 1.5px dashed var(--vien-dam); }
+.cb-them:hover { background: var(--la-nhat); }
 .cb-cong { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 50%; background: var(--la-nhat); color: var(--la); }
 /* Ô "Thêm bé" đứng lẻ một hàng thì nằm ngang, thấp lại */
 @media (max-width: 639px) {
@@ -99,3 +99,5 @@
 /* Màn hồ sơ bé của phụ huynh, điện thoại: tên kèm lớp một dòng riêng cạnh hình, hai nút xuống dòng dưới */
 @media (max-width: 420px) { .ds-ho-so li { flex-wrap: wrap; justify-content: flex-end; } .ds-ho-so .ten-ph { flex-basis: calc(100% - 68px); } }
 @media (max-width: 559px) { .cb-chan { flex-wrap: nowrap; gap: 8px; } .cb-chan .nut { padding-inline: 16px; white-space: nowrap; } .cb-chan .chinh { flex: 1 1 0; } }
+/* Máy hẹp: nút chữ dài được xuống dòng, không đẩy tràn khung */
+.be-moi .cb-chan > * { min-width: 0; } .be-moi .cb-chan .nut.chinh { flex: 1 1 0; white-space: normal; }

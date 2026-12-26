@@ -47,3 +47,5 @@
 @media (min-width: 700px) { .bc-loi { display: grid; grid-template-columns: repeat(auto-fill, minmax(245px, 1fr)); } }
 .bc-them summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; text-decoration: underline; text-underline-offset: 5px; }
 .bc-them[open] summary { margin-bottom: 8px; }
+/* Điện thoại: bảy cột hẹp, chữ ngày nhỏ lại để không dính vào nhau */
+@media (max-width: 420px) { .bc-ngay > span { font-size: 13px; letter-spacing: -.02em; } }

@@ -1,12 +1,12 @@
-/** Phần tính của 5 công cụ (C9b): không đụng tới màn hình nên test được. Phạm vi theo lớp lấy từ B1. */
+/** Phần tính của các công cụ (C9b): không đụng tới màn hình nên test được. Phạm vi theo lớp lấy từ B1. */
 import type { Lop } from "../kieu";
 import { tp, vs } from "../toan/cong-cu";
 
-export type MaCongCu = "dong-ho" | "tia-so" | "bang-nhan" | "hinh-hoc" | "so-tay";
+export type MaCongCu = "dong-ho" | "tia-so" | "bang-nhan" | "hinh-hoc" | "so-tay" | "tap-viet";
 
-/** Lớp 1 chưa học phép nhân nên không hiện bảng nhân (C8: ẩn mục chưa học, không để nút "sắp có") */
+/** Lớp 1 chưa học phép nhân nên không hiện bảng nhân (C8: ẩn mục chưa học, không để nút "sắp có"). Tập viết chỉ cho lớp 1, 2. */
 export const congCuCuaLop = (lop: Lop): MaCongCu[] =>
-  (["dong-ho", "tia-so", "bang-nhan", "hinh-hoc", "so-tay"] as const).filter((m) => m !== "bang-nhan" || lop >= 2);
+  (["dong-ho", "tia-so", "bang-nhan", "hinh-hoc", "so-tay", "tap-viet"] as const).filter((m) => (m !== "bang-nhan" || lop >= 2) && (m !== "tap-viet" || lop <= 2));
 
 /* ---- Đồng hồ: thời điểm là số phút từ 12 giờ, 0..719 ---- */
 /** Số phút kim phút được dừng: lớp 1 giờ đúng, lớp 2 kim phút chỉ số 12, 3, 6; lớp 3 trở lên từng phút */

@@ -1,5 +1,8 @@
 /* Góc của em. Dải tiêu đề, thẻ, cột lấy từ khối dùng chung ở kieu-dang.css */
-.trang.goc-em.goc-em { --mon: var(--mon-tin-hoc); gap: clamp(14px, 1.5vw, 24px); background: var(--nen); }
+.trang.goc-em.goc-em { --mon: var(--mon-tin-hoc); gap: clamp(24px, 2.6vw, 36px); }
+/* Một cột: việc chính (Về vườn) ngay dưới đầu trang, phần phụ xuống dưới */
+.goc-em > .gce-ve-em, .goc-em > .gce-nut, .goc-em > .gce-cot { width: 100%; max-width: 1000px; margin-inline: auto; }
+.gce-cot { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(24px, 2.6vw, 36px); }
 @media (min-width: 900px) { .trang.goc-em.goc-em { max-width: none; padding-bottom: 32px; } }
 .gce-ve-em { position: relative; }
 .gce-ve-em .dai-hinh svg { width: clamp(112px, 16vw, 270px); }
@@ -7,7 +10,10 @@
 .gce-so { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .gce-so li { display: flex; align-items: center; gap: 8px; min-height: 50px; padding: 4px 18px 4px 12px; border-radius: 30px; background: var(--the); font-size: 18px; white-space: nowrap; }
 .gce-so b { font-size: 1.25em; }
-.gce-chinh, .gce-phu { display: flex; flex-direction: column; gap: clamp(14px, 1.5vw, 24px); }
+.gce-chinh, .gce-phu { display: flex; flex-direction: column; gap: clamp(24px, 2.6vw, 36px); min-width: 0; }
+.gce-them { align-self: center; margin-top: 16px; }
+.gce-phu .the-khoi { display: grid; justify-items: center; text-align: center; }
+.gce-phu .gce-canh { width: min(100%, 360px); }
 .goc-em .the-khoi > h2 { margin-bottom: 14px; }
 
 .gce-mon { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); gap: 12px; }
@@ -32,8 +38,9 @@
 .gce-canh .cay-chau { z-index: 1; }
 .gce-canh .do-rao { bottom: 14px; height: 58px; }
 .gce-canh .do-ban { width: 56px; height: 56px; } .gce-canh .do-ban.cho-0 { left: 10px; bottom: 10px; } .gce-canh .do-ban.cho-1 { right: 10px; bottom: 10px; } .gce-canh .do-ban.cho-2 { right: 14px; bottom: 82px; } .gce-canh .do-ban.bay { top: 16px; left: 14%; }
-.gce-phu .the-khoi .nut { width: 100%; margin-top: 14px; }
-.gce-nut { display: flex; flex-direction: column; gap: 10px; }
+.gce-phu .the-khoi .nut { width: min(100%, 360px); margin-top: 14px; }
+.gce-nut { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; }
+.gce-nut > * { flex: 1 1 140px; max-width: 320px; text-align: center; justify-content: center; text-decoration: none; }
 .gce-so span { white-space: nowrap; }
 @media (max-width: 559px) { .gce-so li { padding: 4px 12px 4px 8px; gap: 5px; font-size: 16px; } .gce-so svg { width: 26px; } .gce-ve-em .dai-hinh svg { width: 84px; } }
 @media (min-width: 1100px) { .gce-hh { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

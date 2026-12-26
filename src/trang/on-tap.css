@@ -20,3 +20,9 @@
 .ot-phu { display: grid; gap: clamp(12px, 1.2vw, 18px); } .ot-lua { display: flex; flex-wrap: wrap; gap: 12px; }
 .ot-so { display: flex; align-items: center; gap: 14px; text-decoration: none; line-height: 1.3; } .ot-so:hover { background: #F6F4E8; } .ot-so > span:nth-child(2) { flex: 1; display: grid; } .ot-so small { font-size: max(16px, .82em); color: var(--chu-phu); } .ot-so > svg { color: var(--la); }
 .ot-so-hinh { display: grid; place-items: center; flex: none; width: 52px; height: 52px; border-radius: 16px; background: var(--vang); color: var(--la); }
+
+/* Máy hẹp: chữ khen chiếm cả bề ngang, hình nhỏ nằm dưới */
+@media (max-width: 559px) { .on-tap .dai-td { grid-template-columns: minmax(0, 1fr); } .on-tap .dai-td .dai-hinh { justify-self: end; } .on-tap .dai-td .dai-hinh svg { width: 80px; height: auto; } }
+/* Một việc chính: thẻ "Lượt ôn" to, thoáng */
+.ot-dau { min-height: 160px; } .ot-nut { min-height: 72px; padding-inline: 36px; }
+@media (max-width: 559px) { .on-tap .dai-hinh { display: none; } .ot-dau { min-height: 0; } .ot-nut { padding-inline: 16px; } }

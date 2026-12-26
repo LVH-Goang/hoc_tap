@@ -132,3 +132,6 @@
   .phieu-ten i { flex-basis: calc(100% - 7em); }
   .phieu-ten i.ngan { flex: 1 1 calc(100% - 4em); }
 }
+
+/* Ba khối chọn tách khỏi nền; chỉ trên màn hình, bản in giữ nguyên */
+@media screen { .phieu-lop, .phieu-ds-bai, .phieu-chot { border-color: var(--vien-khoi); box-shadow: var(--bong-mem); } }

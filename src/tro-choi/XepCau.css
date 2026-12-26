@@ -36,3 +36,7 @@
   .tro .xc-khay ol, .tro ul.xc-kho { gap: 14px; }
 }
 @media (min-width: 620px) and (max-width: 899px) and (min-height: 900px) { .xc-khay { min-height: 170px; } .xc-tieng { min-height: 68px; padding-inline: 20px; } }
+/* Thẻ tiếng nhiều màu, dày như khối gỗ */
+.xc-kho button.xc-tieng:not([aria-disabled]) { background: #E4F3FD; box-shadow: 0 4px 0 rgb(22 33 29 / .2); }
+.xc-kho li:nth-child(3n + 2) button.xc-tieng:not([aria-disabled]) { background: #FFEFE3; }
+.xc-kho li:nth-child(3n) button.xc-tieng:not([aria-disabled]) { background: #EBF7E6; }

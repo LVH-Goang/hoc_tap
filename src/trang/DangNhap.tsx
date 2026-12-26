@@ -4,7 +4,7 @@ import { PHIEN_BAN_CHINH_SACH } from "../luu-tru/tai-khoan";
 import { DANG_TEN } from "../luu-tru/ten-dang-nhap";
 import { useTaiKhoan } from "../tai-khoan";
 import type { Be } from "../luu-tru/kieu-luu";
-import { DongLoi, HopBeTaiKhoanKhac, KhungPhuHuynh, ONhapChu, ONhapMatKhau, ThanhTrangThaiDongBo, cauLoiDangNhap, denOLoi, dungEmail, useDangXuLy, useDiSauKhiCoPhien } from "../thanh-phan/PhuHuynh";
+import { DongLoi, HopBeTaiKhoanKhac, KhungPhuHuynh, TabTaiKhoan, ONhapChu, ONhapMatKhau, ThanhTrangThaiDongBo, cauLoiDangNhap, denOLoi, dungEmail, useDangXuLy, useDiSauKhiCoPhien } from "../thanh-phan/PhuHuynh";
 import { useVuon } from "../vuon";
 import { DauTrang } from "../thanh-phan/DauTrang";
 import { moCongSauDangNhap, useGiuCong } from "./GocPhuHuynh";
@@ -64,6 +64,7 @@ export function DangNhap() {
     <><DauTrang ve="/" />
     <KhungPhuHuynh tieuDe="Phụ huynh đăng nhập" moTa="Để bé học tiếp trên mọi máy và bố mẹ xem được bé học thế nào." lop="ph-vao">
       <form className="khung-ph" onSubmit={gui} noValidate aria-busy={dang}>
+        <TabTaiKhoan dang="dang-nhap" />
         {/* Phiên hết hạn hoặc bị thu hồi: nói rõ, không để phụ huynh tưởng vẫn đang đồng bộ */}
         {dongBo.loai === "het-phien" && <ThanhTrangThaiDongBo trangThai={dongBo} />}
         {nhan && <DongLoi>{nhan}</DongLoi>}

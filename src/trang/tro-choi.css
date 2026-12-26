@@ -7,14 +7,14 @@
 [data-tro="hai-qua"], [data-tro="ong-tim-hoa"] { --mau: #A8D8FA; --nhat: #E4F3FD; }
 [data-tro="lat-the"] { --mau: #B3E6DE; --nhat: #E5F6F3; }
 
-.tro.san { max-width: none; gap: var(--c2); background: var(--nen); }
+.tro.san { max-width: none; gap: var(--c2); }
 .tro.san > .het-gio { align-self: center; margin-top: var(--c3); }
 .tro ul, .tro ol { margin: 0; padding: 0; list-style: none; }
 .tro h2:focus { outline: none; }
 
 /* ---- Danh sách ---- */
-.tro-ds { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); width: 100%; }
-.tro-the { position: relative; display: grid; grid-template-columns: 128px minmax(0, 1fr); height: 100%; overflow: hidden; background: var(--the); border: 1px solid var(--vien); border-radius: 24px; text-decoration: none; transition: border-color .15s; }
+.tro-ds { padding-bottom: 5px; display: grid; gap: 16px 12px; grid-template-columns: minmax(0, 1fr); width: 100%; }
+.tro-the { position: relative; display: grid; grid-template-columns: 128px minmax(0, 1fr); height: 100%; overflow: hidden; background: var(--the); border: 2px solid color-mix(in srgb, var(--mau) 82%, var(--muc)); border-radius: var(--bo-khoi); box-shadow: 0 5px 0 color-mix(in srgb, var(--mau) 82%, var(--muc)); text-decoration: none; transition: border-color .15s; }
 .tro-the:hover { border-color: var(--vien-dam); }
 .tro-the:active { transform: translateY(1px); }
 .tro-tranh { display: block; width: 100%; height: 100%; min-height: 116px; background: var(--mau); }
@@ -24,21 +24,20 @@
 .tro-ten small { font-size: 17px; color: var(--chu-phu); text-wrap: pretty; }
 .tro-nhan { display: flex; flex-wrap: wrap; gap: 6px; }
 .tro-nhan span { padding: 2px 11px; border-radius: 20px; background: var(--nhat); font-size: 15px; font-weight: 600; white-space: nowrap; }
-.tro-mui { display: none; }
+.tro-mui, .tro-nut { display: none; }
 @media (min-width: 620px) {
   .tro-ds { gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .tro-the { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); border-radius: 26px; }
   .tro-tranh { height: auto; aspect-ratio: 240 / 134; }
   .tro-chu { justify-content: space-between; gap: 12px; padding: 16px 18px 18px; }
   .tro-ten b { font-size: 22px; }
-  .tro-mui { position: absolute; right: 14px; bottom: 14px; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 50%; background: var(--mau); transition: transform .15s; }
-  .tro-the:hover .tro-mui { transform: translateX(3px); }
-  .tro-nhan { padding-right: 44px; }
+  .tro-the { grid-template-rows: auto minmax(0, 1fr) auto; }
+  .tro-nut { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; margin: 0 14px 16px; border-radius: 15px; background: #2563EB; box-shadow: 0 4px 0 #1A46AC; color: #fff; font-weight: 800; }
 }
 @media (min-width: 1000px) { .tro-ds { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 @media (min-width: 1200px) { .tro-ds[data-so="10"] { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
-@media (min-width: 1000px) and (max-width: 1499px) { .tro-ds .tro-mui { display: none; } .tro-ds .tro-nhan { padding: 0; } .tro-ds[data-so="10"] .tro-chu { padding: 14px; } .tro-ds[data-so="10"] .tro-ten b { font-size: 20px; } }
-@media (min-width: 1500px) { .tro-ds { gap: 24px; } .tro-ten b { font-size: 25px; } .tro-ten small { font-size: 19px; } .tro-chu { padding: 20px 22px 22px; } .tro-nhan span { font-size: 16px; } .tro-ds .tro-chu { gap: 18px; } .tro-mui { right: 18px; bottom: 17px; } }
+@media (min-width: 1000px) and (max-width: 1499px) { .tro-ds[data-so="10"] .tro-chu { padding: 14px; } .tro-ds[data-so="10"] .tro-ten b { font-size: 20px; } }
+@media (min-width: 1500px) { .tro-ds { gap: 24px; } .tro-ten b { font-size: 25px; } .tro-ten small { font-size: 19px; } .tro-chu { padding: 20px 22px 22px; } .tro-nhan span { font-size: 16px; } .tro-ds .tro-chu { gap: 18px; } }
 
 /* ---- Đầu trò ---- */
 .tro-dau { display: flex; align-items: center; gap: 12px; width: 100%; padding: 10px; border-radius: 26px; background: var(--mau); color: var(--muc); }
@@ -127,7 +126,7 @@
 /* Tranh kín ô trên điện thoại thì bỏ dây cờ cho khỏi đè lên hình */
 @media (max-width: 899px) { .tro-day-co:not(:has(+ .con-vat, + .cay, + .lt-ket)) { display: none; } }
 @media (max-width: 420px) { .tro-dau h1 { font-size: 19px; } }
-@media (prefers-reduced-motion: reduce) { .tro-mui, .tro-the { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .tro-the { transition: none; } }
 @media (max-width: 374px) { .tro-dau h1 { font-size: 17px; } }
 /* Máy tính bảng dọc: chữ và hình lớn hơn để dùng hết chiều cao */
 @media (min-width: 620px) and (max-width: 899px) and (min-height: 900px) {
@@ -135,3 +134,15 @@
   .tro-bia-tranh { height: 40dvh; } .tro-bia-tranh > .con-vat { width: 190px; } .tro-bia-chu { gap: 24px; padding: 28px; } .tro-cach li { padding: 20px 8px; }
   .van-khung { gap: 22px; padding: 26px; } .mot-tro:has([data-dang-choi]) .van { gap: 14px; }
 }
+/* ---- Danh sách: khối trắng lớn ôm lưới ô pastel, mỗi trò một màu, tách hẳn khỏi nền trang ---- */
+.tro .tro-ds { padding: clamp(10px, 1.8vw, 28px); padding-bottom: clamp(15px, 2vw, 32px); background: var(--the); border-radius: 28px; box-shadow: 0 10px 30px rgb(22 33 29 / .1); }
+.tro-ds .tro-the { background: var(--nhat); }
+.tro-ds .tro-nhan span { background: var(--the); }
+.tro-ds .tro-the:hover { border-color: var(--muc); }
+@media (min-width: 620px) {
+  .tro-ds .tro-the:hover { transform: translateY(-4px); }
+  .tro-ten b { text-align: center; } .tro-ten small { text-align: center; } .tro-nhan { justify-content: center; }
+}
+.tro-dau-ten p { white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { .tro-ds .tro-the:hover { transform: none; } }
+.tro-dau h1 { text-wrap: balance; }

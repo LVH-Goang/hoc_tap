@@ -52,3 +52,5 @@
   .bc .loi.dung { padding: 10px 16px; } .bc .loi.dung > div { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 14px; }
 }
 @media (max-width: 420px) and (max-height: 780px) { .bc-hinh > svg { width: 118px; } .bc-chon button { min-height: 56px; padding-block: 4px; } }
+/* Dải chữ dày, bấm thì lún */
+.bc-chon button:not([data-tt]) { box-shadow: 0 5px 0 rgb(22 33 29 / .18); }

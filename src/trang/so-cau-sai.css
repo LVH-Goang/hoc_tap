@@ -9,3 +9,6 @@
 @media (min-width: 1200px) { .cau-sai .dk-chua { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; gap: clamp(14px, 1.4vw, 24px); } }
 @media (min-width: 900px) { .cau-sai.cau-sai { padding-bottom: 48px; } }
 @media (max-width: 559px) { .cau-sai .dk-chua header { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px 12px; } .cau-sai .dk-chua header > span:last-child { grid-column: 2; justify-self: start; } .cs-loc p { margin-left: 0; } }
+/* Hai cột thì thẻ cùng hàng cao bằng nhau, không so le */
+@media (min-width: 1200px) { .cau-sai .dk-chua { align-items: stretch; } }
+@media (max-width: 559px) { .cau-sai .dai-hinh { display: none; } .cau-sai .dai-td { grid-template-columns: minmax(0, 1fr); } }

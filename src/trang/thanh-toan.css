@@ -195,10 +195,11 @@ div.tt-chan:not(.khung-ph) { display: flex; flex-wrap: wrap; align-items: center
 
 /* Thanh quản trị trên điện thoại: hàng trên là vai trò và nút thoát, hàng dưới là các mục chia đều */
 @media (max-width: 559px) {
-  .phu-huynh .tt-qt-thanh { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .tt-qt-thanh .tt-vai-tro { grid-row: 1; grid-column: 1; margin-right: 0; }
-  .tt-qt-thanh .tt-thoat { grid-row: 1; grid-column: 2; justify-self: end; }
-  .tt-qt-thanh .tt-tab { justify-content: center; padding-inline: 8px; text-align: center; line-height: 1.2; }
+  .phu-huynh .tt-qt-thanh { display: flex; flex-wrap: wrap; gap: 6px; padding: 12px; }
+  .tt-qt-thanh .tt-vai-tro { flex: 1 0 100%; margin: 0; padding-bottom: 6px; border-bottom: 1px solid var(--vien); }
+  .tt-qt-thanh .tt-tab { flex: 1 0 auto; justify-content: center; min-height: 44px; border-radius: 14px; font-size: 16px; white-space: nowrap; }
+  .tt-qt-thanh .tt-tab:not([aria-current="page"]) { background: var(--dai); }
+  .phu-huynh .tt-qt-thanh > .tt-thoat { flex: 1 0 100%; }
 }
 
 /* Quản trị: hộp giao tài khoản. Tên và mật khẩu to, chọn được cả cụm */
@@ -209,3 +210,15 @@ div.tt-chan:not(.khung-ph) { display: flex; flex-wrap: wrap; align-items: center
 .tt-o-vip { display: inline-flex; align-items: center; gap: 10px; flex: none; min-height: 48px; padding: 6px 18px 6px 14px; border: 1.5px solid var(--vien-dam); border-radius: 30px; font-weight: 700; cursor: pointer; }
 .tt-o-vip input { width: 24px; height: 24px; margin: 0; accent-color: var(--la); cursor: pointer; }
 .tt-o-vip:has(:checked) { background: var(--vang); border-color: var(--muc); }
+
+/* Danh sách gộp một khối: viền, bóng như các khối khác; từng dòng bên trong phẳng, chỉ ngăn bằng đường kẻ */
+.tt-bai-ds { border-color: var(--vien-khoi); box-shadow: var(--bong-mem); }
+:root .phu-huynh .tt-bai-ds > .tt-bai.khung-ph { border: 0; box-shadow: none; }
+:root .phu-huynh .tt-bai-ds > .tt-bai.khung-ph:not([data-mo]) { background: none; }
+@media (min-width: 760px) {
+  .tt-don { border-color: var(--vien-khoi); box-shadow: var(--bong-mem); }
+  :root .phu-huynh .tt-don > .tt-don-muc.khung-ph { border: 0; box-shadow: none; background: none; }
+}
+@media (max-width: 420px) { .tt-bai .tt-hang-nut > .nut { flex: 1 1 auto; padding-inline: 10px; } }
+/* Đăng nhập quản trị trên điện thoại: dải tiêu đề màu phẳng, không để cảnh vẽ nằm sau chữ */
+@media (max-width: 859px) { :root .phu-huynh.ph-vao.qt-vao > header.dau-ph { background: var(--la-nhat); } }

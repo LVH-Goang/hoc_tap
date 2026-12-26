@@ -7,9 +7,10 @@ const sach = (s: string | undefined) => s?.replace(/\u00a0/g, " ");
 const gio = (g: number, p = 0) => (g % 12) * 60 + p;
 
 describe("công cụ theo lớp", () => {
-  it("lớp 1 chưa có bảng nhân, lớp 2 trở lên đủ 5 công cụ", () => {
+  it("lớp 1 chưa có bảng nhân, lớp 2 có thêm Tập viết, lớp 3–5 có 5 công cụ", () => {
     expect(congCuCuaLop(1)).not.toContain("bang-nhan");
-    for (const l of [2, 3, 4, 5] as const) expect(congCuCuaLop(l)).toHaveLength(5);
+    expect(congCuCuaLop(2)).toHaveLength(6);
+    for (const l of [3, 4, 5] as const) expect(congCuCuaLop(l)).toHaveLength(5);
   });
   it("bảng nhân đúng phạm vi: lớp 2 chỉ 2 và 5", () => {
     expect(bangCuaLop(2)).toEqual([2, 5]);

@@ -1,5 +1,5 @@
 /* Giấy khen: tờ giấy là chính, phần việc nằm gọn bên cạnh (máy tính) hoặc bên dưới (điện thoại) */
-.trang.giay-khen.giay-khen { gap: clamp(12px, 1.4vw, 22px); background: var(--nen); }
+.trang.giay-khen.giay-khen { gap: clamp(12px, 1.4vw, 22px); }
 .gk-dau h1 { font-size: clamp(27px, 3vw, 46px); line-height: 1.15; color: var(--la); overflow-wrap: anywhere; } .gk-dau p { margin-top: 4px; }
 .gk-khung { min-width: 0; }
 .gk-to { display: block; width: 100%; height: auto; border-radius: clamp(10px, 1.6vw, 24px); }

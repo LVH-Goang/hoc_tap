@@ -64,7 +64,7 @@ export default function QuanTriDangNhap() {
   );
   const doiKieu = () => { datLanDau(!lanDau); datLoiChung(""); datLoiMa(""); };
   return (
-    <KhungPhuHuynh tieuDe="Khu quản trị" lop="ph-vao" moTa="Dành cho người quản lý nội dung và đơn hàng. Cần hai lớp xác thực.">
+    <KhungPhuHuynh tieuDe="Khu quản trị" lop="ph-vao qt-vao" moTa="Dành cho người quản lý nội dung và đơn hàng. Cần hai lớp xác thực.">
       <form className="khung-ph tt-dang-nhap" onSubmit={gui} noValidate aria-busy={dang}>
         {loiChung && <DongLoi>{loiChung}</DongLoi>}
         <fieldset className="tt-lop">

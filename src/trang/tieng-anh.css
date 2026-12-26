@@ -198,3 +198,8 @@
 @media (min-width: 1100px) { .the-tu:has(> :nth-child(5):last-child) { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
 .loi-chon { display: grid; place-items: center; } .bai-anh .so-cau { font-weight: 700; }
 @media (max-width: 389px) { .buoc-anh { gap: 4px; } .buoc-anh li[aria-current] { gap: 5px; padding-right: 9px; } .buoc-anh li { min-height: 42px; } .buoc-anh i { width: 32px; height: 32px; } }
+/* Chữ to, ô bấm thoáng */
+.luoi-hinh { gap: clamp(12px, 1.4vw, 20px); }
+.luoi-hinh[data-chu] b { font-size: 1.3em; }
+@media (min-width: 900px) { .luoi-hinh[data-chu] button { min-height: 140px; } }
+@media (max-width: 420px) { .the-tu .nghia { font-size: .95em; } }
