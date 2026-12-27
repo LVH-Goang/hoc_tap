@@ -16,3 +16,8 @@ nav.dau-ph .ten-web { gap: 10px; font-size: 20px; font-weight: 800; color: var(-
 nav.dau-ph .ve-truoc { margin-right: -12px; padding: 0 12px; border-radius: 24px; font-size: 18px; font-weight: 600; color: var(--muc); }
 nav.dau-ph .ve-truoc:hover { background: var(--mon, #DFEEE6); }
 @media print { nav.dau-ph { display: none !important; } }
+
+/* Màn rộng: dải trắng hết bề ngang sau thẻ đầu trang, nội dung cuộn chui xuống dưới. Ghim theo cửa sổ nên không sinh thanh cuộn ngang. */
+@media (min-width: 900px) {
+  body:has(.san > .khung-dau):not(:has(.mot-tro [data-dang-choi]))::before { content: ""; position: fixed; z-index: 5; top: 0; left: 0; right: 0; height: 80px; background: #fff; border-bottom: 1px solid var(--vien-khoi); box-shadow: 0 4px 14px rgb(36 82 104 / .1); pointer-events: none; }
+}

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from "@playwright/test";
 import { baiCuaLop } from "../src/noi-dung";
-import { diToi, taoBe, timTran } from "./chung";
+import { diToi, taoBe, timTran, moDanhMuc } from "./chung";
 
 /** Quản trị cấp tài khoản không cần email và tích VIP cho nhà được học hết (bản giả lập, không mạng). */
 const KHOA = baiCuaLop(3, "toan")[5];
@@ -14,7 +14,7 @@ async function vaoTaiKhoan(page: Page, email = "quan-tri@mau.local") {
   await page.getByRole("button", { name: "Đăng nhập" }).click();
   await page.waitForURL(/\/quan-tri\/(noi-dung|tong-quan)/);
 }
-const moMucTaiKhoan = async (page: Page) => { await page.getByRole("link", { name: "Tài khoản", exact: true }).click(); await expect(page.getByRole("heading", { name: "Tài khoản phụ huynh" })).toBeVisible(); };
+const moMucTaiKhoan = async (page: Page) => { await moDanhMuc(page); await page.getByRole("link", { name: "Tài khoản", exact: true }).click(); await expect(page.getByRole("heading", { name: "Tài khoản phụ huynh" })).toBeVisible(); };
 const anh = async (page: Page, ten: string) => { if (process.env.CHUP) await page.screenshot({ path: `anh-chup/vip-${ten}.png` }); };
 
 test("tích VIP thì bài khoá mở ra, màn gói không mời mua; bỏ tích thì khoá lại", async ({ page }) => {

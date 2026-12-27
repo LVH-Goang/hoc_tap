@@ -2,7 +2,7 @@
  * Góc phụ huynh (C9): cổng mã PIN 4 số, menu, số phút học mỗi ngày, hướng dẫn bật giọng đọc tiếng Việt.
  * Cổng chỉ để bé không bấm nhầm, không phải bảo mật. Việc cần bảo vệ thật thì màn đó tự bắt đăng nhập.
  */
-import { Fragment, useEffect, useId, useRef, useState, useSyncExternalStore, type FormEvent, type ReactNode } from "react";
+import { Fragment, useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "react-router";
 import type { Be } from "../luu-tru/kieu-luu";
 import { BAT_THANH_TOAN } from "../luu-tru/bat-thanh-toan";
@@ -11,7 +11,7 @@ import { boPinDenHan, daDatPin, datLaiPinBangMa, datPin, hienMaKhoiPhuc, kiemTra
 import { BAI, CAU_KHAC, CAU_TV } from "../noi-dung";
 import { useTaiKhoan } from "../tai-khoan";
 import { useDocTo, useGiong } from "../thanh-phan/am-thanh";
-import { DauTrang, tenKemLop } from "../thanh-phan/DauTrang";
+import { DauTrang, tenKemLop, useManRong } from "../thanh-phan/DauTrang";
 import { NhomChon } from "../thanh-phan/NhomChon";
 import { PhViecCuaBe } from "../thanh-phan/PhViecCuaBe";
 import { Bt, DongLoi, DongThanhCong, HopHoi, KhungPhuHuynh, ONhapChu, giu, useDangXuLy } from "../thanh-phan/PhuHuynh";
@@ -38,9 +38,8 @@ export function useGiuCong() {
 }
 export function GiuCong() { useGiuCong(); return null; }
 
-/** Màn đủ rộng cho cột mục bên trái. Hẹp hơn thì các mục nằm ở trang Góc phụ huynh, màn con quay lại bằng thanh đầu trang. */
-const RONG = "screen and (min-width: 1000px)";
-export const useManRong = () => useSyncExternalStore((bao) => { const m = matchMedia(RONG); m.addEventListener("change", bao); return () => m.removeEventListener("change", bao); }, () => matchMedia(RONG).matches);
+// Màn hẹp thì các mục nằm ở trang Góc phụ huynh, màn con quay lại bằng thanh đầu trang
+export { useManRong };
 
 /**
  * Bọc màn hình phụ huynh: chưa nhập đúng PIN thì chỉ hiện cổng. `loiVe`: màn không có thanh đầu trang thì cổng tự có lối về cho bé; đưa hàm vào thì bé về đúng chỗ đang học.
@@ -158,6 +157,7 @@ function Cong({ onMo, loiVe }: { onMo: (daHuyXinBo: boolean) => void; loiVe?: bo
           </>}
         </form>}
         <p className="ghi-chu">Mã PIN chỉ để bé khỏi vào nhầm, không phải bảo mật.</p>
+        {typeof loiVe !== "function" && <Link className="nut phu ph-cong-ve" to="/vuon">Về vườn</Link>}
         {loiVe && buoc !== "ma" && (typeof loiVe === "function" ? <button type="button" className="nut" onClick={loiVe}>Con bấm nhầm, quay lại học tiếp</button> : <Link className="nut phu" to="/">Về chọn bé</Link>)}
       </div>
     </KhungPhuHuynh>
@@ -233,11 +233,12 @@ function CacMuc({ cot }: { cot?: boolean }) {
   ];
   return (
     <nav className={cot ? "ph-muc" : "ph-luoi"} aria-label="Việc của phụ huynh">
+      {cot && <Link className="ph-ve" to="/vuon">Về vườn</Link>}
       {nhom.map((n) => (
         <Fragment key={n.ten}>
           {cot && <p className="nhan-hoa">{n.ten}</p>}
           {n.muc.map((m) => (
-            <Link key={m.den} to={m.den} aria-current={cot && dangMo(m.den) ? "page" : undefined} aria-label={m.thu ? `${m.ten}, bản thử` : m.ten}>
+            <Link key={m.den} to={m.den} replace={cot} aria-current={cot && dangMo(m.den) ? "page" : undefined} aria-label={m.thu ? `${m.ten}, bản thử` : m.ten}>
               <HinhViec ten={m.hinh} />
               <span className="ph-ten-muc"><b>{giu(cot ? m.ten.replace("Xem báo", "Báo") : m.ten)}</b>{!cot && <small>{m.phu}</small>}{cot && m.thu && <span className="nhan-thu">Bản thử</span>}</span>
               {!cot && m.thu && <span className="nhan-thu">Bản thử</span>}

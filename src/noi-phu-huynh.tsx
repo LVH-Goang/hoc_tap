@@ -18,6 +18,7 @@ import { PhieuBaiTap } from "./trang/PhieuBaiTap";
 import { KhungPhuHuynh } from "./thanh-phan/PhuHuynh";
 import { DangTai } from "./thanh-phan/TrangThai";
 import { DauTrang, tenKemLop } from "./thanh-phan/DauTrang";
+import { ConVat } from "./thanh-phan/Ve";
 import { NhomChon } from "./thanh-phan/NhomChon";
 
 /** Bé của nhà đang dùng máy (bỏ bé của tài khoản khác), và trong đó bé nào đã thuộc tài khoản */
@@ -61,7 +62,7 @@ function NoiBaoCao() {
     <KhungPhuHuynh tieuDe="Báo cáo học tập" moTa="Bé học bao lâu, vững bài nào và cần luyện thêm bài nào.">
       <BiAn so={nha.soBiAn} />
       {!be ? <p>Máy này chưa có hồ sơ bé nào để xem.</p> : <>
-        {nha.ds.length > 1 ? <NhomChon nhan="Chọn bé" giaTri={be.id} muc={nha.ds.map((b) => ({ giaTri: b.id, noiDung: tenKemLop(b) }))} onChon={datChon} /> : <p><b>{tenKemLop(be)}</b></p>}
+        {nha.ds.length > 1 ? <NhomChon nhan="Chọn bé" giaTri={be.id} muc={nha.ds.map((b) => ({ giaTri: b.id, noiDung: <><ConVat ma={b.conVat} co={34} />{tenKemLop(b)}</> }))} onChon={datChon} /> : <p className="bc-be"><ConVat ma={be.conVat} co={40} /><b>{tenKemLop(be)}</b></p>}
         {loi ? <p role="alert">Không đọc được dữ liệu học của bé. Hãy tải lại trang.</p> : dl ? <BaoCao baoCao={lapBaoCao(dl.tienDo, dl.traLoi, dl.luotHoc, ky, ngayCua(new Date()))} ky={ky} chonKy={datKy} tenBai={(ma) => BAI[ma]?.ten ?? ma} viDuLoi={viDuLoi} /> : <DangTai />}
       </>}
     </KhungPhuHuynh>

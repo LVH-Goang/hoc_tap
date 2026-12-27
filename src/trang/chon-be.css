@@ -15,7 +15,7 @@
 @media (max-width: 559px) { .cb-bang.dai-td { column-gap: 8px; padding: 16px; } .cb-bang.dai-td .dai-hinh { margin-bottom: -16px; } .cb-bang.dai-td h1 { font-size: 27px; } }
 @media (min-width: 900px) {
   .cb-hai { grid-template-columns: minmax(0, 0.72fr) minmax(0, 1fr); align-content: stretch; }
-  .cb-bang.dai-td { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-self: start; position: sticky; top: 24px; min-height: min(calc(100dvh - 72px - 2 * clamp(16px, 2vw, 32px)), 880px); }
+  .cb-bang.dai-td { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); align-self: start; position: sticky; top: 24px; min-height: min(calc(100dvh - 2 * clamp(16px, 2vw, 32px)), 880px); }
   .cb-bang.dai-td h1 { font-size: clamp(40px, 4.4vw, 80px); text-wrap: balance; }
   .cb-bang.dai-td p { font-size: clamp(19px, 1.5vw, 26px); }
   .cb-bang .dai-hinh { justify-self: center; width: 100%; text-align: center; }
@@ -101,3 +101,11 @@
 @media (max-width: 559px) { .cb-chan { flex-wrap: nowrap; gap: 8px; } .cb-chan .nut { padding-inline: 16px; white-space: nowrap; } .cb-chan .chinh { flex: 1 1 0; } }
 /* Máy hẹp: nút chữ dài được xuống dòng, không đẩy tràn khung */
 .be-moi .cb-chan > * { min-width: 0; } .be-moi .cb-chan .nut.chinh { flex: 1 1 0; white-space: normal; }
+
+/* Màn chọn bé , thêm bé khi đã có bé: không có thanh đầu trang: chừa lề trên cho thẻ khỏi dính mép */
+.trang:is(.chon-be, .be-moi):not(:has(> .cb-dau)) { padding-top: clamp(12px, 2vw, 24px); }
+
+/* Lối của phụ huynh trong dải chào ở màn tạo bé */
+.cb-trong-dai { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; position: relative; z-index: 1; }
+.cb-trong-dai .cb-ph { min-height: 48px; padding: 4px 18px; font-size: 17px; font-weight: 600; white-space: nowrap; }
+@media (max-width: 639px) { .cb-trong-dai.cb-loi { width: auto; } .cb-trong-dai.cb-loi > * { flex: 0 1 auto; } }

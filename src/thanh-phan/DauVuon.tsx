@@ -11,7 +11,7 @@ import { useBe } from "../vuon";
 import { useGiong } from "./am-thanh";
 import { BieuTuong, Cay, ConVat, Sao } from "./Ve";
 import { tenKemLop } from "./DauTrang";
-import { LoiTaiKhoan } from "./LoiTaiKhoan";
+import { useTaiKhoan } from "../tai-khoan";
 import "../trang/vuon.css";
 import "./dau-vuon.css";
 
@@ -26,6 +26,12 @@ export function ThanhChinh() {
     <NavLink to="/tro-choi"><BieuTuong ten="tro-choi" co={30} />Trò chơi</NavLink>
     <NavLink to="/goc-hoc"><BieuTuong ten="thuoc-but" co={30} />Công cụ</NavLink>
   </nav>;
+}
+
+/** Chỉ đọc tài khoản khi bảng hồ sơ đang mở */
+function MucTaiKhoan() {
+  const { dv, phien } = useTaiKhoan();
+  return dv.coBackend ? <li><Link className="nut tk-vao" to={phien ? "/tai-khoan" : "/dang-nhap"}>{phien ? "Tài khoản" : "Đăng nhập hoặc đăng ký"}</Link></li> : null;
 }
 
 /** `mon` giữ lại cho nơi gọi cũ; thanh chính không còn mục theo môn */
@@ -45,10 +51,11 @@ export function DauVuon(_: { mon?: Mon }) {
       </header>
       <HopHoi mo={hoSo} tieuDe={tenKemLop(be)} onDong={() => datHoSo(false)} chan={<button type="button" className="nut chinh" onClick={() => datHoSo(false)}>Xong</button>}>
         <ul className="ho-so-viec">
+          {/* Cùng kiểu với các nút khác, không tô màu để bé khỏi bấm nhầm. Đăng ký là một thẻ trong màn đăng nhập. */}
+          <MucTaiKhoan />
           <li><Link className="nut" to="/">Đổi hồ sơ</Link></li>
           <li><Link className="nut" to="/goc-cua-em">Huy hiệu của em</Link></li>
         </ul>
-        <div className="ho-so-tk"><LoiTaiKhoan /></div>
         <Link className="nut ho-so-ph" to="/phu-huynh">Góc phụ huynh</Link>
         <p className="ghi-chu">Góc phụ huynh mở bằng mã PIN 4 số. Mã này chỉ để bé không vào nhầm.</p>
       </HopHoi>

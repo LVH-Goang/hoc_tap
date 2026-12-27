@@ -1,6 +1,6 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { diToi, moCong, taoBe, timTran } from "./chung";
+import { diToi, moCong, moDanhMuc, taoBe, timTran } from "./chung";
 
 /** Quản trị mở rộng: tổng quan, chi tiết nhà, khoá, xoá, hoàn tiền, giá gói, thông báo, nhật ký (bản giả lập, không mạng). */
 async function vao(page: Page, email = "quan-tri@mau.local") {
@@ -11,7 +11,7 @@ async function vao(page: Page, email = "quan-tri@mau.local") {
   await page.getByRole("button", { name: "Đăng nhập" }).click();
   await page.waitForURL(email.startsWith("giao-vien") ? /\/noi-dung$/ : /\/tong-quan$/);
 }
-const muc = (page: Page, ten: string) => page.getByRole("navigation", { name: "Khu quản trị" }).getByRole("link", { name: ten, exact: true }).click();
+const muc = async (page: Page, ten: string) => { await moDanhMuc(page); await page.getByRole("navigation", { name: "Khu quản trị" }).getByRole("link", { name: ten, exact: true }).click(); };
 const anh = async (page: Page, ten: string) => { if (process.env.CHUP) await page.screenshot({ path: `anh-chup/qt2-${ten}.png`, fullPage: true }); };
 
 test("tổng quan: nêu việc đang chờ và bấm vào là tới đúng chỗ", async ({ page }) => {
@@ -90,6 +90,7 @@ test("tải Excel: có dấu tiếng Việt, đúng cột", async ({ page }) => 
 test("giáo viên không thấy và không vào được các mục mới", async ({ page }) => {
   await vao(page, "giao-vien@mau.local");
   // Giáo viên có ba mục: duyệt nội dung, câu bị báo sai, và mã xác thực của chính mình
+  await moDanhMuc(page);
   await expect(page.getByRole("navigation", { name: "Khu quản trị" }).getByRole("link")).toHaveText(["Nội dung", "Câu bị báo", "Mã xác thực"]);
   for (const d of ["tong-quan", "nha/gia-dinh-mau-3", "goi", "thong-bao", "nhat-ky"]) { await diToi(page, `/quan-tri/${d}`); await expect(page).toHaveURL(/\/quan-tri\/noi-dung$/); }
 });

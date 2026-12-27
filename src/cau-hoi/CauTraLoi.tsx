@@ -206,13 +206,14 @@ function DongHo({ cau, giaTri, doi, khoa, sai, dung }: Props<"dong-ho">) {
   );
 }
 
-/** Điền từ Tiếng Anh: tắt tự sửa chữ của máy để không gợi ý sẵn đáp án */
+/** Điền từ (chủ yếu Tiếng Anh): tắt tự sửa chữ của máy để không gợi ý sẵn đáp án */
 /** Chữ có dấu tiếng Việt: bàn phím đang bật bộ gõ tiếng Việt (côking, ảe) */
 const coDauViet = (s: string) => /đ/i.test(s) || /[\u0300-\u036f]/.test(s.normalize("NFD"));
 /** Gõ nhầm bộ gõ thì không chấm, chỉ nhắc (trừ khi chính đáp án có dấu) */
-const goNham = (cau: Dang<"dien-tu">, x: string) => coDauViet(x) && !coDauViet(cau.dapAn);
+const laTiengAnh = (cau: Dang<"dien-tu">) => cau.maBai.startsWith("A");
+const goNham = (cau: Dang<"dien-tu">, x: string) => laTiengAnh(cau) && coDauViet(x) && !coDauViet(cau.dapAn);
 
-function DienTu({ cau, giaTri, doi, khoa, sai, dung }: Props<"dien-tu">) {
+function DienTu({ cau, giaTri, doi, khoa, sai, dung, nutXong }: Props<"dien-tu">) {
   const s = typeof giaTri === "string" ? giaTri : "";
   // Từ vừa bị chấm sai hiện mờ đỏ trong ô trống, gõ chữ mới là thay luôn
   const cu = giaTri === null && typeof sai === "string" ? sai : null;
@@ -221,12 +222,12 @@ function DienTu({ cau, giaTri, doi, khoa, sai, dung }: Props<"dien-tu">) {
   return (
     <div className="dien-tu">
       <div className="hang-dien-tu" data-kq={kq}>
-        <input className="o-dien-tu" lang="en" type="text" aria-label="Gõ từ tiếng Anh" aria-describedby={nham ? "de-cau nhac-go" : "de-cau"} placeholder={cu ?? "Gõ ở đây"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" maxLength={80} disabled={khoa} data-kq={kq} value={s} onChange={(e) => doi(e.target.value || null)} />
+        <input className="o-dien-tu" lang={laTiengAnh(cau) ? "en" : "vi"} type="text" aria-label={laTiengAnh(cau) ? "Gõ từ tiếng Anh" : "Gõ câu trả lời"} aria-describedby={nham ? "de-cau nhac-go" : "de-cau"} placeholder={cu ?? "Gõ ở đây"} autoComplete="off" autoCapitalize="off" autoCorrect="off" spellCheck={false} enterKeyHint="done" maxLength={80} disabled={khoa} data-kq={kq} value={s} onChange={(e) => doi(e.target.value || null)} />
         {kq && <i className="dau-kq" data-kq={kq}><BieuTuong ten={kq === "dung" ? "dung" : "dong"} co={18} /></i>}
         {kq && <span className="an">{kq === "dung" ? "Đúng" : `Con vừa viết ${cu}, chưa đúng`}</span>}
       </div>
       {nham ? <p id="nhac-go" className="nhac-go" role="status">Con đổi bàn phím sang tiếng Anh nhé.</p>
-        : !khoa && <p className="ghi-nho">Gõ xong, bấm Enter hoặc nút Trả lời.</p>}
+        : !khoa && <p className="ghi-nho">{nutXong === "Nộp bài" ? "Gõ xong, bấm nút Nộp\u00a0bài." : `Gõ xong, bấm Enter hoặc nút ${(nutXong ?? "Trả lời").replace(/ /g, "\u00a0")}.`}</p>}
     </div>
   );
 }

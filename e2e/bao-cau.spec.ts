@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { cauDangLam, diToi, dienTraLoi, docKho, moCong, taoBe, timTran } from "./chung";
+import { cauDangLam, diToi, dienTraLoi, docKho, moCong, moDanhMuc, taoBe, timTran } from "./chung";
 
 /** Phụ huynh báo câu sai, người duyệt xem và đánh dấu; cài mã xác thực trên web (bản giả lập, không mạng). */
 const coTaiKhoan = (page: Page) => page.addInitScript(() => localStorage.setItem("gia-lap-tai-khoan", "1"));
@@ -7,9 +7,9 @@ const anh = async (page: Page, ten: string) => { if (process.env.CHUP) await pag
 async function vao(page: Page, email = "giao-vien@mau.local") {
   await diToi(page, "/quan-tri");
   await page.getByLabel("Email hoặc tên đăng nhập").fill(email); await page.getByLabel("Mật khẩu", { exact: true }).fill("mat-khau-mau-123"); await page.getByLabel("Mã 6 chữ số").fill("123456");
-  await page.getByRole("button", { name: "Đăng nhập" }).click(); await expect(page.getByRole("navigation", { name: "Khu quản trị" })).toBeVisible();
+  await page.getByRole("button", { name: "Đăng nhập" }).click(); await expect(page.locator(".tt-qt-thanh")).toBeAttached();
 }
-const muc = (page: Page, ten: string) => page.getByRole("navigation", { name: "Khu quản trị" }).getByRole("link", { name: ten, exact: true }).click();
+const muc = async (page: Page, ten: string) => { await moDanhMuc(page); await page.getByRole("navigation", { name: "Khu quản trị" }).getByRole("link", { name: ten, exact: true }).click(); };
 const nutBao = (page: Page) => page.getByRole("link", { name: "Ba mẹ thấy câu này sai?" });
 /** Làm sai hai lần để tới phần xem cách làm */
 async function saiHaiLan(page: Page, ma: string) {

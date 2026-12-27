@@ -1,0 +1,47 @@
+/* Khu quản trị dạng bảng điều khiển: thanh bên tối, thanh trên có đường dẫn, khung trắng góc nhỏ. Chỉ áp khi đã đăng nhập (có thanh bên). */
+body:has(.tt-qt-thanh)::before { background: #F5F7FB; }
+.tt-qt:has(> .tt-qt-thanh) { color: #0F1F38; --the: #fff; }
+.tt-qt:has(> .tt-qt-thanh) .tt-qt-noi :is(.tt-bai-ds > li, .tt-ds-tk > li) { border-radius: 10px; box-shadow: 0 1px 2px rgb(15 31 56 / .05); }
+:root .phu-huynh.tt-qt:has(> .tt-qt-thanh) > header .mo-ta { margin-top: 6px; }
+:root .tt-qt:has(> .tt-qt-thanh) .khung-ph.khung-ph:not(.tt-qt-thanh) { border: 1px solid #DFE5EE; border-radius: 10px; box-shadow: 0 1px 2px rgb(15 31 56 / .05); }
+:root .tt-qt:has(> .tt-qt-thanh) h2 { color: #0F1F38; font-size: 18px; }
+:root .tt-qt:has(> .tt-qt-thanh) .nut { border-radius: 8px; box-shadow: none; }
+.tt-qt:has(> .tt-qt-thanh) > header > svg { display: none; }
+:root .phu-huynh.tt-qt:has(> .tt-qt-thanh) > header { margin: 0; padding: 24px 28px; text-align: left; justify-content: flex-start; background: linear-gradient(110deg, #0B2650, #0E3A5F 70%, #155066); border: 0; border-radius: 10px; box-shadow: none; }
+:root .phu-huynh.tt-qt:has(> .tt-qt-thanh) > header :is(h1, .mo-ta) { color: #fff; margin: 0; text-align: left; }
+:root .phu-huynh.tt-qt:has(> .tt-qt-thanh) > header h1 { font-size: clamp(24px, 2vw, 30px); }
+.qt-hinh { flex: none; margin-right: 10px; }
+.tq-nhanh .qt-hinh { margin: 0; color: #1D63C8; }
+.tq-kpi .qt-hinh { margin: 0; }
+
+.qt-tren { order: -1; position: sticky; top: 0; z-index: 4; display: flex; align-items: center; gap: 10px; min-height: 56px; padding: 0 16px; background: #fff; border-bottom: 1px solid #DFE5EE; color: #64748B; font-size: 15px; }
+.qt-tren p { margin: 0 auto 0 0; min-width: 0; }
+.qt-tren b { color: #0F1F38; }
+.qt-tren a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; color: #1D63C8; text-decoration: none; white-space: nowrap; }
+.qt-menu { display: grid; place-items: center; flex: none; width: 44px; height: 44px; margin-left: -8px; padding: 0; border: 0; border-radius: 8px; background: none; color: #0F1F38; cursor: pointer; }
+.phu-huynh.tt-qt:has(> .tt-qt-thanh) { display: flex; flex-direction: column; align-items: stretch; gap: 16px; min-height: 100dvh; padding: 0 0 40px; }
+.tt-qt:has(> .tt-qt-thanh) > :is(header, .tt-qt-noi) { margin-inline: 16px !important; }
+
+/* Thanh bên: màn hẹp là ngăn kéo mở bằng nút ba gạch, màn rộng đứng sẵn bên trái */
+:root .phu-huynh.tt-qt .tt-qt-thanh { display: none; position: fixed; z-index: 30; top: 0; left: 0; bottom: 0; width: min(272px, 84vw); overflow-y: auto; flex-direction: column; flex-wrap: nowrap; align-items: stretch; gap: 2px; margin: 0; padding: 14px 10px; background: #111C2E; color: #C9D3E3; border: 0; border-radius: 0; box-shadow: none; }
+:root .phu-huynh.tt-qt .tt-qt-thanh[data-mo] { display: flex; }
+.qt-man { position: fixed; z-index: 29; inset: 0; background: rgb(8 15 28 / .5); }
+:root .tt-qt .tt-qt-thanh > * { flex: none; order: 0; }
+:root .tt-qt .tt-qt-thanh .tt-vai-tro { margin: 0 0 4px; padding: 6px 10px 14px; color: #fff; border-bottom: 1px solid #25334A; }
+.qt-nhom { margin: 0; padding: 14px 12px 4px; font-size: 13px; color: #8E9CB5; }
+:root .tt-qt .tt-qt-thanh .tt-tab { min-height: 44px; padding: 6px 12px; border-radius: 8px; font-size: 16px; font-weight: 500; color: #C9D3E3; background: transparent; justify-content: flex-start; }
+:root .tt-qt .tt-qt-thanh .tt-tab:hover { background: #1B2940; color: #fff; }
+:root .tt-qt .tt-qt-thanh .tt-tab[aria-current="page"] { background: #2B3C58; color: #fff; font-weight: 700; }
+:root .phu-huynh.tt-qt .tt-qt-thanh > .tt-thoat { align-self: stretch; margin-top: auto; min-height: 44px; background: transparent; color: #fff; border-color: #34465F; }
+
+@media (max-width: 480px) { .tt-qt .tq-kpi dl > div { padding: 14px 12px; } .tt-qt .tq-kpi dd { font-size: 23px; } .tt-qt .tq-kpi dd.tq-phu { font-size: 14px; } }
+
+@media (min-width: 1000px) {
+  .phu-huynh.tt-qt:has(> .tt-qt-thanh) { gap: 20px; padding-left: 248px; }
+  .tt-qt:has(> .tt-qt-thanh) > :is(header, .tt-qt-noi) { margin-inline: 24px !important; }
+  .qt-tren { padding: 0 24px; }
+  .qt-menu, .qt-man { display: none; }
+  :root .phu-huynh.tt-qt .tt-qt-thanh { display: flex; z-index: 6; width: 248px; }
+  :root .tt-qt .tt-qt-thanh .tt-tab { min-height: 40px; font-size: 15px; }
+  .tt-qt-noi > :is(.tt-cap, .tt-chi-tiet) { top: 72px !important; max-height: calc(100dvh - 88px) !important; }
+}

@@ -49,7 +49,7 @@ export function QuenMatKhau() {
   if (buoc === 1) {
     return (
       <><DauTrang ve="/dang-nhap" />
-      <KhungPhuHuynh tieuDe="Quên mật khẩu" lop="ph-vao" moTa="Gõ email đã đăng ký, mình sẽ gửi một mã số để đặt mật khẩu mới.">
+      <KhungPhuHuynh ve="/dang-nhap" tieuDe="Quên mật khẩu" lop="ph-vao" moTa="Gõ email đã đăng ký, mình sẽ gửi một mã số để đặt mật khẩu mới.">
         <form className="khung-ph" onSubmit={guiEmail} noValidate aria-busy={dang}>
           {loiChung && <DongLoi>{loiChung}</DongLoi>}
           <ONhapChu nhan="Email" type="email" name="email" autoComplete="email" inputMode="email" autoCapitalize="none" spellCheck={false}
@@ -63,7 +63,7 @@ export function QuenMatKhau() {
   }
   return (
     <><DauTrang ve="/dang-nhap" />
-    <KhungPhuHuynh tieuDe="Nhập mã để đặt mật khẩu mới" lop="ph-vao">
+    <KhungPhuHuynh ve="/dang-nhap" tieuDe="Nhập mã để đặt mật khẩu mới" lop="ph-vao">
       <form className="khung-ph" onSubmit={guiMa} noValidate aria-busy={dang}>
         <DongThanhCong>Nếu email này có tài khoản, mã đã được gửi.</DongThanhCong>
         {loiChung && <DongLoi>{loiChung}</DongLoi>}
@@ -108,7 +108,7 @@ function BangMaKhoiPhuc() {
   );
   return (
     <><DauTrang ve="/dang-nhap" />
-    <KhungPhuHuynh tieuDe="Quên mật khẩu" lop="ph-vao" moTa="Dùng mã khôi phục đã nhận lúc tạo tài khoản để đặt mật khẩu mới.">
+    <KhungPhuHuynh ve="/dang-nhap" tieuDe="Quên mật khẩu" lop="ph-vao" moTa="Dùng mã khôi phục đã nhận lúc tạo tài khoản để đặt mật khẩu mới.">
       <form className="khung-ph" onSubmit={gui} noValidate aria-busy={dang}>
         {loiChung && <DongLoi>{loiChung}</DongLoi>}
         <ONhapChu nhan="Tên đăng nhập" name="ten" autoComplete="username" autoCapitalize="none" spellCheck={false} value={ten} onChange={(e) => datTen(suaTen(e.target.value))} loi={loiTen} />

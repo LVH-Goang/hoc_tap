@@ -11,6 +11,12 @@ export async function taoBe(page: Page, lop: number, ten = "") {
   // Địa chỉ đổi trước khi màn vườn vẽ xong: đợi thanh chính hiện ra, không thì lần chuyển trang kế tiếp dùng lại form cũ
   await expect(page.getByRole("navigation", { name: "Thanh chính" })).toBeVisible();
 }
+/** Màn hẹp: thanh bên quản trị ẩn sau nút ba gạch, phải mở ra trước khi bấm mục */
+export async function moDanhMuc(page: Page) {
+  await page.locator(".tt-qt-thanh").waitFor({ state: "attached" });
+  const nut = page.getByRole("button", { name: "Danh mục quản trị" });
+  if (await nut.isVisible() && await nut.getAttribute("aria-expanded") === "false") await nut.click();
+}
 /** Đọc tiến độ đang lưu trong IndexedDB */
 export const docKho = (page: Page, kho = "tienDo") => page.evaluate((kho) => new Promise<any[]>((ok, loi) => { // eslint-disable-line
   const y = indexedDB.open("khu-vuon-hoc-tap"); y.onerror = () => loi(y.error);

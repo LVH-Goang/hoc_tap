@@ -323,25 +323,40 @@ const timTran = (page: Page) => page.evaluate(() => {
 });
 const chuCua = (c: CauHoi) => JSON.stringify([c.de, c.baiDoc?.chu, "luaChon" in c ? c.luaChon : "", "veTrai" in c ? c.veTrai : "", c.giaiThich]).length;
 
-for (const lop of [1, 2, 3, 4, 5] as const) test(`không tràn ngang ở 360, 768, 1280px: Tiếng Việt lớp ${lop}`, async ({ page }) => {
+/** Một ca chỉ soát vài bài: cả lớp trong một ca đã sát 5 phút sau đợt thêm bài 26/12 */
+const MOI_CA = 5;
+const caTran = (ten: string, chay: (page: Page, soat: (o: string) => Promise<void>) => Promise<void>) => test(ten, async ({ page }) => {
   test.setTimeout(300_000); // một test mở vài chục màn hình, không phải để chờ một bước chậm
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize(CO_MAN[0]);
-  const loi: string[] = [], soat = async (o: string) => {
+  const loi: string[] = [];
+  await chay(page, async (o) => {
     for (const co of CO_MAN) {
       await page.setViewportSize(co);
       await page.evaluate(() => document.fonts.ready);
       loi.push(...(await timTran(page)).map((l) => `${co.width}px ${o}: ${l}`));
     }
     await page.setViewportSize(CO_MAN[0]);
-  };
+  });
+  expect(loi).toEqual([]);
+});
+
+for (const lop of [1, 2, 3, 4, 5] as const) {
+  caTran(`không tràn ngang ở 360, 768, 1280px: Tiếng Việt lớp ${lop}, vườn`, async (page, soat) => {
+    expect(CAU_TV.some((c) => BAI[c.maBai].lop === lop && c.baiDoc), "lớp nào cũng phải soát câu có bài đọc").toBe(true);
+    await taoBe(page, lop);
+    await nutMon(page, "Tiếng Việt").click();
+    await expect(page.getByRole("heading", { name: `Vườn Tiếng Việt lớp ${lop}` })).toBeVisible();
+    await soat("vườn");
+    await moHetLuong(page);
+    await soat("vườn mở hết bài");
+  });
+  const tatCa = BAI_TV_THEO_LOP[lop];
+  for (let k = 0; k < tatCa.length; k += MOI_CA) {
+    const nhom = tatCa.slice(k, k + MOI_CA);
+    caTran(`không tràn ngang ở 360, 768, 1280px: Tiếng Việt lớp ${lop}, ${nhom[0].ma} đến ${nhom[nhom.length - 1].ma}`, async (page, soat) => {
   await taoBe(page, lop);
-  await nutMon(page, "Tiếng Việt").click();
-  await expect(page.getByRole("heading", { name: `Vườn Tiếng Việt lớp ${lop}` })).toBeVisible();
-  await soat("vườn");
-  await moHetLuong(page);
-  await soat("vườn mở hết bài");
-  for (const b of BAI_TV_THEO_LOP[lop]) {
+  for (const b of nhom) {
     await page.goto(`/bai/${b.ma}`);
     for (let i = 0; i < b.baiGiang.length; i++) {
       await expect(page.getByRole("img", { name: `Bước ${i + 1} trên ${b.baiGiang.length}` })).toBeVisible();
@@ -357,11 +372,10 @@ for (const lop of [1, 2, 3, 4, 5] as const) test(`không tràn ngang ở 360, 76
   // Mỗi bài, mỗi dạng lấy câu nhiều chữ nhất, soát lúc đang làm và lúc xem lời giải
   const daiNhat = new Map<string, CauHoi>();
   for (const c of CAU_TV) {
-    if (BAI[c.maBai].lop !== lop) continue;
+    if (!nhom.some((b) => b.ma === c.maBai)) continue;
     const k = `${c.maBai}/${c.dang}/${c.baiDoc ? "doc" : ""}`, cu = daiNhat.get(k);
     if (!cu || chuCua(c) > chuCua(cu)) daiNhat.set(k, c);
   }
-  expect([...daiNhat.values()].some((c) => c.baiDoc), "lớp nào cũng phải soát câu có bài đọc").toBe(true);
   const td = tienDoMoi((await docCaiDat(page))[0].beId);
   for (const c of daiNhat.values()) for (const daSai of [0, 2]) {
     await page.goto("/vuon");
@@ -375,7 +389,7 @@ for (const lop of [1, 2, 3, 4, 5] as const) test(`không tràn ngang ở 360, 76
     await soat(`${c.id}${daSai ? " lời giải" : ""}`);
   }
   // Kết quả của từng bài: một lượt đã xong đủ 10 câu
-  for (const b of BAI_TV_THEO_LOP[lop]) {
+  for (const b of nhom) {
     const c = CAU_TV.find((x) => x.maBai === b.ma)!;
     const cau = Array.from({ length: 10 }, () => ({ maBai: b.ma, mucDo: c.mucDo, mau: c.mau, hat: bam(c.id), vai: "bai-nay" }));
     const ketQua = cau.map((_, i) => ({ dung: i < 8, sao: i < 8, giay: 5 }));
@@ -386,8 +400,9 @@ for (const lop of [1, 2, 3, 4, 5] as const) test(`không tràn ngang ở 360, 76
     await expect(page.getByText(b.ten)).toBeVisible();
     await soat(`${b.ma} kết quả`);
   }
-  expect(loi).toEqual([]);
-});
+    });
+  }
+}
 
 // ---------- Nút đọc to ----------
 

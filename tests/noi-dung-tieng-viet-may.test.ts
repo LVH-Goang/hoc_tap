@@ -35,9 +35,10 @@ const loiCua = (pha: (d: DuLieu) => void) => chay(pha).loi.map((x) => `${x.ma}: 
 const c = (d: DuLieu, i = 0) => d.l2.cauHoi[i];
 
 describe("danh sách mã lấy từ tài liệu", () => {
-  it("B2 và B2b đủ mã, mỗi lớp 12", () => {
+  // Ngày 26/12/2026 chủ dự án yêu cầu thêm bài: B2b thêm bài 13–18 mỗi lớp
+  it("B2 và B2b đủ mã, mỗi lớp 18, đánh số liền từ 01", () => {
     const ds = docB2();
-    expect([1, 2, 3, 4, 5].map((l) => ds.filter((x) => x.ma[1] === String(l)).length)).toEqual([12, 12, 12, 12, 12]);
+    expect(ds.map((x) => x.ma)).toEqual([1, 2, 3, 4, 5].flatMap((l) => Array.from({ length: 18 }, (_, i) => `V${l}-${String(i + 1).padStart(2, "0")}`)));
   });
 });
 
@@ -108,12 +109,14 @@ describe("mã bài mẫu lấy từ tài liệu", () => {
   it("B3: lớp có học của từng môn", () => {
     expect(docB3()).toEqual([{ mon: "A", lop: [1, 2, 3, 4, 5] }, { mon: "X", lop: [1, 2, 3] }, { mon: "K", lop: [4, 5] }, { mon: "C", lop: [3, 4, 5] }]);
   });
-  it("B3 hai bài mỗi lớp (26) cộng 54 bài mở rộng ở B3b, Tiếng Anh lấy hai mã đầu ở B4", () => {
-    expect(ds).toHaveLength(80);
+  // 26/12/2026: B3b và B4 thêm bài theo yêu cầu của chủ dự án
+  it("B3 hai bài mỗi lớp (26) cộng 102 bài mở rộng ở B3b, Tiếng Anh lấy hai mã đầu ở B4", () => {
+    expect(ds).toHaveLength(128);
+    expect(ds).toEqual(expect.arrayContaining(["X1-14", "X2-14", "X3-15", "K4-16", "K5-16", "C3-14", "C4-15", "C5-14"]));
     expect(ds.filter((m) => m.startsWith("A"))).toEqual([1, 2, 3, 4, 5].flatMap((l) => [`A${l}-01`, `A${l}-02`]));
     expect(ds).toEqual(expect.arrayContaining(["X1-01", "X3-02", "K4-01", "K5-02", "C3-01", "C5-02"]));
     expect(ds).not.toEqual(expect.arrayContaining(["K3-01"]));
-    expect(docB4().length).toBeGreaterThanOrEqual(40);
+    expect(docB4()).toHaveLength(70);
   });
 });
 

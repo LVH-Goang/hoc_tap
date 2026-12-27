@@ -86,11 +86,13 @@ export const TabTaiKhoan = ({ dang }: { dang: "dang-nhap" | "dang-ky" }) => <nav
   <Link to="/dang-nhap" aria-current={dang === "dang-nhap" ? "page" : undefined}>Đăng nhập</Link>
   <Link to="/dang-ky" aria-current={dang === "dang-ky" ? "page" : undefined}>Đăng ký</Link>
 </nav>;
-export function KhungPhuHuynh({ tieuDe, moTa, children, lop = "" }: { tieuDe: string; moTa?: ReactNode; children: ReactNode; lop?: string }) {
+export function KhungPhuHuynh({ tieuDe, moTa, children, lop = "", ve }: { tieuDe: string; moTa?: ReactNode; children: ReactNode; lop?: string; ve?: string }) {
   return (
     <main className={`trang phu-huynh ${lop}`} data-lop="3">
       <header className="dau-ph"><Cay trangThai="dang-luyen" co={44} /><div><h1>{giu(tieuDe)}</h1>{moTa && <p className="mo-ta">{moTa}</p>}</div></header>
       {children}
+      {/* Màn rộng không có thanh đầu trang: lối quay lại nằm trong thẻ */}
+      {ve && <Link className="nut phu ph-cong-ve" to={ve}>Quay lại</Link>}
     </main>
   );
 }

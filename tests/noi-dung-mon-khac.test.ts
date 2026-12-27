@@ -33,7 +33,8 @@ const MON_CUA_LOP: Record<Lop, Mon[]> = {
 };
 const CHU: Partial<Record<Mon, string>> = { "tieng-anh": "A", "tu-nhien-xa-hoi": "X", "khoa-hoc": "K", "tin-hoc": "C" };
 /** Số bài cuối của từng môn từng lớp ở B3b (24/12/2026), chép từ tài liệu. Tiếng Anh theo B4 nên chỉ xét hai bài đầu ở đây. */
-const BAI_CUOI: Record<string, number> = { X1: 8, X2: 8, X3: 9, K4: 10, K5: 10, C3: 8, C4: 9, C5: 8 };
+// Đợt 26/12/2026 (chủ dự án yêu cầu thêm nhiều bài) nối thêm bài sau bài cũ.
+const BAI_CUOI: Record<string, number> = { X1: 14, X2: 14, X3: 15, K4: 16, K5: 16, C3: 14, C4: 15, C5: 14 };
 /** Hai bài mẫu của B3 và phần mở rộng B3b */
 const BAI_MAU = LOP.flatMap((lop) => MON_CUA_LOP[lop].filter((m) => CHU[m]).flatMap((mon) => Array.from({ length: BAI_CUOI[`${CHU[mon]}${lop}`] ?? 2 }, (_, i) => String(i + 1).padStart(2, "0")).map((so) => ({ lop, mon, ma: `${CHU[mon]}${lop}-${so}` }))));
 const cauCua = (ma: string) => CAU_KHAC.filter((c) => c.maBai === ma);
@@ -52,8 +53,8 @@ describe("môn theo lớp (B3)", () => {
     const co = LOP.flatMap((l) => MON_CUA_LOP[l].filter((m) => CHU[m] && m !== "tieng-anh").flatMap((m) => baiCuaLop(l, m).map((b) => b.ma)));
     expect(co.sort()).toEqual(BAI_MAU.filter((b) => b.mon !== "tieng-anh").map((b) => b.ma).sort());
   });
-  it("Tiếng Anh: chỉ có mã của B4 (chủ đề 01–08, bài ôn O1, O2)", () => {
-    const la = LOP.flatMap((l) => baiCuaLop(l, "tieng-anh").map((b) => b.ma)).filter((ma) => !/^A[1-5]-(0[1-8]|O[12])$/.test(ma));
+  it("Tiếng Anh: chỉ có mã của B4 (chủ đề 01–12, bài ôn O1, O2)", () => {
+    const la = LOP.flatMap((l) => baiCuaLop(l, "tieng-anh").map((b) => b.ma)).filter((ma) => !/^A[1-5]-(0[1-9]|1[0-2]|O[12])$/.test(ma));
     expect(la).toEqual([]);
   });
 });
@@ -80,6 +81,10 @@ function traLoiSai(c: CauHoi): TraLoi[] {
   if (c.dang === "dung-sai") return [!c.dapAn];
   if (c.dang === "noi" || c.dang === "sap-xep") return [[...c.dapAn.slice(1), c.dapAn[0]], c.dapAn.slice(0, -1)];
   if (c.dang === "dien-tu") return ["", `${c.dapAn}zz`];
+  // viết câu: bỏ trống, quá ngắn, không viết hoa đầu câu, thiếu dấu cuối câu
+  if (c.dang === "viet-cau") return ["", "a",
+    ...(c.vietHoaDauCau !== false ? [c.dapAn[0]!.toLowerCase() + c.dapAn.slice(1)] : []),
+    ...(c.dauCuoiCau !== false ? [c.dapAn.replace(/[.!?…]+["”']?$/, "")] : [])];
   throw new Error(`Test chưa biết dạng ${c.dang}`);
 }
 

@@ -48,7 +48,8 @@ export const HinhBan = ({ ma }: { ma: string }) => <svg viewBox="0 0 400 330" {.
 export const DauNgoai = ({ children }: { children?: ReactNode }) => (
   <div className="cb-dau" data-lop="3"><p className="cb-ten"><Cay trangThai="vung" giong={2} co={34} />Khu vườn của em</p><div className="cb-loi">{children}<LoiTaiKhoan /></div></div>
 );
-const LoiPhuHuynh = () => <Link className="nut nho cb-ph" to="/phu-huynh">Phụ huynh</Link>;
+/** Màn tạo bé không có thanh đầu trang: lối của phụ huynh nằm trong dải chào */
+const LoiNguoiLon = () => <div className="cb-loi cb-trong-dai"><Link className="nut nho cb-ph" to="/phu-huynh">Phụ huynh</Link><LoiTaiKhoan /></div>;
 
 /** Hình chọn sẵn khi thêm bé: hình chưa bé nào dùng, để không chọn sẵn đúng hình gây trùng */
 export const hinhMacDinh = (ds: Be[]) => (CON_VAT.find((c) => !ds.some((b) => b.conVat === c.ma)) ?? CON_VAT[ds.length % CON_VAT.length]).ma;
@@ -102,7 +103,7 @@ export function ChonBe() {
   }
   return (
     <main className="trang khung-rong chon-be" data-lop="1">
-      <DauNgoai><LoiPhuHuynh /></DauNgoai>
+      {/* Màn của bé: không có thanh đầu trang. Phụ huynh vào góc của mình từ hồ sơ bé trong vườn. */}
       <div className="cb-hai">
         <DaiTieuDe lop="cb-bang" tieuDe="Ai vào vườn hôm nay?" moTa="Con chạm vào bạn của mình nhé." hinh={<HinhVuon />}><DiemNhan /></DaiTieuDe>
         <ul className="cb-ds" data-so={Math.min(dsBe.length + 1, 5)}>
@@ -133,19 +134,21 @@ export function BeMoi() {
   if (dsBe.length >= TOI_DA_BE && !dangLuu.current) {
     return (
       <main className="trang khung-rong be-moi" data-lop="1">
-        <DauNgoai><LoiPhuHuynh /></DauNgoai>
         <DaiTieuDe lop="cb-du" tieuDe={`Vườn đã đủ ${TOI_DA_BE} bạn`} moTa={`Mỗi nhà có tối đa ${TOI_DA_BE} bé. Bố mẹ xoá bớt một bé trong góc phụ huynh rồi thêm nhé.`} hinh={<HinhVuon />}>
-          <Link className="nut chinh" to="/">Về chọn bé</Link>
+          <Link className="nut chinh" to="/">Về chọn bé</Link><LoiNguoiLon />
         </DaiTieuDe>
       </main>
     );
   }
   return (
     <main className="trang khung-rong be-moi" data-lop="1">
-      {/* Máy chưa có bé nào: phụ huynh vẫn cần vào góc của mình, ví dụ để nhập file sao lưu */}
-      <DauNgoai>{dsBe.length === 0 && <LoiPhuHuynh />}</DauNgoai>
+
+      
       <div className="cb-hai">
-        <DaiTieuDe lop="cb-bang" tieuDe="Chào bạn mới!" moTa="Chọn ba điều rồi vào vườn học nhé." hinh={<HinhBan ma={conVat} />} />
+        <DaiTieuDe lop="cb-bang" tieuDe="Chào bạn mới!" moTa="Chọn ba điều rồi vào vườn học nhé." hinh={<HinhBan ma={conVat} />}>
+          {/* Máy chưa có bé nào: phụ huynh vẫn cần vào góc của mình, ví dụ để nhập file sao lưu */}
+          {dsBe.length === 0 && <LoiNguoiLon />}
+        </DaiTieuDe>
         <form className="the-khoi" onSubmit={async (e) => {
           e.preventDefault();
           if (!lop || dangLuu.current) return;

@@ -207,44 +207,60 @@ const timTran = (page: Page) => page.evaluate(() => {
 });
 const chuCua = (c: CauHoi) => JSON.stringify([c.de, c.baiDoc?.chu, "luaChon" in c ? c.luaChon : "", "veTrai" in c ? c.veTrai : "", c.giaiThich]).length;
 
-for (const lop of [1, 2, 3, 4, 5] as const) test(`không tràn ngang ở 360, 768, 1280px: môn mới lớp ${lop}`, async ({ page }) => {
+/** Một ca chỉ soát vài bài của một môn: cả lớp trong một ca đã quá 5 phút sau đợt thêm bài 26/12 */
+const MOI_CA = 5;
+const caTran = (ten: string, chay: (page: Page, soat: (o: string) => Promise<void>) => Promise<void>) => test(ten, async ({ page }) => {
   test.setTimeout(300_000); // một test mở vài chục màn hình, không phải để chờ một bước chậm
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize(CO_MAN[0]);
-  const loi: string[] = [], soat = async (o: string) => {
+  const loi: string[] = [];
+  await chay(page, async (o) => {
     for (const co of CO_MAN) {
       await page.setViewportSize(co);
       await page.evaluate(() => document.fonts.ready);
       loi.push(...(await timTran(page)).map((l) => `${co.width}px ${o}: ${l}`));
     }
     await page.setViewportSize(CO_MAN[0]);
-  };
-  await taoBe(page, lop, "Biệt danh dài hai mươi".slice(0, 20));
-  await soat("vườn");
-  await page.goto("/goc-cua-em");
-  await expect(page.getByRole("heading", { name: "Góc của em" })).toBeVisible();
-  await soat("góc của em");
-  for (const mon of MON_MOI(lop)) {
-    await page.goto("/vuon");
-    await nutMon(page, mon).click();
-    await soat(`vườn ${mon}`);
-    await moHetLuong(page);
-    for (const b of baiCuaLop(lop, mon)) await expect(linkBai(page, b.ma)).toBeVisible();
-    await soat(`vườn mở hết bài ${mon}`);
-    for (const b of baiCuaLop(lop, mon)) {
-      await page.goto(`/bai/${b.ma}`);
-      if (b.tiengAnh) await diBaiAnh(page, b.ma, (o) => soat(`${b.ma} ${o}`));
-      else for (let i = 0; i < b.baiGiang.length; i++) {
-        await expect(page.getByRole("img", { name: `Bước ${i + 1} trên ${b.baiGiang.length}` })).toBeVisible();
-        await soat(`${b.ma} bước ${i + 1}`);
-        if (i < b.baiGiang.length - 1) await page.getByRole("button", { name: "Tiếp", exact: true }).click();
-      }
+  });
+  expect(loi).toEqual([]);
+});
+const BE_TEN_DAI = "Biệt danh dài hai mươi".slice(0, 20);
+
+for (const lop of [1, 2, 3, 4, 5] as const) {
+  caTran(`không tràn ngang ở 360, 768, 1280px: môn mới lớp ${lop}, vườn và góc của em`, async (page, soat) => {
+    // Câu của môn nằm ngoài danh sách môn mới thì không ca nào soát: phải báo
+    expect(CAU_KHAC.filter((c) => BAI[c.maBai].lop === lop && !MON_MOI(lop).some((m) => baiCuaLop(lop, m).some((b) => b.ma === c.maBai))).map((c) => c.id)).toEqual([]);
+    await taoBe(page, lop, BE_TEN_DAI);
+    await soat("vườn");
+    await page.goto("/goc-cua-em");
+    await expect(page.getByRole("heading", { name: "Góc của em" })).toBeVisible();
+    await soat("góc của em");
+    for (const mon of MON_MOI(lop)) {
+      await page.goto("/vuon");
+      await nutMon(page, mon).click();
+      await soat(`vườn ${mon}`);
+      await moHetLuong(page);
+      for (const b of baiCuaLop(lop, mon)) await expect(linkBai(page, b.ma)).toBeVisible();
+      await soat(`vườn mở hết bài ${mon}`);
+    }
+  });
+  for (const mon of MON_MOI(lop)) for (let k = 0; k < baiCuaLop(lop, mon).length; k += MOI_CA) {
+    const nhom = baiCuaLop(lop, mon).slice(k, k + MOI_CA);
+    caTran(`không tràn ngang ở 360, 768, 1280px: môn mới lớp ${lop}, ${nhom[0].ma} đến ${nhom[nhom.length - 1].ma}`, async (page, soat) => {
+  await taoBe(page, lop, BE_TEN_DAI);
+  for (const b of nhom) {
+    await page.goto(`/bai/${b.ma}`);
+    if (b.tiengAnh) await diBaiAnh(page, b.ma, (o) => soat(`${b.ma} ${o}`));
+    else for (let i = 0; i < b.baiGiang.length; i++) {
+      await expect(page.getByRole("img", { name: `Bước ${i + 1} trên ${b.baiGiang.length}` })).toBeVisible();
+      await soat(`${b.ma} bước ${i + 1}`);
+      if (i < b.baiGiang.length - 1) await page.getByRole("button", { name: "Tiếp", exact: true }).click();
     }
   }
   // Mỗi bài, mỗi dạng lấy câu nhiều chữ nhất, soát lúc đang làm và lúc xem lời giải
   const daiNhat = new Map<string, CauHoi>();
   for (const c of CAU_KHAC) {
-    if (BAI[c.maBai].lop !== lop) continue;
+    if (!nhom.some((b) => b.ma === c.maBai)) continue;
     const k = `${c.maBai}/${c.dang}/${c.baiDoc ? "doc" : ""}`, cu = daiNhat.get(k);
     if (!cu || chuCua(c) > chuCua(cu)) daiNhat.set(k, c);
   }
@@ -259,5 +275,6 @@ for (const lop of [1, 2, 3, 4, 5] as const) test(`không tràn ngang ở 360, 76
     if (daSai) await expect(page.getByText("Cùng xem cách làm")).toBeVisible();
     await soat(`${c.id}${daSai ? " lời giải" : ""}`);
   }
-  expect(loi).toEqual([]);
-});
+    });
+  }
+}

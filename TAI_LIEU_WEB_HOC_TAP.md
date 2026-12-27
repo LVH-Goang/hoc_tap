@@ -354,6 +354,8 @@ Các bài viết văn (V2-06, V3-06, V4-06, V5-06) **không chấm tự động*
 
 ## B2b. Phần mở rộng của Toán và Tiếng Việt (chủ dự án duyệt ngày 24/12/2026)
 
+Đợt 26/12/2026 (chủ dự án yêu cầu thêm nhiều bài): thêm bài vào bảng dưới, nối sau bài cũ nên 3 bài học thử giữ nguyên. Tên bài và phạm vi do AI đề xuất, **giáo viên phải đối chiếu**.
+
 Bù phần chương trình mà B1, B2 chưa có. Tên bài và phạm vi do AI đề xuất, **giáo viên phải đối chiếu lại với chương trình**. Mỗi bài Tiếng Việt ít nhất 20 câu.
 
 | Mã | Bài | Phạm vi |
@@ -397,6 +399,51 @@ Bù phần chương trình mà B1, B2 chưa có. Tên bài và phạm vi do AI �
 | V5-10 | Từ điển, thành ngữ, tục ngữ | |
 | V5-11 | Đọc văn bản có số liệu, sơ đồ | |
 | V5-12 | Viết báo cáo, chương trình hoạt động, giới thiệu | |
+| T1-10 | Tách và gộp số | Trong phạm vi 10 |
+| T1-11 | Cộng, trừ số tròn chục | Đến 90, tính nhẩm |
+| T1-12 | Số liền trước, số liền sau, dãy số | Đến 100 |
+| T2-13 | Số hạng, tổng, số bị trừ, số trừ, hiệu | Gọi tên thành phần và tính, phạm vi 100 |
+| T2-14 | Tính nhẩm số tròn chục, tròn trăm | Phạm vi 1000 |
+| T2-15 | Đếm thêm 2, 5, 10 | Tìm số còn thiếu trong dãy, không quá 1000 |
+| T3-15 | Tìm thành phần chưa biết | Số hạng, số bị trừ, số trừ, thừa số, số bị chia, số chia; một bước, bảng nhân chia hoặc phạm vi 1000 |
+| T3-16 | Gấp lên, giảm đi một số lần | Gồm số lớn gấp mấy lần số bé |
+| T3-17 | Xem đồng hồ và tiền Việt Nam | Giờ đến từng phút; cộng, trừ tiền trong phạm vi 100 000 đồng |
+| T4-18 | Nhân, chia nhẩm với 10, 100, 1000 | Số tự nhiên, chia hết |
+| T4-19 | Làm tròn và ước lượng kết quả | Làm tròn đến hàng trăm nghìn rồi ước lượng tổng, hiệu |
+| T4-20 | Phân số và phép chia số tự nhiên | Viết thương thành phân số, so sánh phân số với 1 |
+| T5-19 | Nhân nhẩm, chia nhẩm với 0,1; 0,01; 0,001 | Số thập phân |
+| T5-20 | Viết số đo dưới dạng số thập phân | Độ dài, khối lượng |
+| T5-21 | Tìm thành phần chưa biết với số thập phân | Một bước tính |
+| V1-13 | Vần có âm đệm | oa, oe, uy và vần tương tự |
+| V1-14 | Chính tả s/x, ch/tr | Từ quen thuộc có ngữ cảnh |
+| V1-15 | Từ chỉ hoạt động | Việc bé làm hằng ngày |
+| V1-16 | Dấu kết thúc câu | Dấu chấm, chấm hỏi, chấm than ở câu rất ngắn |
+| V1-17 | Đọc truyện ngắn và trả lời | 30–60 tiếng |
+| V1-18 | Lời chào, lời xin phép, tự giới thiệu | Chọn lời hợp tình huống |
+| V2-13 | Từ trái nghĩa | Cặp từ quen thuộc |
+| V2-14 | Đặt câu và dấu cuối câu | Câu kể, câu hỏi |
+| V2-15 | Chính tả l/n, s/x, r/d/gi | Có ngữ cảnh để phân biệt |
+| V2-16 | Đọc thơ | Tiếng cùng vần, ý thơ |
+| V2-17 | Đọc văn bản thông tin ngắn | Con vật, cây cối, đồ vật |
+| V2-18 | Lời đề nghị, chúc mừng, an ủi | Chọn lời hợp tình huống |
+| V3-13 | Dấu chấm và dấu phẩy | Ngắt câu, ngăn cách các bộ phận |
+| V3-14 | Chính tả r/d/gi, s/x, ch/tr | Có ngữ cảnh |
+| V3-15 | Từ về nhà trường, cộng đồng | Mở rộng vốn từ |
+| V3-16 | Đọc văn bản thông tin | Tìm chi tiết, ý chính |
+| V3-17 | Trình tự sự việc trong câu chuyện | Sắp xếp, kể lại |
+| V3-18 | Câu khiến và lời đề nghị lịch sự | Đặt và chuyển câu |
+| V4-13 | Động từ chỉ hoạt động, trạng thái | Trong câu và đoạn |
+| V4-14 | Tính từ và mức độ của đặc điểm | rất, hơi, quá, từ láy |
+| V4-15 | Từ về trung thực, nhân hậu, ước mơ | Mở rộng vốn từ, thành ngữ quen thuộc |
+| V4-16 | Đọc thơ, cảm nhận hình ảnh | Biện pháp so sánh, nhân hoá trong thơ |
+| V4-17 | Đọc truyện: nhân vật và chi tiết | Tính cách qua lời nói, việc làm |
+| V4-18 | Câu và thành phần câu nâng cao | Mở rộng chủ ngữ, vị ngữ |
+| V5-13 | So sánh và nhân hoá trong câu văn | Tác dụng |
+| V5-14 | Từ về hoà bình, hữu nghị, môi trường | Mở rộng vốn từ |
+| V5-15 | Ôn tập dấu câu | Công dụng các dấu đã học |
+| V5-16 | Đọc thơ, cảm thụ | Hình ảnh, cảm xúc |
+| V5-17 | Đọc truyện, rút ra ý nghĩa | Chủ đề, suy luận |
+| V5-18 | Ôn quy tắc viết hoa | Tên người, địa lí, cơ quan, giải thưởng |
 
 ## B3. Môn khác (chặng 3, chỉ làm bài mẫu)
 
@@ -413,6 +460,8 @@ Mỗi môn, trừ Lịch sử và Địa lí, làm **2 bài mẫu cho mỗi lớ
 ---
 
 ## B3b. Phần mở rộng của môn khác (chủ dự án duyệt ngày 24/12/2026)
+
+Đợt 26/12/2026 (chủ dự án yêu cầu thêm nhiều bài): thêm bài vào bảng dưới, nối sau bài cũ nên 3 bài học thử giữ nguyên. Tên bài và phạm vi do AI đề xuất, **giáo viên phải đối chiếu**.
 
 Bù cho hai bài mẫu của B3. Tên bài và phạm vi do AI đề xuất, **giáo viên phải đối chiếu lại với chương trình**. Mỗi bài ít nhất 16 câu. Chỉ dùng kiến thức chắc chắn đúng, không số liệu dễ đổi theo năm. Bài về an toàn không được dạy bé tự làm việc nguy hiểm.
 
@@ -472,10 +521,60 @@ Bù cho hai bài mẫu của B3. Tên bài và phạm vi do AI đề xuất, **g
 | C5-06 | Biến và chương trình đơn giản | Biến giữ giá trị, đọc chương trình ngắn bằng lời |
 | C5-07 | Công nghệ và sáng chế | Vai trò, mặt trái, nhà sáng chế chỉ nêu việc chắc chắn đúng |
 | C5-08 | Điện thoại và tủ lạnh | Biểu tượng thường gặp, số khẩn cấp 113, 114, 115, sắp xếp thực phẩm |
+| X1-09 | Ngôi nhà của em | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X1-10 | Đồ dùng trong nhà và cách dùng an toàn | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X1-11 | Ngày Tết và hoạt động ở nơi em sống | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X1-12 | Chăm sóc cây và vật nuôi | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X1-13 | Giữ an toàn cho cơ thể | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X1-14 | Hoạt động ở trường và giữ an toàn khi chơi | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X2-09 | Giữ sạch nhà ở | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X2-10 | Hoạt động và sự kiện ở trường | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X2-11 | Bảo vệ môi trường sống của cây, con vật | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X2-12 | An toàn khi đi trên các phương tiện | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X2-13 | Nghỉ ngơi, vui chơi có lợi cho sức khoẻ | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X2-14 | Đồ dùng và tiêu dùng tiết kiệm trong gia đình | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X3-10 | Truyền thống trường em | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X3-11 | Di tích, cảnh đẹp quê hương | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X3-12 | Sử dụng hợp lí thực vật | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X3-13 | Phòng tránh một số bệnh thường gặp | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X3-14 | Mặt Trời, Trái Đất, Mặt Trăng | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| X3-15 | An toàn khi đến nơi công cộng | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K4-11 | Vai trò của nước và làm sạch nước | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K4-12 | Ô nhiễm và bảo vệ không khí | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K4-13 | Vai trò của ánh sáng và bảo vệ mắt khi học | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K4-14 | Vai trò của chất dinh dưỡng và một số bệnh do ăn uống | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K4-15 | Thực phẩm an toàn | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K4-16 | Chăm sóc cây trồng và vật nuôi | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K5-11 | Tách muối, tách cát khỏi hỗn hợp | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K5-12 | Sử dụng điện an toàn và tiết kiệm | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K5-13 | Chăm sóc sức khoẻ tuổi dậy thì | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K5-14 | Phòng tránh bị xâm hại | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K5-15 | Tài nguyên thiên nhiên | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| K5-16 | Sinh vật và môi trường sống | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C3-09 | Sử dụng chuột máy tính | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C3-10 | Bảo vệ thông tin cá nhân | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C3-11 | Trang trình chiếu đầu tiên | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C3-12 | Giữ gìn máy tính và phòng máy | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C3-13 | Làm đồ dùng học tập: dụng cụ và an toàn | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C3-14 | Nhiệm vụ lớn chia thành việc nhỏ | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C4-10 | Sắp xếp thông tin để dễ tìm | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C4-11 | Luyện gõ mười ngón | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C4-12 | Vẽ và ghép hình trên máy | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C4-13 | Trình chiếu có ảnh và chuyển trang | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C4-14 | Lặp lại và sự kiện trong chương trình | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C4-15 | Đồ chơi dân gian và lắp ghép mô hình | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C5-09 | Cây thư mục và tìm tệp | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C5-10 | Hợp tác và trao đổi qua mạng | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C5-11 | Tôn trọng bản quyền nội dung số | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C5-12 | Chương trình có lặp và rẽ nhánh | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C5-13 | Nhà sáng chế và quy trình thiết kế | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
+| C5-14 | Mô hình dùng năng lượng gió, mặt trời | Đúng chương trình của lớp, kiến thức chắc chắn đúng |
 
 ---
 
 ## B4. Tiếng Anh (chặng 5)
+
+Đợt 26/12/2026 (chủ dự án yêu cầu thêm nhiều bài): thêm bài vào bảng dưới, nối sau bài cũ nên 3 bài học thử giữ nguyên. Tên bài và phạm vi do AI đề xuất, **giáo viên phải đối chiếu**.
 
 Chủ đề và mẫu câu tự sắp xếp cho web, để giáo viên đối chiếu với chương trình và sách hiện hành. Không chép bài, tranh, nhân vật hay file nghe của sách Global Success.
 
@@ -491,6 +590,10 @@ Chủ đề và mẫu câu tự sắp xếp cho web, để giáo viên đối ch
 | A1-06 | School things | Đồ dùng học tập | a book, a pen |
 | A1-07 | Toys | Đồ chơi | I have a ball. |
 | A1-08 | Food | Món ăn, đồ uống | I like milk. |
+| A1-09 | My body | Bộ phận cơ thể | This is my nose. |
+| A1-10 | Actions | Hành động | I can run. |
+| A1-11 | Weather | Thời tiết | It's sunny. |
+| A1-12 | Fruit | Trái cây | It's a banana. |
 
 ### Lớp 2
 
@@ -504,6 +607,10 @@ Chủ đề và mẫu câu tự sắp xếp cho web, để giáo viên đối ch
 | A2-06 | Fruit | Trái cây | Do you like bananas? |
 | A2-07 | Actions | Hành động | I can run. |
 | A2-08 | Weather | Nắng, mưa, nóng, lạnh | It's sunny. |
+| A2-09 | My family | Người thân | This is my grandma. |
+| A2-10 | Toys and school things | Đồ chơi, đồ dùng | I have a kite. |
+| A2-11 | Food and drinks | Món ăn, đồ uống | I like rice. |
+| A2-12 | Animals | Con vật | I can see a monkey. |
 
 ### Lớp 3
 
@@ -517,6 +624,10 @@ Chủ đề và mẫu câu tự sắp xếp cho web, để giáo viên đối ch
 | A3-06 | My house | Phòng, vị trí in, on | Where's the lamp? It's on the desk. |
 | A3-07 | Food and drinks | Mời, trả lời | Would you like some juice? |
 | A3-08 | Pets and toys | Số lượng, sở hữu | I have two dogs. |
+| A3-09 | Colours and clothes | Màu và quần áo | My hat is red. |
+| A3-10 | Body and actions | Cơ thể, hành động | I can swim. |
+| A3-11 | Weather today | Thời tiết, hoạt động | It's rainy today. |
+| A3-12 | Counting things | Đếm đồ vật | How many books are there? |
 
 ### Lớp 4
 
@@ -530,6 +641,10 @@ Chủ đề và mẫu câu tự sắp xếp cho web, để giáo viên đối ch
 | A4-06 | Jobs and appearance | Nghề, ngoại hình | What does he do? He's a farmer. |
 | A4-07 | Places and directions | Nơi chốn, chỉ đường | Turn left. Go straight. |
 | A4-08 | What are you doing? | Hiện tại tiếp diễn | I'm reading a book. |
+| A4-09 | Shopping | Mua đồ, giá tiền | How much is it? |
+| A4-10 | Helping at home | Việc nhà | I often wash the dishes. |
+| A4-11 | Sports and hobbies | Thể thao, sở thích | I like playing football. |
+| A4-12 | Holidays | Ngày nghỉ, hoạt động | Where do you go on holiday? |
 
 ### Lớp 5
 
@@ -543,6 +658,10 @@ Chủ đề và mẫu câu tự sắp xếp cho web, để giáo viên đối ch
 | A5-06 | Travel and transport | Phương tiện | How can we get there? By bus. |
 | A5-07 | Seasons and weather | Bốn mùa | What's the weather like in winter? |
 | A5-08 | Plans | Dự định | I'm going to visit Ha Noi. |
+| A5-09 | School activities | Hoạt động ở trường | What did you do at school? |
+| A5-10 | My hometown | Quê hương | There is a river near my house. |
+| A5-11 | Books and stories | Đọc sách | What are you reading? |
+| A5-12 | Then and now | Trước và nay | He was small. Now he is tall. |
 
 **Mức độ theo lớp:**
 

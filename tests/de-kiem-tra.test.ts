@@ -3,9 +3,12 @@ import type { CauHoi, Lop, TraLoi } from "../src/kieu";
 import { tienDoMoi } from "../src/luu-tru/kieu-luu";
 import { baiCuaDe, cacCau, chamDe, congGioDe, docDeDo, dongTraLoi, ghiKetQuaDe, giayHoc, giuQuyenNop, loaiDeCuaMon, soCauDe, taoDe, MON_CO_DE, MON_DE_DAY_DU, type De, type LoaiDe } from "../src/luyen-tap/de-kiem-tra";
 import { dauVet } from "../src/luyen-tap/luot";
-import { chuDeCuaLop } from "../src/noi-dung";
+import { NGUON } from "../src/luyen-tap/nguon";
+import { chuDeCuaLop, monCuaLop } from "../src/noi-dung";
 
 const LOP: Lop[] = [1, 2, 3, 4, 5];
+/** Số câu khác nhau đang có của các bài soạn sẵn; Toán sinh đề nên không giới hạn */
+const soCauCo = (bai: string[]) => (bai.every((ma) => NGUON[ma]!.hatCo) ? new Set(bai.flatMap((ma) => NGUON[ma]!.hatCo!().map((h) => dauVet(NGUON[ma]!.sinhDe(h, 1))))).size : Infinity);
 /** Dòng phép tính mẫu viết trong lời giải thích ("Số cây: 12 + 5 = 17." cho "12 + 5 = 17") */
 const dongMau = (c: CauHoi) => c.giaiThich.flatMap((x) => x.split(/(?<=\S):\s/)).flatMap((s) => [...s.matchAll(/[\d(][\d\s,+−×:()=]*=[\d\s,+−×:()=]*/g)].map((k) => k[0].replace(/[\s,:(]+$/, "").trim())).filter((d) => /\d$/.test(d));
 const dung = (c: CauHoi): TraLoi => (c.dang === "dien-so" ? c.dapAn.replace(/[{}]/g, "") : c.dang === "giai-toan" ? [...dongMau(c), c.dapAn] : c.dang === "viet-cau" ? c.dapAn : c.dapAn);
@@ -27,13 +30,17 @@ const luc = new Date(2026, 11, 18, 10);
 
 describe.each(LOP)("đề kiểm tra lớp %i", (lop) => {
   // Đề giữa kì, cuối kì, theo chủ đề: chỉ ba môn đủ bài (xem MON_DE_DAY_DU). Đề nhanh và đề theo bài của cả 6 môn nằm ở khối bên dưới.
-  for (const mon of MON_CO_DE.filter((m) => MON_DE_DAY_DU.includes(m))) {
+  // Từ 26/12/2026 MON_DE_DAY_DU gồm cả sáu môn, nhưng không phải lớp nào cũng học đủ sáu (B3): chỉ xét môn lớp đó có
+  for (const mon of MON_CO_DE.filter((m) => MON_DE_DAY_DU.includes(m) && monCuaLop(lop).includes(m))) {
     const ds: [LoaiDe, string?][] = [["giua-ki"], ["cuoi-ki"], ...chuDeCuaLop(lop, mon).map((c): [LoaiDe, string] => ["chu-de", c.ten])];
     it(`${mon}: mọi loại đề tạo đủ câu, đúng bài, không trùng, chấm đúng`, () => {
       expect(ds.length).toBeGreaterThan(2);
       for (const [loai, chuDe] of ds) for (const hat of [1, 12345, 999_999_000]) {
         const d = taoDe(lop, mon, loai, hat, true, chuDe), cau = cacCau(d), bai = baiCuaDe(lop, mon, loai, chuDe);
-        expect(cau).toHaveLength(soCauDe(lop, loai));
+        // 26/12/2026: chủ đề soạn sẵn còn ít câu thì đề ngắn lại đúng bằng số câu có, không lặp; không ngắn hơn đề nhanh
+        expect(cau, `${loai} ${chuDe}`).toHaveLength(Math.min(soCauDe(lop, loai), soCauCo(bai)));
+        expect(cau.length).toBeGreaterThanOrEqual(10);
+        if (mon === "toan") expect(cau).toHaveLength(soCauDe(lop, loai));
         expect(d.cau.every((c) => bai.includes(c.maBai) && Number(c.maBai[1]) === lop)).toBe(true);
         expect(new Set(cau.map(dauVet)).size, `${loai} ${chuDe} ${hat}`).toBe(cau.length);
         expect(chamDe(tra(d, dung)).every((k) => k.dung)).toBe(true);

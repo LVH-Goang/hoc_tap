@@ -20,7 +20,10 @@
   .thanh-chinh { gap: 2px; padding-inline: 4px; }
   .thanh-chinh a { flex: 1 1 0; min-width: 0; font-size: 17px; white-space: nowrap; }
 }
-@media (max-width: 899px) { html:has(.khung-dau) { scroll-padding-top: 76px; } }
+/* Màn nhỏ: thanh đầu trang (vườn, góc phụ huynh, bài học) cuộn theo trang, không ghim lại che bớt chỗ xem */
+@media (max-width: 899px) { :root :is(.san > .khung-dau, nav.dau-ph.dau-ph.dau-ph, .dau-hoc) { position: static; } }
+/* Màn của bé: thanh đầu trang và nội dung chung một cột 1200px, không để logo và nút bé dạt ra hai mép màn hình rộng */
+:root .san { --rong: 1200px; --wrap: min(var(--rong), calc(100vw - 2 * var(--ngang))); }
 @media (min-width: 900px) {
   html:has(.khung-dau) { scroll-padding-top: 92px; }
   .san.san > .khung-dau { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; width: var(--wrap); max-width: none; min-height: 72px; padding-inline: 0; }

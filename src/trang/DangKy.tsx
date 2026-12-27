@@ -51,7 +51,7 @@ export function DangKy() {
 
   return (
     <><DauTrang ve="/dang-nhap" />
-    <KhungPhuHuynh tieuDe="Tạo tài khoản phụ huynh" lop="ph-vao" moTa="Để bé học tiếp trên mọi máy và bố mẹ xem được bé học thế nào.">
+    <KhungPhuHuynh ve="/dang-nhap" tieuDe="Tạo tài khoản phụ huynh" lop="ph-vao" moTa="Để bé học tiếp trên mọi máy và bố mẹ xem được bé học thế nào.">
       <form className="khung-ph" onSubmit={gui} noValidate aria-busy={dang}>
         <TabTaiKhoan dang="dang-ky" />
         {loiChung && <DongLoi>{loiChung}</DongLoi>}

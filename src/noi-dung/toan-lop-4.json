@@ -130,5 +130,28 @@
       { "tieuDe": "So sánh số lần", "chu": "6 > 4 nên mặt N xuất hiện nhiều hơn.\nNhiều hơn: 6 − 4 = 2 (lần)" },
       { "tieuDe": "Kiểm tra bằng tổng", "chu": "Mỗi lần tung ghi vào đúng một hàng.\nCộng các hàng: 6 + 4 = 10, đúng bằng số lần tung." },
       { "tieuDe": "Tung xúc xắc", "chu": "Con xúc xắc có 6 mặt nên bảng có 6 hàng.\nSố lần xuất hiện mặt có số chấm chẵn là 3 + 5 + 2 = 10 (lần).", "hinh": { "loai": "bang", "cot": ["Mặt xuất hiện", "Số lần"], "hang": [["1 chấm", "4"], ["2 chấm", "3"], ["3 chấm", "6"], ["4 chấm", "5"], ["5 chấm", "1"], ["6 chấm", "2"]] } }
+    ] },
+  {"ma":"T4-18","lop":4,"mon":"Toán","chuDe":"Số và phép tính","ten":"Nhân, chia nhẩm với 10, 100, 1000","mucTieu":["Nhân nhẩm một số tự nhiên với 10, 100, 1 000","Chia nhẩm số tròn chục, tròn trăm, tròn nghìn cho 10, 100, 1 000"],"baiTruoc":["T4-03"],"trangThai":"cho-duyet",
+    "baiGiang": [
+      {"tieuDe":"Nhân với 10","chu":"35 × 10 = 350\nViết thêm 1 chữ số 0 vào bên phải số 35."},
+      {"tieuDe":"Nhân với 100 và 1 000","chu":"35 × 100 = 3 500 (thêm 2 chữ số 0)\n35 × 1 000 = 35 000 (thêm 3 chữ số 0)","hinh":{"loai":"bang","cot":["Phép tính","Kết quả"],"hang":[["35 × 10","350"],["35 × 100","3 500"],["35 × 1 000","35 000"]]}},
+      {"tieuDe":"Chia cho 10, 100, 1 000","chu":"Chia thì làm ngược lại: bỏ bớt chữ số 0 ở bên phải.\n42 000 : 10 = 4 200\n42 000 : 100 = 420\n42 000 : 1 000 = 42"},
+      {"tieuDe":"Tìm số còn thiếu","chu":"? × 100 = 4 500, ta lấy 4 500 : 100 = 45.\n? : 100 = 45, ta lấy 45 × 100 = 4 500."},
+      {"tieuDe":"Dùng trong đời sống","chu":"Mỗi xấp có 100 tờ giấy. 25 xấp có:\n100 × 25 = 2 500 (tờ)"}
+    ] },
+  {"ma":"T4-19","lop":4,"mon":"Toán","chuDe":"Số và phép tính","ten":"Làm tròn và ước lượng kết quả","mucTieu":["Làm tròn số đến hàng trăm nghìn","Ước lượng tổng, hiệu và kiểm tra kết quả có hợp lí không"],"baiTruoc":["T4-02"],"trangThai":"cho-duyet",
+    "baiGiang": [
+      {"tieuDe":"Nhìn chữ số hàng chục nghìn","chu":"Muốn làm tròn đến hàng trăm nghìn, con nhìn chữ số hàng chục nghìn.\nTừ 0 đến 4 thì làm tròn xuống. Từ 5 đến 9 thì làm tròn lên."},
+      {"tieuDe":"Ví dụ làm tròn","chu":"2 345 678 có chữ số hàng chục nghìn là 4: làm tròn thành 2 300 000.\n2 362 000 có chữ số hàng chục nghìn là 6: làm tròn thành 2 400 000.","hinh":{"loai":"bang","cot":["Số","Làm tròn"],"hang":[["2 345 678","2 300 000"],["2 362 000","2 400 000"]]}},
+      {"tieuDe":"Ước lượng tổng","chu":"3 187 000 + 1 824 000\nLàm tròn: 3 200 000 + 1 800 000 = 5 000 000\nTổng khoảng 5 000 000."},
+      {"tieuDe":"Ước lượng hiệu","chu":"6 912 000 − 2 480 000\nLàm tròn: 6 900 000 − 2 500 000 = 4 400 000\nHiệu khoảng 4 400 000."},
+      {"tieuDe":"Kiểm tra kết quả","chu":"Tính chính xác 3 187 000 + 1 824 000 = 5 011 000.\nSố này gần 5 000 000 nên hợp lí. Nếu ra 6 011 000 thì con cần tính lại."}
+    ] },
+  {"ma":"T4-20","lop":4,"mon":"Toán","chuDe":"Phân số","ten":"Phân số và phép chia số tự nhiên","mucTieu":["Viết thương của phép chia số tự nhiên dưới dạng phân số","So sánh phân số với 1"],"baiTruoc":["T4-07"],"trangThai":"cho-duyet",
+    "baiGiang": [
+      {"tieuDe":"Chia đều 3 cái bánh cho 4 bạn","chu":"Cắt mỗi cái bánh thành 4 phần bằng nhau. Mỗi bạn lấy 1 phần ở mỗi cái, được 3 phần.\nMỗi bạn được {3/4} cái bánh.","hinh":{"loai":"phan-so","tu":3,"mau":4,"kieu":"tron"}},
+      {"tieuDe":"Thương viết thành phân số","chu":"3 : 4 = {3/4}\nSố bị chia là tử số. Số chia (khác 0) là mẫu số.\n8 : 5 = {8/5}"},
+      {"tieuDe":"Số tự nhiên cũng là phân số","chu":"{12/4} = 12 : 4 = 3\n5 = {5/1}"},
+      {"tieuDe":"So sánh phân số với 1","chu":"Tử số bé hơn mẫu số: phân số bé hơn 1, như {3/4}.\nTử số bằng mẫu số: phân số bằng 1, như {4/4}.\nTử số lớn hơn mẫu số: phân số lớn hơn 1, như {5/4}.","hinh":{"loai":"hai-phan-so","a":[3,4],"b":[4,4]}}
     ] }
 ]

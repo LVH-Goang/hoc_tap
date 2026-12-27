@@ -49,6 +49,7 @@ export function khopHinh(d: De): string[] {
       else if (d.s.some((x) => !nguyen(x))) { if (d.s.length !== 1 || tong % Number(d.s[0].m)) sai(`${tong} vật không chia đều được theo phân số trong đề`); }
       // "Tú ghi lại: Lan 4, Nam 7": số do người khác ghi, đúng hay sai là điều được hỏi; chỉ cần đủ mỗi khung một số
       else if (ghiLai) { if (d.s.length !== h.nhom.length || ghiLai[1].split(", ").length !== h.nhom.length) sai(`đề ghi lại ${d.s.length} số, hình có ${h.nhom.length} khung`); }
+      else if (/^Tách \d+ .+ thành hai nhóm\./.test(de)) { if (h.nhom.length !== 1 || tong !== so[0]) sai(`đề tách ${so[0]}, hình vẽ ${h.nhom}`); }
       else if (!gach) khongSo();
       break;
     }
@@ -57,7 +58,9 @@ export function khopHinh(d: De): string[] {
       if (so.length && so[0] !== h.tram * 100 + h.chuc * 10 + h.donVi) sai(`đề hỏi số ${so[0]}, hình vẽ ${h.tram} trăm ${h.chuc} chục ${h.donVi} đơn vị`);
       break;
     }
-    case "tia-so": duong("bước và số vạch", h.buoc, h.soVach); if (h.danhDau < 1 || h.danhDau >= h.soVach) sai("dấu hỏi phải nằm trên vạch, không ở vạch đầu"); khongSo(); break;
+    case "tia-so": duong("bước và số vạch", h.buoc, h.soVach); if (h.danhDau < 1 || h.danhDau >= h.soVach) sai("dấu hỏi phải nằm trên vạch, không ở vạch đầu");
+      { const k = /mỗi vạch đếm thêm (\d+)\./.exec(de); if (!k) khongSo(); else if (Number(k[1]) !== h.buoc || so.length !== 1) sai(`đề đếm thêm ${k[1]}, hình đếm thêm ${h.buoc}`); }
+      break;
     case "dong-ho": {
       if (!(h.gio >= 1 && h.gio <= 12 && h.phut >= 0 && h.phut < 60)) sai(`giờ lạ ${h.gio}:${h.phut}`);
       const k = /(\d+) giờ(?: (\d+) phút)?/.exec(de);
@@ -130,6 +133,12 @@ export function khopHinh(d: De): string[] {
     case "tien": if (!h.to.length || h.to.some((x) => !TO_TIEN.includes(x))) sai(`không có tờ tiền mệnh giá ${h.to}`); khongSo(); break;
     case "dat-tinh": if (!phep || phep[1] !== h.a || phep[2] !== h.phep || phep[3] !== h.b) sai(`đặt tính ${h.a} ${h.phep} ${h.b} không khớp “${d.cuoi}”`); break;
     case "so-do": {
+      // sơ đồ "gấp mấy lần": đoạn AB một phần, đoạn CD k phần
+      if (h.ghi.startsWith("Đoạn ")) {
+        const k = /^Đoạn AB dài (\d+) (\S+)\. Đoạn CD dài gấp (\d+) lần đoạn AB\./.exec(de);
+        if (!k || h.ghi !== `Đoạn AB dài ${k[1]} ${k[2]}` || h.dong.map((x) => `${x.ten} ${x.phan}`).join("; ") !== `Đoạn AB 1; Đoạn CD ${k?.[3]}` || h.dong.some((x) => x.them)) sai(`sơ đồ “${h.ghi}” không khớp đề`);
+        break;
+      }
       const [ten, ghi] = h.ghi.split(": "), x = giaTri(ghi ?? ""), [tong, y] = d.s;
       if (h.dong.length !== 2 || !y) { sai("sơ đồ cần hai dòng và đề cần hai số"); break; }
       if (!x || !bang(x.v, tong)) sai(`ghi “${h.ghi}” không khớp số đầu tiên của đề`);

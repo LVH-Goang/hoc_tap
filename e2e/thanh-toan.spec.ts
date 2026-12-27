@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { diToi, giaLap, timTran } from "./chung";
+import { diToi, giaLap, moDanhMuc, timTran } from "./chung";
 
 /**
  * Chặng 6 trên trình duyệt: trang quản trị và các màn hình tiền (C13b mục 15 đến 17, C14).
@@ -85,6 +85,7 @@ test.describe("quản trị: đăng nhập hai lớp", () => {
 test.describe("quản trị viên", () => {
   test("thấy hai mục Nội dung và Đơn hàng và gói; đăng xuất thì mất quyền", async ({ page }) => {
     await dangNhap(page, QUAN_TRI);
+    await moDanhMuc(page);
     const thanh = page.getByRole("navigation", { name: "Khu quản trị" });
     await expect(thanh.getByRole("link", { name: "Nội dung" })).toBeVisible();
     await expect(thanh.getByRole("link", { name: "Đơn hàng và gói" })).toBeVisible();
@@ -96,7 +97,7 @@ test.describe("quản trị viên", () => {
 
   test("đơn chờ xử lý hiện lý do; không hiện kết quả học của bé", async ({ page }) => {
     await dangNhap(page, QUAN_TRI);
-    await page.getByRole("link", { name: "Đơn hàng và gói" }).click();
+    await moDanhMuc(page); await page.getByRole("link", { name: "Đơn hàng và gói" }).click();
     await expect(page.getByRole("heading", { name: "Cấp hoặc gia hạn gói" })).toBeVisible();
     await expect(page.getByText("Vì sao chờ kiểm tra:")).toBeVisible();
     await expect(page.getByText(/Số tiền nhận .* khác số tiền đơn/)).toBeVisible();
@@ -139,7 +140,7 @@ test.describe("quản trị viên", () => {
     await dangNhap(page, QUAN_TRI);
     // Cổng báo có tiền về với một mã đơn không có thật
     expect(await giaLap(page, 'return g.giaLapCongTraSoTien("DON-LA-01", 75000, "GD-LA-01");')).toBe("cho-kiem-tra");
-    await page.getByRole("link", { name: "Đơn hàng và gói" }).click();
+    await moDanhMuc(page); await page.getByRole("link", { name: "Đơn hàng và gói" }).click();
     const khoan = page.getByRole("listitem").filter({ has: page.getByRole("heading", { name: "Khoản tiền không khớp đơn nào" }) });
     await expect(khoan).toHaveCount(1);
     await expect(khoan).toContainText(/75\s000\sđ/);
@@ -188,6 +189,7 @@ test.describe("quản trị viên", () => {
 test.describe("giáo viên chỉ duyệt nội dung", () => {
   test("không có mục Đơn hàng và gói; mở thẳng /quan-tri/don thì bị đưa về trang nội dung, không thấy dữ liệu gia đình", async ({ page }) => {
     await dangNhap(page, GIAO_VIEN);
+    await moDanhMuc(page);
     const thanh = page.getByRole("navigation", { name: "Khu quản trị" });
     await expect(thanh.getByRole("link", { name: "Nội dung" })).toBeVisible();
     await expect(thanh.getByRole("link", { name: "Đơn hàng và gói" })).toHaveCount(0);
@@ -214,7 +216,7 @@ test.describe("không tràn ngang, không gọi tên miền khác", () => {
       await dangNhap(page, QUAN_TRI); await diToi(page, "/quan-tri/noi-dung");
       await expect(page.getByRole("button", { name: "Duyệt hoặc trả lại" }).first()).toBeVisible();
       loi.push(...(await timTran(page)).map((l) => `nội dung: ${l}`));
-      await page.getByRole("link", { name: "Đơn hàng và gói" }).click();
+      await moDanhMuc(page); await page.getByRole("link", { name: "Đơn hàng và gói" }).click();
       await expect(page.getByRole("heading", { name: "Cấp hoặc gia hạn gói" })).toBeVisible();
       await expect(page.getByText("Vì sao chờ kiểm tra:")).toBeVisible();
       loi.push(...(await timTran(page)).map((l) => `đơn hàng: ${l}`));
@@ -226,7 +228,7 @@ test.describe("không tràn ngang, không gọi tên miền khác", () => {
     const la: string[] = [];
     page.on("request", (q) => { const u = new URL(q.url()); if (!/^(localhost|127\.0\.0\.1)$/.test(u.hostname) && !/^(data|blob|about):$/.test(u.protocol)) la.push(q.url()); });
     await dangNhap(page, QUAN_TRI);
-    await page.getByRole("link", { name: "Đơn hàng và gói" }).click();
+    await moDanhMuc(page); await page.getByRole("link", { name: "Đơn hàng và gói" }).click();
     await expect(page.getByRole("heading", { name: "Cấp hoặc gia hạn gói" })).toBeVisible();
     expect(la).toEqual([]);
   });

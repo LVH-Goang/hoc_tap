@@ -6,7 +6,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { BAI } from "../src/noi-dung";
 import { tienDoMoi } from "../src/luu-tru/kieu-luu";
-import { cauCong, cauDangLam, datPinLanDau, dienTraLoi, docCaiDat, docKho, ghiKho, moCong, taoBe } from "./chung";
+import { cauCong, cauDangLam, datPinLanDau, dienTraLoi, diToi, docCaiDat, docKho, ghiKho, moCong, taoBe } from "./chung";
 
 // ---------- Cổng ----------
 const tieuDe = (page: Page, ten: string) => page.getByRole("heading", { name: ten, level: 1 });
@@ -15,8 +15,10 @@ const quayLai = (page: Page) => thanhDau(page).getByRole("link", { name: "Quay l
 const trangChu = (page: Page) => thanhDau(page).getByRole("link", { name: "Khu vườn của em, về trang chủ" });
 /** Đi từ màn chọn bé vào góc phụ huynh, như phụ huynh thật */
 async function vaoGoc(page: Page) {
+  // Màn chọn bé không còn nút "Phụ huynh": đi trong web, không tải lại, để giữ phiên trong bộ nhớ
   await page.goto("/");
-  await page.getByRole("link", { name: "Phụ huynh" }).click();
+  await expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?" })).toBeVisible();
+  await diToi(page, "/phu-huynh");
   await moCong(page);
   await expect(tieuDe(page, "Góc phụ huynh")).toBeVisible();
 }
@@ -26,8 +28,10 @@ const oPin = (page: Page) => page.getByLabel("Mã PIN 4 số", { exact: true });
 const nutMo = (page: Page) => page.getByRole("button", { name: "Mở", exact: true });
 const thuPin = async (page: Page, pin: string) => { await oPin(page).fill(pin); await nutMo(page).click(); };
 async function toiCong(page: Page) {
+  // Màn chọn bé không còn nút "Phụ huynh": đi trong web, không tải lại, để giữ phiên trong bộ nhớ
   await page.goto("/");
-  await page.getByRole("link", { name: "Phụ huynh" }).click();
+  await expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?" })).toBeVisible();
+  await diToi(page, "/phu-huynh");
   await expect(tieuDe(page, "Dành cho phụ huynh")).toBeVisible();
 }
 
@@ -63,13 +67,14 @@ test("cổng PIN: lần đầu đặt PIN và nhập lại, hiện mã khôi ph�
   for (const [lien, ten] of [["Xem báo cáo học tập", "Báo cáo học tập"], ["In phiếu bài tập", "Phiếu bài tập"], ["Sao lưu và xoá dữ liệu", "Sao lưu và xoá dữ liệu"]]) {
     await page.getByRole("link", { name: lien }).click();
     await expect(tieuDe(page, ten)).toBeVisible();
-    await expect(trangChu(page)).toBeVisible();
+    // Đổi 27/12: điện thoại (390px) bỏ tên web ở đầu trang phụ huynh, chỉ giữ "Quay lại" ở cuối màn
+    await expect(trangChu(page)).toHaveCount(0);
     await quayLai(page).click();
     await expect(tieuDe(page, "Góc phụ huynh")).toBeVisible();
   }
 
   // Rời đi rồi quay lại (nút Back của trình duyệt): phải khoá lại, và nay hỏi PIN chứ không đặt PIN nữa
-  await trangChu(page).click();
+  await quayLai(page).click(); // từ Góc phụ huynh, "Quay lại" là về trang chủ
   await expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?" })).toBeVisible();
   await page.goBack();
   await expect(tieuDe(page, "Dành cho phụ huynh")).toBeVisible();
@@ -237,7 +242,7 @@ test("mở thẳng địa chỉ hay tải lại màn phụ huynh đều phải q
     await expect(tieuDe(page, "Dành cho phụ huynh"), duong).toBeVisible();
     await expect(tieuDe(page, ten), duong).toHaveCount(0);
     await expect(quayLai(page), duong).toBeVisible();
-    await expect(trangChu(page), duong).toBeVisible();
+    await expect(trangChu(page), duong).toHaveCount(0); // điện thoại không còn tên web, lối ra là "Quay lại"
     await moCong(page);
     await expect(tieuDe(page, ten), duong).toBeVisible();
   }

@@ -22,3 +22,4 @@ dist-thu
 # File xuất cho giáo viên duyệt, sinh lại bằng npm run kiem-tra-noi-dung
 duyet-noi-dung.csv
 can-thu-am.csv
+.wrangler/

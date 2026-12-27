@@ -9,7 +9,7 @@ import { NGUON } from "../src/luyen-tap/nguon";
 import { BAI, CAU_KHAC, baiCuaLop } from "../src/noi-dung";
 import { TEN_TRANH } from "../src/noi-dung/tranh-anh";
 import { bam } from "../src/noi-dung/xao";
-import { dienTraLoi, docCaiDat, docKho, ghiKho, moCong, taoBe, timTran } from "./chung";
+import { dienTraLoi, diToi, docCaiDat, docKho, ghiKho, moCong, taoBe, timTran } from "./chung";
 
 // ---------- Giọng đọc giả ----------
 
@@ -185,8 +185,10 @@ test("trình duyệt không trả giọng nào: đợi rồi lập lượt khôn
 
 /** Góc phụ huynh, qua cổng chọn số */
 async function vaoGoc(page: Page) {
+  // Màn chọn bé không còn nút "Phụ huynh": đi trong web, không tải lại, để giữ phiên trong bộ nhớ
   await page.goto("/");
-  await page.getByRole("link", { name: "Phụ huynh" }).click();
+  await expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?" })).toBeVisible();
+  await diToi(page, "/phu-huynh");
   await moCong(page);
   await expect(page.getByRole("heading", { name: "Góc phụ huynh" })).toBeVisible();
 }
@@ -356,8 +358,10 @@ for (const { ten, cach, ma } of [{ ten: "chỉ bằng bàn phím", cach: "phim" 
       await bamPhim(page, nut(page, "Vào vườn"));
       await page.waitForURL(/\/vuon/);
       await bamPhim(page, page.getByRole("group", { name: "Chọn môn" }).getByRole("button", { name: "Tiếng Anh", exact: true }));
+      await expect(page.locator("button.luong").first()).toBeVisible();
       for (let n = await page.locator("button.luong").count(); n > 0; n--) await bamPhim(page, page.locator('button.luong[aria-expanded="false"]').first());
-      await bamPhim(page, page.getByRole("link", { name: new RegExp(`^${thoat(BAI[ma].ten)}`) }));
+      // Kế hoạch hôm nay cũng có liên kết tới bài này: tìm trong danh sách chủ đề
+      await bamPhim(page, page.getByRole("region", { name: "Các chủ đề" }).getByRole("link", { name: new RegExp(`^${thoat(BAI[ma].ten)}`) }));
     } else {
       await taoBe(page, 1);
       await page.goto(`/bai/${ma}`);

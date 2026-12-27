@@ -74,7 +74,7 @@ function ChoLam({ c }: { c: CauHoi }) {
         {c.donVi && <span>{c.donVi}</span>}
       </p>
     );
-    case "dien-tu": return <p className="phieu-dien"><span>Viết từ tiếng Anh:</span><i className="phieu-ke" /></p>;
+    case "dien-tu": return <p className="phieu-dien"><span>{c.maBai.startsWith("A") ? "Viết từ tiếng Anh:" : "Trả lời:"}</span><i className="phieu-ke" /></p>;
     case "noi": return <>
       <p className="phieu-dan">Kẻ đường nối mỗi ô bên trái với một ô bên phải.</p>
       <div className="phieu-noi">

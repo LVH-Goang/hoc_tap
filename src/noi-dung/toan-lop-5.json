@@ -140,5 +140,29 @@
       { "tieuDe": "Nhân", "chu": "1 giờ 25 phút × 3 = 3 giờ 75 phút\n75 phút = 1 giờ 15 phút\nVậy kết quả là 4 giờ 15 phút." },
       { "tieuDe": "Chia", "chu": "7 giờ 30 phút : 3\n7 giờ chia 3 được 2 giờ, dư 1 giờ. 1 giờ 30 phút = 90 phút.\n90 : 3 = 30 (phút). Vậy kết quả là 2 giờ 30 phút." },
       { "tieuDe": "Đừng nhầm nhé", "chu": "Đủ 60 phút mới đổi thành 1 giờ, không phải đủ 100 phút.\nVới ngày và giờ thì đủ 24 giờ mới đổi thành 1 ngày.\nChia còn dư thì đổi phần dư ra đơn vị bé rồi chia tiếp." }
+    ] },
+  {"ma":"T5-19","lop":5,"mon":"Toán","chuDe":"Phân số và số thập phân","ten":"Nhân nhẩm, chia nhẩm với 0,1; 0,01; 0,001","mucTieu":["Nhân nhẩm một số với 0,1; 0,01; 0,001","Chia nhẩm một số cho 0,1; 0,01; 0,001"],"baiTruoc":["T5-04"],"trangThai":"cho-duyet",
+    "baiGiang": [
+      {"tieuDe":"Nhân với 0,1","chu":"45,2 × 0,1 = 4,52\nChuyển dấu phẩy sang trái 1 chữ số. Kết quả giống 45,2 : 10."},
+      {"tieuDe":"Nhân với 0,01 và 0,001","chu":"45,2 × 0,01 = 0,452 (sang trái 2 chữ số)\n7 250 × 0,001 = 7,25 (sang trái 3 chữ số)","hinh":{"loai":"bang","cot":["Phép tính","Kết quả"],"hang":[["45,2 × 0,1","4,52"],["45,2 × 0,01","0,452"]]}},
+      {"tieuDe":"Chia cho 0,1; 0,01; 0,001","chu":"Chia thì chuyển dấu phẩy sang phải.\n4,52 : 0,1 = 45,2\n4,52 : 0,01 = 452\n4,52 : 0,001 = 4 520"},
+      {"tieuDe":"Vì sao chia lại lớn lên?","chu":"Trong 3 lít có bao nhiêu phần 0,1 lít?\nMỗi lít có 10 phần, nên 3 : 0,1 = 30."},
+      {"tieuDe":"Đừng nhầm nhé","chu":"Nhân với 0,1 thì số bé đi, giống chia cho 10.\nChia cho 0,1 thì số lớn lên, giống nhân với 10."}
+    ] },
+  {"ma":"T5-20","lop":5,"mon":"Toán","chuDe":"Đo lường và giải toán","ten":"Viết số đo dưới dạng số thập phân","mucTieu":["Viết số đo độ dài dưới dạng số thập phân","Viết số đo khối lượng dưới dạng số thập phân"],"baiTruoc":["T5-02"],"trangThai":"cho-duyet",
+    "baiGiang": [
+      {"tieuDe":"Đơn vị bé là một phần của đơn vị lớn","chu":"1 cm = {1/100} m = 0,01 m\n1 g = {1/1000} kg = 0,001 kg"},
+      {"tieuDe":"Số đo có hai đơn vị","chu":"3 m 45 cm = 3{45/100} m = 3,45 m\n2 kg 350 g = 2{350/1000} kg = 2,35 kg"},
+      {"tieuDe":"Nhớ chữ số 0","chu":"3 m 5 cm = 3{5/100} m = 3,05 m, không phải 3,5 m.\n2 kg 50 g = 2,05 kg.","hinh":{"loai":"bang","cot":["Số đo","Viết theo mét"],"hang":[["3 m 5 cm","3,05 m"],["3 m 50 cm","3,5 m"]]}},
+      {"tieuDe":"Số đo có một đơn vị","chu":"75 cm = {75/100} m = 0,75 m\n1 250 m = {1250/1000} km = 1,25 km"},
+      {"tieuDe":"So sánh số đo","chu":"Đổi về cùng một đơn vị rồi mới so sánh.\n2 kg 50 g = 2,05 kg, mà 2,05 < 2,5 nên 2 kg 50 g < 2,5 kg."}
+    ] },
+  {"ma":"T5-21","lop":5,"mon":"Toán","chuDe":"Phân số và số thập phân","ten":"Tìm thành phần chưa biết với số thập phân","mucTieu":["Tìm số hạng, số bị trừ, số trừ chưa biết","Tìm thừa số, số bị chia, số chia chưa biết"],"baiTruoc":["T5-04"],"trangThai":"cho-duyet",
+    "baiGiang": [
+      {"tieuDe":"Tìm số hạng","chu":"? + 3,5 = 12,4\nLấy tổng trừ đi số hạng kia: 12,4 − 3,5 = 8,9"},
+      {"tieuDe":"Tìm số bị trừ, số trừ","chu":"? − 2,7 = 5,6 thì ? = 5,6 + 2,7 = 8,3\n9,4 − ? = 3,1 thì ? = 9,4 − 3,1 = 6,3"},
+      {"tieuDe":"Tìm thừa số","chu":"? × 4 = 14,8\nLấy tích chia cho thừa số kia: 14,8 : 4 = 3,7"},
+      {"tieuDe":"Tìm số bị chia, số chia","chu":"? : 3 = 2,5 thì ? = 2,5 × 3 = 7,5\n8,4 : ? = 4 thì ? = 8,4 : 4 = 2,1"},
+      {"tieuDe":"Thử lại","chu":"Thay số vừa tìm vào phép tính ban đầu.\n8,9 + 3,5 = 12,4 nên 8,9 là đúng."}
     ] }
 ]

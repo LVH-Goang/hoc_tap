@@ -63,5 +63,134 @@
       { "tieuDe": "Giờ đúng", "chu": "Kim dài chỉ số 12.\nKim ngắn chỉ số 8.\nĐồng hồ chỉ 8 giờ.", "hinh": { "loai": "dong-ho", "gio": 8, "phut": 0 } },
       { "tieuDe": "Bảy ngày một tuần", "chu": "Con đọc lần lượt từ thứ Hai.\nHết Chủ nhật lại đến thứ Hai.", "hinh": { "loai": "tuan", "chon": 0 } },
       { "tieuDe": "Hôm qua, ngày mai", "chu": "Hôm nay là thứ Tư.\nHôm qua là thứ Ba.\nNgày mai là thứ Năm.", "hinh": { "loai": "tuan", "chon": 2 } }
-    ] }
+    ] },
+  {
+    "ma": "T1-10",
+    "lop": 1,
+    "mon": "Toán",
+    "chuDe": "Phép tính",
+    "ten": "Tách và gộp số",
+    "mucTieu": [
+      "Gộp hai số trong phạm vi 10",
+      "Tách một số thành hai phần"
+    ],
+    "baiTruoc": [
+      "T1-01"
+    ],
+    "trangThai": "cho-duyet",
+    "baiGiang": [
+      {
+        "tieuDe": "Gộp lại",
+        "chu": "Nhóm trên có 3 quả táo, nhóm dưới có 2 quả táo.\nGộp hai nhóm lại được 5 quả táo.\nTa nói: gộp 3 và 2 được 5.",
+        "hinh": {
+          "loai": "dem-vat",
+          "vat": "tao",
+          "nhom": [
+            3,
+            2
+          ]
+        }
+      },
+      {
+        "tieuDe": "Tách ra",
+        "chu": "Có 6 bông hoa, tách thành 4 bông và 2 bông.\nTa nói: 6 gồm 4 và 2.",
+        "hinh": {
+          "loai": "dem-vat",
+          "vat": "hoa",
+          "nhom": [
+            4,
+            2
+          ]
+        }
+      },
+      {
+        "tieuDe": "Nhiều cách tách",
+        "chu": "Số 5 gồm 1 và 4.\nSố 5 cũng gồm 2 và 3.\nMột số có thể tách theo nhiều cách."
+      },
+      {
+        "tieuDe": "Tìm phần còn lại",
+        "chu": "7 gồm 3 và mấy?\nCon đếm thêm từ 3 cho đến 7: 4, 5, 6, 7.\nĐếm thêm 4 số. Vậy 7 gồm 3 và 4."
+      }
+    ]
+  },
+  {
+    "ma": "T1-11",
+    "lop": 1,
+    "mon": "Toán",
+    "chuDe": "Phép tính",
+    "ten": "Cộng, trừ số tròn chục",
+    "mucTieu": [
+      "Cộng, trừ nhẩm số tròn chục đến 90"
+    ],
+    "baiTruoc": [
+      "T1-02",
+      "T1-04"
+    ],
+    "trangThai": "cho-duyet",
+    "baiGiang": [
+      {
+        "tieuDe": "Số tròn chục",
+        "chu": "10, 20, 30, 40, 50, 60, 70, 80, 90 là các số tròn chục.\n30 là 3 chục.",
+        "hinh": {
+          "loai": "khoi-so",
+          "tram": 0,
+          "chuc": 3,
+          "donVi": 0
+        }
+      },
+      {
+        "tieuDe": "Cộng theo chục",
+        "chu": "30 + 20 = ?\n3 chục + 2 chục = 5 chục.\nVậy 30 + 20 = 50."
+      },
+      {
+        "tieuDe": "Trừ theo chục",
+        "chu": "70 − 40 = ?\n7 chục − 4 chục = 3 chục.\nVậy 70 − 40 = 30."
+      },
+      {
+        "tieuDe": "Bài có lời văn",
+        "chu": "Lan có 20 nhãn vở, mẹ cho thêm 10 nhãn vở.\nThêm vào thì làm phép cộng: 20 + 10 = 30.\nBớt đi thì làm phép trừ."
+      }
+    ]
+  },
+  {
+    "ma": "T1-12",
+    "lop": 1,
+    "mon": "Toán",
+    "chuDe": "Các số đến 100",
+    "ten": "Số liền trước, số liền sau, dãy số",
+    "mucTieu": [
+      "Tìm số liền trước, số liền sau",
+      "Điền số còn thiếu trong dãy"
+    ],
+    "baiTruoc": [
+      "T1-01",
+      "T1-03"
+    ],
+    "trangThai": "cho-duyet",
+    "baiGiang": [
+      {
+        "tieuDe": "Số liền sau",
+        "chu": "Số liền sau của 7 là 8.\nMuốn tìm số liền sau, con thêm 1.",
+        "hinh": {
+          "loai": "tia-so",
+          "tu": 5,
+          "buoc": 1,
+          "soVach": 6,
+          "danhDau": -1
+        }
+      },
+      {
+        "tieuDe": "Số liền trước",
+        "chu": "Số liền trước của 30 là 29.\nMuốn tìm số liền trước, con bớt 1."
+      },
+      {
+        "tieuDe": "Dãy đếm thêm, đếm bớt",
+        "chu": "45, 46, 47, 48: đếm thêm 1.\n60, 59, 58, 57: đếm bớt 1."
+      },
+      {
+        "tieuDe": "Dãy số tròn chục",
+        "chu": "10, 20, 30, 40, 50: đếm thêm 10.\nXem hai số đứng cạnh nhau hơn kém bao nhiêu rồi điền số còn thiếu."
+      }
+    ]
+  }
 ]

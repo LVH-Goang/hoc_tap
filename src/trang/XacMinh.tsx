@@ -69,7 +69,7 @@ export function XacMinh() {
 
   return (
     <><DauTrang ve="/dang-ky" />
-    <KhungPhuHuynh tieuDe="Nhập mã xác minh" lop="ph-vao" moTa={<>Mã số đã gửi tới <b className="email-hien">{email}</b>. Nếu chưa thấy, xem cả mục thư rác nhé.</>}>
+    <KhungPhuHuynh ve="/dang-ky" tieuDe="Nhập mã xác minh" lop="ph-vao" moTa={<>Mã số đã gửi tới <b className="email-hien">{email}</b>. Nếu chưa thấy, xem cả mục thư rác nhé.</>}>
       <form className="khung-ph" onSubmit={gui} noValidate aria-busy={dang}>
         {loiChung && <DongLoi>{loiChung}</DongLoi>}
         {daGuiGanDay && !daGui && <p className="dong-bo" data-kieu="cho">{conLai > 0 ? `Mã đã được gửi cách đây chưa lâu. Kiểm tra hộp thư, hoặc gửi lại sau ${conLai} giây.` : "Chưa thấy mã? Bấm Gửi lại mã bên dưới."}</p>}

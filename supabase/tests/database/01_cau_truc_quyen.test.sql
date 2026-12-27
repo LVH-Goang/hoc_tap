@@ -17,8 +17,10 @@ select set_eq(
            -- tin cho phụ huynh; hành vi kiểm ở 09_quan_tri_them.test.sql
            ('thong_bao'),
            -- câu phụ huynh báo sai; hành vi kiểm ở 10_bao_cau.test.sql
-           ('bao_cau')$$,
-  'schema public có đúng 24 bảng, không bảng hay view lạ (bảng mới phải được thêm vào test này cùng test quyền)');
+           ('bao_cau'),
+           -- đề quản trị nhập bằng JSON; hành vi kiểm ở 11_de_nhap.test.sql
+           ('de_nhap')$$,
+  'schema public có đúng 25 bảng, không bảng hay view lạ (bảng mới phải được thêm vào test này cùng test quyền)');
 
 select is_empty(
   $$select c.relname::text from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and not c.relrowsecurity$$,
@@ -53,7 +55,7 @@ select v.vai, b.bang, q.quyen,
   end
 from (values ('anon'),('authenticated'),('service_role')) v(vai)
 cross join (values ('gia_dinh'),('dong_y'),('be'),('luot_hoc'),('tra_loi'),('tien_do'),('tien_do_may'),('khu_vuon'),('bai_hoc'),('cau_hoi'),('gioi_han'),
-  ('goi'),('don_hang'),('giao_dich'),('quyen_dung'),('vai_tro_quan_tri'),('nhat_ky_quan_tri'),('tai_khoan_cap'),('vip'),('luot_dang_ky'),('thuong_tham_gia'),('thuong_thang'),('thong_bao'),('bao_cau')) b(bang)
+  ('goi'),('don_hang'),('giao_dich'),('quyen_dung'),('vai_tro_quan_tri'),('nhat_ky_quan_tri'),('tai_khoan_cap'),('vip'),('luot_dang_ky'),('thuong_tham_gia'),('thuong_thang'),('thong_bao'),('bao_cau'),('de_nhap')) b(bang)
 cross join (values ('SELECT'),('INSERT'),('UPDATE'),('DELETE'),('TRUNCATE'),('REFERENCES'),('TRIGGER')) q(quyen);
 -- UPDATE/INSERT ở mức bảng là false với mọi bảng: be và dong_y chỉ cấp theo cột (kiểm tra riêng dưới đây)
 
@@ -110,7 +112,7 @@ select is_empty(
 select is_empty(
   $$select 1 from pg_class c join pg_attribute a on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
     where c.relnamespace = 'public'::regnamespace and c.relkind = 'r'
-      and c.relname in ('bao_cau','thong_bao','thuong_tham_gia','thuong_thang','luot_dang_ky','tai_khoan_cap','vip','goi','don_hang','giao_dich','quyen_dung','vai_tro_quan_tri','nhat_ky_quan_tri','luot_hoc','tra_loi','tien_do','tien_do_may','khu_vuon','bai_hoc','cau_hoi','gioi_han','gia_dinh')
+      and c.relname in ('de_nhap','bao_cau','thong_bao','thuong_tham_gia','thuong_thang','luot_dang_ky','tai_khoan_cap','vip','goi','don_hang','giao_dich','quyen_dung','vai_tro_quan_tri','nhat_ky_quan_tri','luot_hoc','tra_loi','tien_do','tien_do_may','khu_vuon','bai_hoc','cau_hoi','gioi_han','gia_dinh')
       and (has_column_privilege('authenticated', c.oid, a.attnum, 'INSERT') or has_column_privilege('authenticated', c.oid, a.attnum, 'UPDATE')
            or has_column_privilege('anon', c.oid, a.attnum, 'INSERT') or has_column_privilege('anon', c.oid, a.attnum, 'UPDATE'))$$,
   'không cột nào của bảng chỉ-đọc có quyền ghi cho anon hay authenticated');
@@ -174,9 +176,10 @@ select set_eq(
            ('gui_bao_cau'),         -- phụ huynh báo câu sai; chỉ ghi cho nhà của auth.uid(), có giới hạn tần suất
            ('quan_tri_ds_bao_cau'),('quan_tri_xu_ly_bao_cau'),('quan_tri_ghi_ma'), -- tự kiểm vai trò (quản trị hoặc giáo viên) và aal2
            ('can_cai_ma'),          -- không tham số, chỉ nói chính người gọi
-           ('quan_tri_xu_ly_khoan') -- màn 17; đánh dấu khoản tiền không gắn đơn đã xử lý, tự kiểm quan-tri và aal2, ghi nhật ký
+           ('quan_tri_xu_ly_khoan'), -- màn 17; đánh dấu khoản tiền không gắn đơn đã xử lý, tự kiểm quan-tri và aal2, ghi nhật ký
+           ('quan_tri_luu_de'),('quan_tri_xoa_de') -- đề nhập JSON; tự kiểm quan-tri và aal2, ghi nhật ký
            $$,
-  'authenticated chỉ gọi được 45 hàm cần thiết; tao_don, xu_ly_thong_bao_cong, quan_tri_cap_goi, tinh_lai_tien_do, hàm trigger và hàm lạ không gọi được');
+  'authenticated chỉ gọi được 47 hàm cần thiết; tao_don, xu_ly_thong_bao_cong, quan_tri_cap_goi, tinh_lai_tien_do, hàm trigger và hàm lạ không gọi được');
 select is_empty(
   $$select p.proname::text from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef
     and not exists (select 1 from unnest(coalesce(p.proconfig, '{}')) s where s like 'search_path=%')$$,
@@ -213,9 +216,10 @@ select set_eq(
            ('quan_tri_ds_bao_cau'),('quan_tri_xu_ly_bao_cau'),('quan_tri_ghi_ma'), -- kiem_nguoi_duyet() trước khi đọc hay ghi
            ('can_cai_ma'),            -- đọc auth.mfa_factors; không tham số, chỉ xét auth.uid()
            ('quan_tri_xet_tai_khoan'),('quan_tri_ghi_khoa'),('quan_tri_ghi_xoa'), -- chỉ service_role gọi; tự kiểm vai trò p_nguoi
-           ('quan_tri_xu_ly_khoan') -- ghi giao_dich (không ai có quyền thẳng); kiểm vai_tro_hai_lop() = quan-tri trước khi ghi, chỉ khoản không gắn đơn
+           ('quan_tri_xu_ly_khoan'), -- ghi giao_dich (không ai có quyền thẳng); kiểm vai_tro_hai_lop() = quan-tri trước khi ghi, chỉ khoản không gắn đơn
+           ('quan_tri_luu_de'),('quan_tri_xoa_de') -- ghi, xoá de_nhap (không ai có quyền thẳng); kiem_quan_tri() trước
            $$,
-  'chỉ đúng 50 hàm chạy bằng quyền chủ (security definer); thêm hàm mới phải được xem lại');
+  'chỉ đúng 52 hàm chạy bằng quyền chủ (security definer); thêm hàm mới phải được xem lại');
 select is_empty(
   $$select p.proname::text from pg_proc p where p.pronamespace = 'public'::regnamespace and p.prosecdef
     and pg_get_userbyid(p.proowner) not in ('postgres','supabase_admin')$$,
@@ -238,7 +242,8 @@ select bag_eq(
            ('goi:SELECT'),                           -- so sánh gói trước khi mua, chỉ gói đang bán
            ('don_hang:SELECT'),('quyen_dung:SELECT'),('vip:SELECT'),('tai_khoan_cap:SELECT'),('thuong_tham_gia:SELECT'),('thuong_thang:SELECT'), -- chỉ dòng của nhà mình
            ('thong_bao:SELECT'),                     -- chỉ tin còn hạn và chưa gỡ
-           ('bao_cau:SELECT')                        -- chỉ dòng của nhà mình
+           ('bao_cau:SELECT'),                       -- chỉ dòng của nhà mình
+           ('de_nhap:SELECT')                        -- đề dùng chung: người đã đăng nhập, tài khoản bị khoá thì không
            $$,
   'tập chính sách đúng như yêu cầu: không chính sách ghi cho bảng chỉ-đọc, không chính sách ALL');
 select is_empty(

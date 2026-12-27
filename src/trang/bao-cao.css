@@ -7,10 +7,15 @@
   .bc-phai { grid-template-rows: auto 1fr; }
   .bao-cao > :not(.bc-chinh, .bc-phai) { grid-column: 1 / -1; }
 }
+/* Hàng chọn: thẻ tên bé (hình và tên) bên trái, công tắc 7 | 30 ngày */
+.phu-huynh.phu-huynh > p.bc-be { display: flex; align-self: flex-start; align-items: center; gap: 10px; min-height: 58px; margin: 0; padding: 6px 22px 6px 10px; background: var(--the); border: 1px solid var(--vien-khoi); border-radius: 30px; box-shadow: var(--bong-mem); font-size: 1.05em; }
+.bao-cao > .bc-ky.nhom-chon { justify-self: start; flex-wrap: nowrap; gap: 4px; min-height: 58px; padding: 5px; background: var(--the); border: 1px solid var(--vien-khoi); border-radius: 30px; box-shadow: var(--bong-mem); }
+:root .bao-cao > .bc-ky.nhom-chon > * { min-height: 46px; border: 0; border-radius: 24px; box-shadow: none; background: transparent; }
+:root .bao-cao > .bc-ky.nhom-chon > [aria-pressed="true"] { background: var(--muc); }
 /* Màn rộng: chọn bé và chọn 7/30 ngày cùng nằm trên một hàng */
 @media (min-width: 900px) {
-  .phu-huynh > :is(.nhom-chon, p):has(+ .bao-cao) { display: flex; align-items: center; min-height: 48px; padding-right: 250px; font-size: 1.05em; }
-  .bao-cao > .bc-ky { justify-self: end; align-self: start; align-items: center; margin-top: calc(-48px - clamp(16px, 1.4vw, 24px)); }
+  .phu-huynh > .nhom-chon:has(+ .bao-cao) { display: flex; align-items: center; min-height: 58px; padding-right: 250px; }
+  .bao-cao > .bc-ky.nhom-chon { justify-self: end; align-self: start; margin-top: calc(-58px - clamp(16px, 1.4vw, 24px)); }
 }
 .bc-ban-thu { display: flex; align-items: center; gap: 12px; }
 .bc-trong { align-items: center; justify-content: center; text-align: center; min-height: 320px; }

@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState, type ComponentProps } from "react";
 import { Link } from "react-router";
 import { BAT_THANH_TOAN } from "../luu-tru/bat-thanh-toan";
 import type { TongQuanQuanTri } from "../luu-tru/thanh-toan";
 import { useQuanTri } from "../thanh-toan";
 import { DangTaiKhung, LoiTai, ngayViet, tien } from "../thanh-phan/GoiHoc";
 import { Bt, giu } from "../thanh-phan/PhuHuynh";
-import { KhungQuanTri } from "./QuanTriKhung";
+import { Hinh, KhungQuanTri } from "./QuanTriKhung";
 import { useLoiQuanTri } from "./quan-tri-chung";
 import "./thanh-toan.css";
 import "./thuong.css";
@@ -14,6 +14,10 @@ import "./quan-tri.css";
 /** Trang đầu của quản trị: việc đang chờ mình làm, rồi mới tới con số. Đường dẫn: /quan-tri/tong-quan */
 export default function QuanTriTongQuan() {
   return <KhungQuanTri tieuDe="Tổng quan" moTa="Việc đang chờ và tình hình hôm nay." chiQuanTri>{() => <NoiDung />}</KhungQuanTri>;
+}
+
+function O({ hinh, mau, ten, so, phu }: { hinh: ComponentProps<typeof Hinh>["ten"]; mau: string; ten: string; so: number | string; phu: string }) {
+  return <div data-mau={mau}><dt><span><Hinh ten={hinh} /></span>{ten}</dt><dd>{so}</dd><dd className="tq-phu">{phu}</dd></div>;
 }
 
 interface Viec { so: number; ten: string; phu: string; den: string; loc?: string }
@@ -37,37 +41,43 @@ function NoiDung() {
   ].filter((v) => v.so > 0);
 
   return (
-    <div className="qb">
-      <section className="khung-ph" aria-labelledby="tq-viec">
+    <div className="qb tq">
+      <section className="tq-kpi" aria-labelledby="tq-nay">
+        <h2 id="tq-nay" className="tq-an">Hôm nay</h2>
+        <dl>
+          <O hinh="tai-khoan" mau="lam" ten="Bé vào học" so={d.beHocHomNay} phu="Trong hôm nay" />
+          <O hinh="noi-dung" mau="luc" ten="Lượt làm bài" so={d.luotHomNay} phu="Trong hôm nay" />
+          <O hinh="tong-quan" mau="tim" ten="Nhà mới trong 7 ngày" so={d.nhaMoi7} phu="Mới đăng ký" />
+          {BAT_THANH_TOAN
+            ? <O hinh="don" mau="vang" ten="Tiền gói tháng này" so={tien(d.thuThangNay)} phu="Đã nhận trong tháng" />
+            : <O hinh="khoa" mau="vang" ten="Tài khoản đang khoá" so={d.taiKhoanKhoa} phu="Đang bị khoá" />}
+        </dl>
+      </section>
+      <section className="khung-ph tq-to" aria-labelledby="tq-viec">
         <h2 id="tq-viec">Việc cần làm</h2>
         {viec.length ? (
           <ul className="tq-viec">{viec.map((v) => (
             <li key={v.ten}><Link to={v.den} state={v.loc ? { loc: v.loc } : undefined}><b className="tq-so">{v.so}</b><span><b>{giu(v.ten)}</b><small>{giu(v.phu)}</small></span><Bt ten="toi" /></Link></li>
           ))}</ul>
-        ) : <p>Không còn việc nào đang chờ.</p>}
-      </section>
-      <section className="khung-ph" aria-labelledby="tq-nay">
-        <h2 id="tq-nay">Hôm nay</h2>
-        <dl className="bc-tong tq-tong">
-          <div><dt>Bé vào học</dt><dd>{d.beHocHomNay}</dd></div>
-          <div><dt>Lượt làm bài</dt><dd>{d.luotHomNay}</dd></div>
-          <div><dt>Nhà mới trong 7 ngày</dt><dd>{d.nhaMoi7}</dd></div>
-          {BAT_THANH_TOAN ? <div className="tq-tien"><dt>Tiền gói tháng này</dt><dd>{tien(d.thuThangNay)}</dd></div> : <div><dt>Tài khoản đang khoá</dt><dd>{d.taiKhoanKhoa}</dd></div>}
-        </dl>
-      </section>
-      <section className="khung-ph" aria-labelledby="tq-moi">
-        <h2 id="tq-moi">Tài khoản mới nhất</h2>
-        {d.moiNhat.length ? <ul className="th-ds">{d.moiNhat.map((m) => <li key={m.ten}><b>{m.ten}</b><span>{ngayViet(m.taoLuc)}</span></li>)}</ul> : <p>Chưa có tài khoản nào.</p>}
-        <Link className="nut nho tq-xem" to="/quan-tri/tai-khoan">Xem mọi tài khoản</Link>
+        ) : <p className="tq-trong">Không còn việc nào đang chờ.</p>}
       </section>
       <section className="khung-ph" aria-labelledby="tq-nhanh">
         <h2 id="tq-nhanh">Làm nhanh</h2>
         <div className="tq-nhanh">
-          <Link className="nut" to="/quan-tri/tai-khoan">Cấp tài khoản</Link>
-          <Link className="nut" to="/quan-tri/thong-bao">Gửi thông báo</Link>
-          {BAT_THANH_TOAN && <Link className="nut" to="/quan-tri/goi">Sửa giá gói học</Link>}
-          <Link className="nut" to="/quan-tri/nhat-ky">Xem nhật ký</Link>
+          <Link to="/quan-tri/tai-khoan"><Hinh ten="tai-khoan" />Cấp tài khoản</Link>
+          <Link to="/quan-tri/thong-bao"><Hinh ten="chuong" />Gửi thông báo</Link>
+          {BAT_THANH_TOAN && <Link to="/quan-tri/goi"><Hinh ten="gia" />Sửa giá gói học</Link>}
+          <Link to="/quan-tri/nhat-ky"><Hinh ten="nhat-ky" />Xem nhật ký</Link>
         </div>
+      </section>
+      <section className="khung-ph tq-moi" aria-labelledby="tq-moi">
+        <div className="tq-dau"><h2 id="tq-moi">Tài khoản mới nhất</h2><Link to="/quan-tri/tai-khoan">Xem mọi tài khoản</Link></div>
+        {d.moiNhat.length ? (
+          <table>
+            <thead><tr><th scope="col">Tên tài khoản</th><th scope="col">Ngày tạo</th></tr></thead>
+            <tbody>{d.moiNhat.map((m) => <tr key={m.ten}><td><b>{m.ten}</b></td><td>{ngayViet(m.taoLuc)}</td></tr>)}</tbody>
+          </table>
+        ) : <p className="tq-trong">Chưa có tài khoản nào.</p>}
       </section>
     </div>
   );

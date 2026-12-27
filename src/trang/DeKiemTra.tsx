@@ -4,7 +4,7 @@ import { Link, Navigate, useNavigate, useSearchParams } from "react-router";
 import { CauTraLoi } from "../cau-hoi/CauTraLoi";
 import type { CauHoi, TraLoi } from "../kieu";
 import { docDauVao, ghiDauVao } from "../luu-tru/ke-hoach-ngay";
-import { baiCuaDe, baiHongCuaDe, cacCau, chamDe, congGioDe, daTraLoi, docNhap, dongTraLoi, ghiKetQuaDe, ghiNhap, giayHoc, giuQuyenNop, loaiDeCuaMon, soCauDe, soPhutDe, taoDe, tenDe, MON_CO_DE, MON_DAU_VAO, type De, type LoaiDe, type MonDe } from "../luyen-tap/de-kiem-tra";
+import { baiCuaDe, baiHongCuaDe, cacCau, chamDe, congGioDe, daTraLoi, docNhap, dongTraLoi, ghiKetQuaDe, ghiNhap, giayHoc, giuQuyenNop, loaiDeCuaMon, soCauDe, soPhutDe, taoDe, tenDe, coHinhThuc, MON_CO_DE, MON_DAU_VAO, type De, type HinhThuc, type LoaiDe, type MonDe } from "../luyen-tap/de-kiem-tra";
 import { ngayCua } from "../luyen-tap/lich-on";
 import { hetGio, TEN_TRANG_THAI, trangThaiBai } from "../luyen-tap/luot";
 import { BAI, chuDeCuaLop, monCuaBai } from "../noi-dung";
@@ -24,6 +24,7 @@ import { useBe } from "../vuon";
 import { useKhoaBai } from "../goi-hoc";
 import { baiNenHoc } from "./bai-tiep";
 import { monDangHoc, TEN_MON } from "./mon";
+import { LoiVaoDeNhap } from "./DeNhapCuaBe";
 import "./hoc.css";
 import "./de-kiem-tra.css";
 
@@ -39,6 +40,7 @@ export function ChonDe() {
   const [hoi, datHoi] = useSearchParams();
   const mon = hoi.get("mon") ?? monDangHoc(be, td);
   const [tinhGio, datTinhGio] = useState(be.lop >= 3);
+  const [chonHinhThuc, datHinhThuc] = useState<HinhThuc | "ca-hai">("ca-hai");
   const [do_] = useState(() => docNhap(be.id, be.lop));
   const dangDo = do_ && !do_.daNop ? do_ : null;
   const [cho, datCho] = useState<{ loai: LoaiDe; chuDe?: string } | null>(null);
@@ -48,13 +50,28 @@ export function ChonDe() {
   const loaiCoSan = loaiDeCuaMon(monDung);
   const coBai = new Set(baiCuaDe(be.lop, monDung, "nhanh"));
 
+  // Môn hay bài chưa đủ câu một hình thức thì không cho chọn hình thức đó
+  const coHt = useMemo(() => (["trac-nghiem", "tu-luan"] as const).filter((h) => coHinhThuc(baiCuaDe(be.lop, monDung, "nhanh"), h)), [be.lop, monDung]);
+  const hinhThuc = coHt.find((h) => h === chonHinhThuc);
+
+  // Đã chọn hình thức thì khoá đề không đủ câu, không lặng lẽ đưa đề trộn
+  const duCau = useMemo(() => {
+    const nho = new Map<string, boolean>();
+    return (loai: LoaiDe, chuDe?: string) => {
+      if (!hinhThuc) return true;
+      const k = `${loai}/${chuDe ?? ""}`;
+      if (!nho.has(k)) nho.set(k, coHinhThuc(baiCuaDe(be.lop, monDung, loai, chuDe), hinhThuc));
+      return nho.get(k)!;
+    };
+  }, [be.lop, monDung, hinhThuc]);
+
   // Mỗi lần bấm là một hạt giống mới, nên đề nào cũng là đề mới
   const batDau = (loai: LoaiDe, chuDe?: string) => {
-    ghiNhap(be.id, taoDe(be.lop, monDung, loai, Date.now() % 1_000_000_000, tinhGio, chuDe));
+    ghiNhap(be.id, taoDe(be.lop, monDung, loai, Date.now() % 1_000_000_000, tinhGio, chuDe, hinhThuc));
     chuyen("/de-kiem-tra/lam");
   };
   const chonDe = (loai: LoaiDe, chuDe?: string) => (dangDo ? datCho({ loai, chuDe }) : batDau(loai, chuDe));
-  const moTa = (loai: LoaiDe) => { const n = soCauDe(be.lop, loai); return tinhGio ? `${n} câu · ${soPhutDe(n)} phút` : `${n} câu`; };
+  const moTa = (loai: LoaiDe) => { const n = soCauDe(be.lop, loai); const cau = hinhThuc ? `tối đa ${n} câu` : `${n} câu`; return tinhGio ? `${cau} · ${soPhutDe(n)} phút` : cau; };
 
   const theDo = dangDo && <section className="the-khoi dk-do">
     <div><b>Con đang làm dở: {tenHienThi(dangDo.loai, dangDo.chuDe)}</b><p>{TEN_MON[dangDo.mon]} · đã làm {chamDe(dangDo).filter((k) => k.co).length}/{dangDo.cau.length} câu</p></div>
@@ -80,12 +97,13 @@ export function ChonDe() {
           <h2 id="dk-ca">Chọn đề</h2>
           <div className="dk-tuy-chon">
             {coMon.length > 1 && <NhomChon nhan="Chọn môn" lop="dk-mon" giaTri={monDung} onChon={(m) => datHoi({ mon: m }, { replace: true })} muc={coMon.map((m) => ({ giaTri: m, noiDung: TEN_MON[m] }))} />}
+            {coHt.length > 0 && <NhomChon nhan="Hình thức" lop="dk-mon" giaTri={hinhThuc ?? "ca-hai"} onChon={datHinhThuc} muc={[{ giaTri: "ca-hai" as const, noiDung: "Cả hai" }, ...coHt.map((h) => ({ giaTri: h, noiDung: h === "tu-luan" ? "Tự luận" : "Trắc nghiệm" }))]} />}
             <label className="dk-gat"><input type="checkbox" role="switch" checked={tinhGio} onChange={(e) => datTinhGio(e.target.checked)} /><span aria-hidden="true" />Tính giờ</label>
           </div>
           <div className="dk-loai">
             {(["nhanh", "giua-ki", "cuoi-ki"] as const).filter((l) => l === "nhanh" || loaiCoSan.includes(l)).map((loai) => (
-              <button key={loai} type="button" className={loai === "nhanh" && !dangDo ? "nut cam" : "nut"} onClick={() => chonDe(loai)}>
-                <span><b>{tenDe(loai)}</b><small>{loai === "nhanh" ? moTa(loai).replace(/^\d+ câu · /, "") : `${loai === "giua-ki" ? "Nửa đầu chương trình" : "Cả năm học"} · ${moTa(loai)}`}</small></span>
+              <button key={loai} type="button" className={loai === "nhanh" && !dangDo ? "nut cam" : "nut"} disabled={!duCau(loai)} onClick={() => chonDe(loai)}>
+                <span><b>{tenDe(loai)}</b><small>{!duCau(loai) ? "Chưa đủ câu cho hình thức này" : loai === "nhanh" ? moTa(loai).replace(/^(tối đa )?\d+ câu · /, "") : `${loai === "giua-ki" ? "Nửa đầu chương trình" : "Cả năm học"} · ${moTa(loai)}`}</small></span>
                 <BieuTuong ten="toi" co={24} />
               </button>
             ))}
@@ -94,6 +112,8 @@ export function ChonDe() {
           <p className="dk-moi"><Sao co={22} />Bấm lần nào cũng ra đề mới, câu khác nhau.</p>
         </section>
 
+        <LoiVaoDeNhap lop={be.lop} />
+
         <section aria-labelledby="dk-bai" className="dk-theo-bai">
           <h2 id="dk-bai">Đề theo từng bài</h2>
           <div className="dk-cac-cd">
@@ -101,14 +121,14 @@ export function ChonDe() {
               <section key={c.ten} className="the-khoi gon dk-cd" aria-labelledby={`dk-cd-${i}`}>
                 <header>
                   <h3 id={`dk-cd-${i}`}>{c.ten}</h3>
-                  {loaiCoSan.includes("chu-de") && <button type="button" className="nut nho" aria-label={`Đề cả chủ đề ${c.ten}, ${moTa("chu-de")}`} onClick={() => chonDe("chu-de", c.ten)}>Đề cả chủ đề</button>}
+                  {loaiCoSan.includes("chu-de") && <button type="button" className="nut nho" aria-label={`Đề cả chủ đề ${c.ten}, ${moTa("chu-de")}`} disabled={!duCau("chu-de", c.ten)} onClick={() => chonDe("chu-de", c.ten)}>Đề cả chủ đề</button>}
                 </header>
                 <ul>
                   {c.bai.map((b, k) => { const tt = trangThaiBai(td, b.ma); return (
                     <li key={b.ma}>
-                      <button type="button" className="dk-bai" onClick={() => chonDe("bai", b.ma)}>
+                      <button type="button" className="dk-bai" disabled={!duCau("bai", b.ma)} onClick={() => chonDe("bai", b.ma)}>
                         <span className="dk-o"><Cay trangThai={tt} giong={k % 3} co={30} /></span>
-                        <span className="dk-chu"><b>{b.ten}</b><span className={tt === "moi" ? "an" : undefined}>{tt !== "moi" ? `${TEN_TRANG_THAI[tt]} · ` : ""}Làm đề bài này</span></span>
+                        <span className="dk-chu"><b>{b.ten}</b><span className={tt === "moi" ? "an" : undefined}>{tt !== "moi" ? `${TEN_TRANG_THAI[tt]} · ` : ""}{duCau("bai", b.ma) ? "Làm đề bài này" : "Chưa đủ câu cho hình thức này"}</span></span>
                         <BieuTuong ten="toi" co={22} />
                       </button>
                     </li>

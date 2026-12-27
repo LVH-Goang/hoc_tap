@@ -20,7 +20,7 @@ const VIEC: Record<string, string> = {
   "cap-tai-khoan": "Cấp tài khoản", "dat-lai-mat-khau": "Đặt lại mật khẩu", "bat-vip": "Bật VIP", "tat-vip": "Bỏ VIP",
   "khoa-tai-khoan": "Khoá tài khoản", "mo-khoa": "Mở khoá tài khoản", "xoa-tai-khoan": "Xoá tài khoản", "sua-ghi-chu": "Sửa ghi chú",
   "cap-goi": "Cấp gói", "cap-goi-bi-tu-choi": "Cấp gói, bị từ chối", "xu-ly-khoan": "Xử lý khoản tiền", "hoan-tien": "Hoàn tiền", "sua-goi": "Sửa gói học", "trao-thuong": "Trao thưởng tháng",
-  "duyet-bai": "Duyệt hoặc trả lại bài", "xu-ly-bao-cau": "Xem xong câu bị báo", "them-ma-xac-thuc": "Thêm điện thoại xác thực", "go-ma-xac-thuc": "Gỡ điện thoại xác thực", "dang-thong-bao": "Đăng thông báo", "go-thong-bao": "Gỡ thông báo", "dang-nhap-quan-tri": "Đăng nhập quản trị",
+  "duyet-bai": "Duyệt hoặc trả lại bài", "xu-ly-bao-cau": "Xem xong câu bị báo", "them-ma-xac-thuc": "Thêm điện thoại xác thực", "go-ma-xac-thuc": "Gỡ điện thoại xác thực", "dang-thong-bao": "Đăng thông báo", "go-thong-bao": "Gỡ thông báo", "dang-nhap-quan-tri": "Đăng nhập quản trị", "nhap-de": "Nhập đề", "xoa-de": "Xoá đề",
 };
 export const tenViec = (ma: string) => VIEC[ma] ?? ma;
 

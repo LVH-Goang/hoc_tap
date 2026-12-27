@@ -40,13 +40,14 @@ const chay = (ma: string, soTu: number, pha: (d: DuLieu) => void = () => {}) => 
 const loi = (ma: string, soTu: number, pha: (d: DuLieu) => void = () => {}) => chay(ma, soTu, pha).loi.map((x) => `${x.ma}: ${x.loi}`);
 
 describe("danh sách mã Tiếng Anh", () => {
-  it("đủ 50 mã: mỗi lớp 8 chủ đề và 2 bài ôn", () => {
-    expect(docB4().map((x) => x.ma)).toEqual([1, 2, 3, 4, 5].flatMap((l) => [...[1, 2, 3, 4, 5, 6, 7, 8].map((i) => `A${l}-0${i}`), `A${l}-O1`, `A${l}-O2`]));
+  // Ngày 26/12/2026 chủ dự án yêu cầu thêm bài: B4 nay có 12 chủ đề mỗi lớp (trước là 8)
+  it("đủ 70 mã: mỗi lớp 12 chủ đề và 2 bài ôn", () => {
+    expect(docB4().map((x) => x.ma)).toEqual([1, 2, 3, 4, 5].flatMap((l) => [...Array.from({ length: 12 }, (_, i) => `A${l}-${String(i + 1).padStart(2, "0")}`), `A${l}-O1`, `A${l}-O2`]));
   });
-  it("chưa soạn gì thì bảng vẫn đủ 50 dòng và mỗi mã đều bị kêu thiếu", () => {
+  it("chưa soạn gì thì bảng vẫn đủ 70 dòng và mỗi mã đều bị kêu thiếu", () => {
     const kq = kiemTraNoiDung([], docB4());
-    expect(kq.bang).toHaveLength(50);
-    expect(kq.loi.filter((x) => x.loi === "thiếu bài giảng")).toHaveLength(50);
+    expect(kq.bang).toHaveLength(70);
+    expect(kq.loi.filter((x) => x.loi === "thiếu bài giảng")).toHaveLength(70);
   });
 });
 

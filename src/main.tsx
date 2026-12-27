@@ -24,6 +24,7 @@ import { GiayKhen } from "./trang/GiayKhen";
 import { DanhSachTroChoi, MotTroChoi } from "./trang/TroChoi";
 import { GocHoc, MotCongCu } from "./trang/GocHoc";
 import { ChonDe, DauVao, LamDe } from "./trang/DeKiemTra";
+import { DanhSachDeNhap, LamDeNhap } from "./trang/DeNhapCuaBe";
 import { SoCauSai } from "./trang/SoCauSai";
 import { HoSoBe } from "./trang/HoSoBe";
 import { QuenMatKhau } from "./trang/QuenMatKhau";
@@ -51,6 +52,7 @@ import QuanTriThongBao from "./trang/QuanTriThongBao";
 import QuanTriNhatKy from "./trang/QuanTriNhatKy";
 import QuanTriMaXacThuc from "./trang/QuanTriMaXacThuc";
 import QuanTriCauBao from "./trang/QuanTriCauBao";
+import QuanTriNhapDe from "./trang/QuanTriNhapDe";
 import ThuongThang from "./trang/ThuongThang";
 import { BAT_THANH_TOAN, batKhoaBai } from "./luu-tru/bat-thanh-toan";
 import { TrangBaoCao, TrangBaoCau, TrangDuLieu, TrangPhieu, TrangPhuHuynh } from "./noi-phu-huynh";
@@ -76,7 +78,7 @@ const LA_CHANG_6 = (p: string) => p === "/goi" || p === "/don-hang" || p === "/t
 const TIEU_DE: Record<string, string> = {
   "/": "Chọn bé", "/be-moi": "Thêm bé", "/goc-cua-em": "Góc của em", "/ket-qua": "Kết quả", "/kiem-tra-dau-vao": "Kiểm tra đầu vào", "/so-cau-sai": "Sổ câu sai",
   "/gioi-thieu": "Giới thiệu", "/dang-ky": "Đăng ký", "/dang-nhap": "Đăng nhập", "/xac-minh": "Xác minh", "/quen-mat-khau": "Quên mật khẩu", "/dat-mat-khau": "Đặt mật khẩu",
-  "/dong-y": "Đồng ý", "/ho-so-be": "Hồ sơ bé", "/chuyen-tien-do": "Chuyển tiến độ", "/tai-khoan": "Tài khoản", "/goi": "Các gói học", "/don-hang": "Lịch sử đơn", "/quan-tri": "Quản trị", "/thuong-thang": "Thưởng tháng", "/quan-tri/don": "Đơn hàng và gói", "/quan-tri/noi-dung": "Duyệt nội dung", "/quan-tri/cau-bao": "Câu bị báo sai", "/quan-tri/ma-xac-thuc": "Mã xác thực", "/quan-tri/tai-khoan": "Tài khoản phụ huynh", "/quan-tri/bao-cao": "Báo cáo quản trị", "/quan-tri/thuong": "Chọn bé thưởng tháng",
+  "/dong-y": "Đồng ý", "/ho-so-be": "Hồ sơ bé", "/chuyen-tien-do": "Chuyển tiến độ", "/tai-khoan": "Tài khoản", "/goi": "Các gói học", "/don-hang": "Lịch sử đơn", "/quan-tri": "Quản trị", "/thuong-thang": "Thưởng tháng", "/quan-tri/don": "Đơn hàng và gói", "/quan-tri/noi-dung": "Duyệt nội dung", "/quan-tri/cau-bao": "Câu bị báo sai", "/quan-tri/nhap-de": "Nhập đề", "/quan-tri/ma-xac-thuc": "Mã xác thực", "/quan-tri/tai-khoan": "Tài khoản phụ huynh", "/quan-tri/bao-cao": "Báo cáo quản trị", "/quan-tri/thuong": "Chọn bé thưởng tháng",
 };
 
 const MAN_PHU_HUYNH = ["/gioi-thieu", "/dang-ky", "/dang-nhap", "/xac-minh", "/quen-mat-khau", "/dat-mat-khau", "/dong-y", "/ho-so-be", "/chuyen-tien-do", "/tai-khoan", "/phu-huynh", "/phu-huynh/bao-cao", "/phu-huynh/du-lieu", "/phu-huynh/phieu", "/phu-huynh/bao-cau"];
@@ -147,6 +149,7 @@ function CacTrang() {
         <Route path="/quan-tri/nhat-ky" element={<NguonThanhToan {...c6}><QuanTriNhatKy /></NguonThanhToan>} />
         <Route path="/quan-tri/ma-xac-thuc" element={<NguonThanhToan {...c6}><QuanTriMaXacThuc /></NguonThanhToan>} />
         <Route path="/quan-tri/cau-bao" element={<NguonThanhToan {...c6}><QuanTriCauBao /></NguonThanhToan>} />
+        <Route path="/quan-tri/nhap-de" element={<NguonThanhToan {...c6}><QuanTriNhapDe /></NguonThanhToan>} />
         <Route path="/quan-tri/noi-dung" element={<NguonThanhToan {...c6}><QuanTriNoiDung /></NguonThanhToan>} />
         <Route path="/quan-tri/tai-khoan" element={<NguonThanhToan {...c6}><QuanTriTaiKhoan /></NguonThanhToan>} />
         <Route path="/quan-tri/don" element={<NguonThanhToan {...c6}><QuanTriDonHang /></NguonThanhToan>} />
@@ -164,6 +167,8 @@ function CacTrang() {
         <Route path="/so-cau-sai" element={<SoCauSai />} />
         <Route path="/de-kiem-tra" element={<ChonDe />} />
         <Route path="/de-kiem-tra/lam" element={<LamDe />} />
+        <Route path="/de-kiem-tra/de-nhap" element={<DanhSachDeNhap />} />
+        <Route path="/de-kiem-tra/de-nhap/:id" element={<LamDeNhap />} />
         {CAC_MON.map((m) => <Route key={m} path={`/mon/${m}`} element={<VeVuon mon={m} />} />)}
         <Route path="/bai/:ma" element={<BaiGiang />} />
         <Route path="/bai/:ma/lam" element={<LamBai />} />

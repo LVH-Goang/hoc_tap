@@ -4,7 +4,7 @@ import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 import { BO_SINH } from "../src/toan";
 import { tienDoMoi } from "../src/luu-tru/kieu-luu";
-import { cauCong, docCaiDat, ghiKho, taoBe, timTran } from "./chung";
+import { cauCong, diToi, docCaiDat, ghiKho, taoBe, timTran } from "./chung";
 
 /** timTran chỉ xét trong <main>; hộp hỏi và cột mục của phụ huynh (từ 1000px) nằm ngoài nên xét thêm */
 const timHop = (page: Page) => page.evaluate(() => {
@@ -26,7 +26,10 @@ const timHop = (page: Page) => page.evaluate(() => {
 const uuid = (i: number) => `00000000-0000-4000-8000-${String(i).padStart(12, "0")}`;
 const tieuDe = (page: Page, ten: string) => page.getByRole("heading", { name: ten, level: 1 });
 const veGoc = async (page: Page) => {
-  await page.getByRole("navigation", { name: "Điều hướng" }).getByRole("link", { name: "Quay lại", exact: true }).click();
+  // Từ 1000px không còn "Quay lại": cột mục bên trái đưa về trang chính của góc phụ huynh
+  const rong = page.viewportSize()!.width >= 1000;
+  await (rong ? page.getByRole("navigation", { name: "Việc của phụ huynh" }).getByRole("link", { name: /Giao bài/ })
+    : page.getByRole("navigation", { name: "Điều hướng" }).getByRole("link", { name: "Quay lại", exact: true })).click();
   await expect(tieuDe(page, "Góc phụ huynh")).toBeVisible();
 };
 
@@ -62,8 +65,10 @@ for (const rong of [360, 768, 1280]) test(`màn phụ huynh không tràn ở ${r
   await page.goto("/vuon");
   await gieoDuLieu(page, (await docCaiDat(page))[0].beId);
 
+  // Màn chọn bé không còn nút "Phụ huynh": đi trong web, không tải lại, để giữ phiên trong bộ nhớ
   await page.goto("/");
-  await page.getByRole("link", { name: "Phụ huynh" }).click();
+  await expect(page.getByRole("heading", { name: "Ai vào vườn hôm nay?" })).toBeVisible();
+  await diToi(page, "/phu-huynh");
   await expect(cauCong(page)).resolves.toBe("dat"); await soat("cổng đặt PIN");
   await page.getByLabel("PIN mới (4 số)", { exact: true }).fill("1234"); await page.getByLabel("Nhập lại PIN", { exact: true }).fill("4321");
   await page.getByRole("button", { name: "Đặt PIN", exact: true }).click();

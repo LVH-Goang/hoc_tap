@@ -81,7 +81,7 @@ export function docB3(taiLieu = readFileSync("TAI_LIEU_WEB_HOC_TAP.md", "utf8"))
   });
 }
 
-/** Mọi mã Tiếng Anh ở B4: 8 chủ đề mỗi lớp trong bảng, rồi hai bài ôn O1, O2 (B4: "mỗi lớp có thêm một bài ôn sau 4 chủ đề") */
+/** Mọi mã Tiếng Anh ở B4: mọi chủ đề mỗi lớp trong bảng, rồi hai bài ôn O1, O2 (B4: "mỗi lớp có thêm một bài ôn sau 4 chủ đề") */
 export function docB4(taiLieu = readFileSync("TAI_LIEU_WEB_HOC_TAP.md", "utf8")): MaBai[] {
   const ds = [...mucTaiLieu(taiLieu, "B4").matchAll(/^\| *(A[1-5]-\d\d) *\| *([^|]+?) *\|/gm)].map((k) => ({ ma: k[1], ten: k[2] }));
   return [...new Set(ds.map((x) => x.ma[1]))].flatMap((l) => [

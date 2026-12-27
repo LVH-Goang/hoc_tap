@@ -18,8 +18,8 @@ export type LoaiDe = "chu-de" | "giua-ki" | "cuoi-ki" | "nhanh" | "bai" | "dau-v
 export const MON_DAU_VAO = ["toan", "tieng-viet"] as const satisfies readonly Mon[];
 const SO_CAU_LOP_DUOI = 4;
 export const MON_CO_DE = ["toan", "tieng-viet", "tieng-anh", "tu-nhien-xa-hoi", "khoa-hoc", "tin-hoc"] as const satisfies readonly Mon[];
-/** Ba môn đủ bài để ra thêm đề theo chủ đề, giữa kì, cuối kì. Ba môn còn lại chỉ có đề nhanh và đề theo bài cho tới khi soạn thêm bài. */
-export const MON_DE_DAY_DU: readonly Mon[] = ["toan", "tieng-viet", "tieng-anh"];
+/** Môn đủ bài để ra thêm đề theo chủ đề, giữa kì, cuối kì: cả sáu môn từ đợt thêm bài 26/12/2026 */
+export const MON_DE_DAY_DU: readonly Mon[] = MON_CO_DE;
 export const loaiDeCuaMon = (mon: Mon): LoaiDe[] => (MON_DE_DAY_DU.includes(mon) ? ["nhanh", "bai", "chu-de", "giua-ki", "cuoi-ki"] : ["nhanh", "bai"]);
 export type MonDe = (typeof MON_CO_DE)[number];
 
@@ -55,6 +55,8 @@ const sDe = z.object({
   mon: z.enum(MON_CO_DE),
   loai: z.enum(["chu-de", "giua-ki", "cuoi-ki", "nhanh", "bai", "dau-vao"]),
   chuDe: z.string().optional(),
+  /** bỏ trống là đề có cả hai hình thức */
+  hinhThuc: z.enum(["trac-nghiem", "tu-luan"]).optional(),
   cau: z.array(z.object({ maBai: z.string(), mucDo: sMucDo, mau: z.string(), hat: z.number() })).min(1),
   traLoi: z.array(z.union([z.string(), z.boolean(), z.array(z.string()), z.object({ gio: z.number(), phut: z.number() })]).nullable()),
   /** số giây bé nhìn từng câu */
@@ -91,6 +93,51 @@ function themTuLuan(cau: De["cau"], bai: string[], r: May, daCo: Set<string>) {
   }
 }
 
+export type HinhThuc = NonNullable<De["hinhThuc"]>;
+/** Trắc nghiệm là câu chỉ cần chọn, nối, sắp xếp. Tự luận là câu bé tự viết ra đáp số, chữ, câu hay lời giải. */
+const DANG_VIET = new Set<CauHoi["dang"]>(["dien-so", "dien-tu", "giai-toan", "viet-cau"]);
+const dungHinhThuc = (c: CauHoi, ht: HinhThuc) => DANG_VIET.has(c.dang) === (ht === "tu-luan");
+/** Ít câu hơn mức này thì không mở đề theo hình thức đó */
+export const SO_CAU_IT_NHAT = 5;
+/** Các câu đúng hình thức của một bài ở một mức, không trùng nhau */
+function cauTheoHinhThuc(maBai: string, mucDo: MucDo, ht: HinhThuc, r: May, can: number): De["cau"] {
+  const bo = NGUON[maBai], daCo = new Set<string>(), ra: De["cau"] = [];
+  const them = (hat: number, mau?: string) => {
+    const c = bo.sinhDe(hat, mucDo, mau);
+    if (c.mucDo !== mucDo || !dungHinhThuc(c, ht) || daCo.has(dauVet(c))) return;
+    daCo.add(dauVet(c)); ra.push({ maBai, mucDo, mau: c.mau, hat });
+  };
+  if (bo.hatCo) for (const hat of r.xao(bo.hatCo(mucDo))) them(hat);
+  else {
+    // Một mẫu có thể ra cả câu chọn lẫn câu điền tuỳ hạt, nên thử mọi mẫu rồi lọc theo từng câu
+    const cacMau = Object.keys(bo.mau[mucDo]);
+    for (let k = 0; k < cacMau.length * Math.max(can, 8) * 2 && ra.length < can; k++) them(r.so(1, 900_000), cacMau[k % cacMau.length]);
+  }
+  return ra.slice(0, can);
+}
+/** Đề một hình thức: chia đều bài, giữ tỉ lệ dễ, vừa, khó khi còn câu; hết câu mức đó thì lấy mức khác */
+function cauMotHinhThuc(bai: string[], muc: MucDo[], ht: HinhThuc, r: May): De["cau"] {
+  const kho = new Map(bai.map((maBai) => [maBai, ([1, 2, 3] as const).map((m) => cauTheoHinhThuc(maBai, m, ht, r, muc.length))]));
+  const thu: string[] = [], ra: De["cau"] = [], daCo = new Set<string>();
+  /** Lấy câu kế tiếp chưa có trong đề: hai mức hay hai bài có thể ra cùng một câu */
+  const lay = (ds: De["cau"]) => { while (ds.length) { const c = ds.shift()!, vet = dauVet(dungCau(c)); if (!daCo.has(vet)) { daCo.add(vet); return c; } } };
+  while (thu.length < muc.length) thu.push(...r.xao(bai));
+  muc.forEach((mucDo, i) => {
+    const ds = [...thu.slice(i), ...bai];
+    for (const m of [mucDo, 2, 1, 3] as const) for (const ma of ds) {
+      const c = lay(kho.get(ma)![m - 1]);
+      if (c) { ra.push(c); return; }
+    }
+  });
+  return ra;
+}
+/** Các bài này có đủ câu để ra một đề theo hình thức đó không */
+export function coHinhThuc(bai: string[], ht: HinhThuc): boolean {
+  const r = new May("co-hinh-thuc", 1_000_000);
+  let n = 0;
+  return bai.some((ma) => ([1, 2, 3] as const).some((m) => (n += cauTheoHinhThuc(ma, m, ht, r, SO_CAU_IT_NHAT).length) >= SO_CAU_IT_NHAT));
+}
+
 /** Mỗi bài một câu, theo thứ tự chương trình; ít bài hơn số câu thì quay lại từ đầu. Câu mức vừa, trả lời nhanh: bỏ tự luận, bỏ câu phải đọc bài dài khi bài đó còn câu khác. */
 function cauDauVao(bai: string[], n: number, hat: number, r: May): De["cau"] {
   const daCo = new Set<string>();
@@ -112,10 +159,12 @@ export function baiHongCuaDe(d: De): string[] {
   return [...sai].sort((a, b) => Number(a[1]) - Number(b[1]) || a.localeCompare(b));
 }
 
-export function taoDe(lop: Lop, mon: MonDe, loai: LoaiDe, hat: number, tinhGio: boolean, chuDe?: string): De {
+export function taoDe(lop: Lop, mon: MonDe, loai: LoaiDe, hat: number, tinhGio: boolean, chuDe?: string, hinhThuc?: HinhThuc): De {
   const bai = baiCuaDe(lop, mon, loai, chuDe);
   if (!bai.length) throw new Error("Không có bài nào cho đề này");
-  const n = soCauDe(lop, loai), r = new May(`de:${hat}`, 1_000_000);
+  // Môn soạn sẵn mà chủ đề còn ít câu thì ra đề ngắn hơn, không lặp câu
+  const coSan = bai.every((ma) => NGUON[ma].hatCo) ? bai.reduce((t, ma) => t + NGUON[ma].hatCo!().length, 0) : Infinity;
+  const n = loai === "dau-vao" ? soCauDe(lop, loai) : Math.min(soCauDe(lop, loai), coSan), r = new May(`de:${hat}`, 1_000_000);
   if (loai === "dau-vao") return { id: maMoi(), lop, mon, loai, cau: cauDauVao(bai, n, hat, r), traLoi: Array(n).fill(null), giay: Array(n).fill(0), viTri: 0, tinhGio: false, daNop: false };
   // Khoảng 40% dễ, 40% vừa, 20% khó; xếp từ dễ đến khó
   const de = Math.round(n * 0.4), kho = Math.round(n * 0.2);
@@ -123,6 +172,12 @@ export function taoDe(lop: Lop, mon: MonDe, loai: LoaiDe, hat: number, tinhGio: 
   // Chia đều các bài: hết một vòng mới lặp lại bài
   const thu: string[] = [];
   while (thu.length < n) thu.push(...r.xao(bai));
+  if (hinhThuc) {
+    const cau = cauMotHinhThuc(bai, muc, hinhThuc, r);
+    if (!cau.length) throw new Error("Không có câu nào đúng hình thức này");
+    cau.sort((a, b) => a.mucDo - b.mucDo);
+    return { id: maMoi(), lop, mon, loai, chuDe, hinhThuc, cau, traLoi: cau.map(() => null), giay: cau.map(() => 0), viTri: 0, tinhGio, daNop: false };
+  }
   const daCo = new Set<string>();
   let h = hat;
   const cau = muc.map((mucDo, i) => {

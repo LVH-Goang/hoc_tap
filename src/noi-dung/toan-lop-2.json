@@ -89,5 +89,124 @@
       { "tieuDe": "Ghi vào bảng", "chu": "Mỗi loại một hàng. Bên cạnh là số vừa đếm.\nNhìn bảng, con thấy ngay cam được chọn nhiều nhất.", "hinh": { "loai": "bang", "cot": ["Loại quả", "Số bạn"], "hang": [["Cam", "3"], ["Táo", "2"], ["Ổi", "1"]] } },
       { "tieuDe": "Đếm theo khung hình", "chu": "Mỗi khung vẽ số quả táo của một bạn. Khung trên có 4 quả, khung dưới có 6 quả.\nCon ghi đúng số cạnh đúng tên bạn nhé.", "hinh": { "loai": "dem-vat", "vat": "tao", "nhom": [4, 6] } },
       { "tieuDe": "Kiểm tra lại", "chu": "Cộng các số trong bảng: 3 + 2 + 1 = 6.\nLan đã hỏi 6 bạn, vậy bảng ghi đủ.\nNếu hai số khác nhau thì con đếm lại." }
-    ] }
+    ] },
+  {
+    "ma": "T2-13",
+    "lop": 2,
+    "mon": "Toán",
+    "chuDe": "Số và cộng, trừ",
+    "ten": "Số hạng, tổng, số bị trừ, số trừ, hiệu",
+    "mucTieu": [
+      "Gọi đúng tên các số trong phép cộng, phép trừ",
+      "Tính tổng, tính hiệu"
+    ],
+    "baiTruoc": [
+      "T2-03"
+    ],
+    "trangThai": "cho-duyet",
+    "baiGiang": [
+      {
+        "tieuDe": "Phép cộng",
+        "chu": "35 + 24 = 59\n35 và 24 là số hạng.\n59 là tổng."
+      },
+      {
+        "tieuDe": "Phép trừ",
+        "chu": "68 − 25 = 43\n68 là số bị trừ.\n25 là số trừ.\n43 là hiệu."
+      },
+      {
+        "tieuDe": "Tính tổng",
+        "chu": "Tổng của 46 và 17 là kết quả của phép cộng.\n46 + 17 = 63. Tổng là 63."
+      },
+      {
+        "tieuDe": "Tính hiệu",
+        "chu": "Số bị trừ là 82, số trừ là 35.\n82 − 35 = 47. Hiệu là 47."
+      }
+    ]
+  },
+  {
+    "ma": "T2-14",
+    "lop": 2,
+    "mon": "Toán",
+    "chuDe": "Số và cộng, trừ",
+    "ten": "Tính nhẩm số tròn chục, tròn trăm",
+    "mucTieu": [
+      "Cộng, trừ nhẩm số tròn chục, tròn trăm trong phạm vi 1000"
+    ],
+    "baiTruoc": [
+      "T2-01",
+      "T2-03"
+    ],
+    "trangThai": "cho-duyet",
+    "baiGiang": [
+      {
+        "tieuDe": "Nhẩm theo trăm",
+        "chu": "300 + 500 = ?\n3 trăm + 5 trăm = 8 trăm.\nVậy 300 + 500 = 800.",
+        "hinh": {
+          "loai": "khoi-so",
+          "tram": 3,
+          "chuc": 0,
+          "donVi": 0
+        }
+      },
+      {
+        "tieuDe": "Nhẩm theo chục",
+        "chu": "80 + 50 = ?\n8 chục + 5 chục = 13 chục.\nVậy 80 + 50 = 130."
+      },
+      {
+        "tieuDe": "Trừ cũng vậy",
+        "chu": "130 − 50 = ?\n13 chục − 5 chục = 8 chục.\nVậy 130 − 50 = 80."
+      },
+      {
+        "tieuDe": "Số có ba chữ số",
+        "chu": "460 + 120 = ?\n46 chục + 12 chục = 58 chục.\nVậy 460 + 120 = 580."
+      }
+    ]
+  },
+  {
+    "ma": "T2-15",
+    "lop": 2,
+    "mon": "Toán",
+    "chuDe": "Số và cộng, trừ",
+    "ten": "Đếm thêm 2, 5, 10",
+    "mucTieu": [
+      "Đếm thêm 2, 5, 10",
+      "Tìm số còn thiếu trong dãy"
+    ],
+    "baiTruoc": [
+      "T2-01"
+    ],
+    "trangThai": "cho-duyet",
+    "baiGiang": [
+      {
+        "tieuDe": "Đếm thêm 2",
+        "chu": "2, 4, 6, 8, 10\nSố sau hơn số trước 2.",
+        "hinh": {
+          "loai": "tia-so",
+          "tu": 0,
+          "buoc": 2,
+          "soVach": 6,
+          "danhDau": -1
+        }
+      },
+      {
+        "tieuDe": "Đếm thêm 5",
+        "chu": "5, 10, 15, 20, 25\nSố sau hơn số trước 5.",
+        "hinh": {
+          "loai": "tia-so",
+          "tu": 0,
+          "buoc": 5,
+          "soVach": 6,
+          "danhDau": -1
+        }
+      },
+      {
+        "tieuDe": "Đếm thêm 10",
+        "chu": "320, 330, 340, 350\nChữ số hàng chục tăng dần, chữ số hàng đơn vị giữ nguyên."
+      },
+      {
+        "tieuDe": "Tìm số còn thiếu",
+        "chu": "45, 50, ?, 60\nDãy đếm thêm 5, nên số còn thiếu là 50 + 5 = 55."
+      }
+    ]
+  }
 ]

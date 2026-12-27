@@ -9,9 +9,11 @@ import { LOP_3 } from "./lop-3";
 import { LOP_4 } from "./lop-4";
 import { LOP_5 } from "./lop-5";
 import { PHAM_VI } from "./pham-vi";
+import { MO_RONG_123 } from "./mo-rong-123";
+import { MO_RONG_45 } from "./mo-rong-45";
 
 /** mã bài → tên mẫu → cách giải riêng */
-export const LOI_GIAI: Record<string, LoiGiai> = { ...LOP_1, ...LOP_2, ...LOP_3, ...LOP_4, ...LOP_5 };
+export const LOI_GIAI: Record<string, LoiGiai> = { ...LOP_1, ...LOP_2, ...LOP_3, ...LOP_4, ...LOP_5, ...MO_RONG_123, ...MO_RONG_45 };
 
 const thongBao = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const trung = (ds: readonly unknown[]) => new Set(ds).size !== ds.length;
@@ -237,7 +239,8 @@ function kiemDonVi(c: CauHoi): string[] {
     if (dv !== goc + bac) loi.push(`đơn vị “${dv}” không hợp câu hỏi “${hoi}”`);
   }
   // đếm người, cây, quyển thì không thể ra nửa
-  if (!nguyen(v) && !laDonViDo(dv)) loi.push(`${dapAn} ${dv} không phải số nguyên`);
+  const chiaNhoDuoc = c.maBai === "T4-20" && (dv === "cái bánh" || (dv === "thanh" && /sô-cô-la/.test(c.de)));
+  if (!nguyen(v) && !laDonViDo(dv) && !chiaNhoDuoc) loi.push(`${dapAn} ${dv} không phải số nguyên`);
   return loi;
 }
 

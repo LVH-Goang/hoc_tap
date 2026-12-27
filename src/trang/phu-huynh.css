@@ -210,3 +210,31 @@ nav.dau-ph.dau-ph.dau-ph { max-width: none; padding: 10px max(var(--ngang), calc
 .phu-huynh .khung-ph p > a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
 /* Điện thoại: "Không đặt" chiếm trọn hàng dưới để chữ không gãy đôi */
 @media (max-width: 639px) { .ph-so-ngay.nhom-chon > :last-child { grid-column: 1 / -1; } }
+
+/* Cổng mã PIN, đăng nhập, đăng ký ở màn rộng: không có thanh đầu trang, lối quay ra nằm trong thẻ */
+.ph-vao .ph-cong-ve { display: none; }
+@media (min-width: 900px) {
+  nav.dau-ph.dau-ph:has(+ main.ph-vao) { display: none; }
+  .ph-vao .ph-cong-ve { display: flex; align-items: center; justify-content: center; }
+}
+
+/* Có cột mục thì không cần thanh đầu trang: lối về vườn nằm đầu cột */
+@media (min-width: 1000px) {
+  nav.dau-ph.dau-ph:has(+ .ph-khung) { display: none; }
+  .ph-khung .ph-muc { top: 24px; max-height: calc(100dvh - 40px); }
+  .ph-muc a.ph-ve { flex: none; justify-content: center; min-height: 50px; margin-bottom: 10px; border: 1px solid var(--vien); font-weight: 700; color: var(--la); }
+}
+/* Lối quay ra ở cuối form: chữ nhỏ canh giữa, không tranh chỗ với nút chính */
+@media (min-width: 900px) {
+  .phu-huynh.ph-vao .nut.ph-cong-ve { justify-self: center; align-self: center; width: auto; min-height: 44px; margin: 0; padding: 0 16px; background: none; border: 0; box-shadow: none; font-weight: 500; text-decoration: underline; text-underline-offset: 6px; }
+  /* Đăng nhập, đăng ký: nằm cùng ô lưới với phần trắng, sát đáy, ngay dưới form */
+  .phu-huynh.ph-vao > .nut.ph-cong-ve { grid-area: 1 / 2 / 3 / 3; align-self: end; z-index: 1; margin-bottom: 14px; }
+  .phu-huynh.ph-vao:has(> .nut.ph-cong-ve) > .khung-ph { padding-bottom: 72px; }
+}
+
+/* Màn hẹp: không còn khung đầu trang (tên web, viền, nền). Chỉ giữ lối quay lại, là một dòng chữ nhỏ ở cuối màn. */
+@media screen and (max-width: 999px) {
+  :root nav.dau-ph.dau-ph.dau-ph:has(+ :is(.ph-khung, main.phu-huynh)) { order: 1; justify-content: center; margin: 0; padding: 0 var(--ngang) 24px; background: none; border: 0; box-shadow: none; }
+  :root nav.dau-ph:has(+ :is(.ph-khung, main.phu-huynh)) > .ten-web { display: none; }
+  :root nav.dau-ph:has(+ :is(.ph-khung, main.phu-huynh)) > .ve-truoc { margin: 0; background: none; border: 0; box-shadow: none; font-weight: 500; text-decoration: underline; text-underline-offset: 6px; }
+}

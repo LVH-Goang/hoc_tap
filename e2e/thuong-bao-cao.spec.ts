@@ -1,5 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
-import { datPinLanDau, diToi, moCong, taoBe, timTran } from "./chung";
+import { datPinLanDau, diToi, moCong, moDanhMuc, taoBe, timTran } from "./chung";
 
 /** Báo cáo quản trị, thưởng tháng (quản trị và phụ huynh), giấy khen tháng. Bản giả lập, không mạng. */
 const RONG = [360, 390, 768, 1280];
@@ -26,7 +26,7 @@ test("phụ huynh cho bé tham gia, quản trị trao thưởng, phụ huynh th�
   await expect(o).not.toBeChecked(); await o.check();
   await expect(page.getByText("Nhiều bé cùng tên Mèo Con")).toBeVisible();
   const ma = await page.locator(".th-ma").textContent(); expect(ma).toMatch(/^\d{4}$/);
-  await vaoQuanTri(page); await page.getByRole("link", { name: "Thưởng tháng", exact: true }).click();
+  await vaoQuanTri(page); await moDanhMuc(page); await page.getByRole("link", { name: "Thưởng tháng", exact: true }).click();
   await page.getByRole("button", { name: `Trao thưởng cho Mèo Con ${ma}` }).click();
   const hop = page.getByRole("dialog"); await expect(hop).toContainText("phu-huynh@mau.local");
   await hop.getByRole("button", { name: "Trao thưởng" }).click();
@@ -51,6 +51,8 @@ test("tháng này chưa hết: xem được, không có nút trao", async ({ pag
 
 test("giáo viên không vào được Báo cáo và Thưởng tháng", async ({ page }) => {
   await vaoQuanTri(page, "giao-vien@mau.local");
+  await moDanhMuc(page); // mục ẩn sau nút ba gạch: không mở thì "không thấy link" là đúng vô nghĩa
+  await expect(page.getByRole("link", { name: "Câu bị báo", exact: true })).toBeVisible();
   for (const ten of ["Báo cáo", "Thưởng tháng"]) await expect(page.getByRole("link", { name: ten, exact: true })).toHaveCount(0);
   for (const d of ["bao-cao", "thuong"]) { await diToi(page, `/quan-tri/${d}`); await expect(page).toHaveURL(/\/quan-tri\/noi-dung$/); }
 });

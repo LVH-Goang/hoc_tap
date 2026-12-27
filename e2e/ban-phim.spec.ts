@@ -44,6 +44,7 @@ for (const [lop, ma] of [[2, "T2-03"], [3, "T3-04"], [4, "T4-07"], [1, "T1-08"]]
   await page.goto("/be-moi");
   await tabToi(page, 'input[name="lop"]'); await page.keyboard.press("Space"); for (let i = 1; i < lop; i++) await page.keyboard.press("ArrowRight");
   await bam(page, ".be-moi button.chinh"); await page.waitForURL(/vuon/);
+  await expect(page.locator("button.luong").first()).toBeVisible(); // địa chỉ đổi trước khi vườn vẽ xong: đếm ngay thì ra 0, không luống nào được mở
   for (let n = await page.locator("button.luong").count(); n > 0; n--) await bam(page, 'button.luong[aria-expanded="false"]'); // mở hết các luống ở Vườn
   await bam(page, `a[href$="/bai/${ma}"]`); await bam(page, ".chan .phu");
   for (let i = 0; i < 10; i++) {
@@ -68,6 +69,7 @@ async function phimToi(page: Page, dich: Locator) {
 
 test("chỉ bằng phím: từ Vườn vào một bài, trả lời một câu, về Vườn, vào một trò chơi và qua màn mở", async ({ page }) => {
   await taoBe(page, 3);
+  await expect(page.locator("button.luong").first()).toBeVisible();
   for (let n = await page.locator("button.luong").count(); n > 0; n--) await bam(page, 'button.luong[aria-expanded="false"]');
   await phimToi(page, page.getByRole("link", { name: new RegExp(`^${BAI["T3-04"].ten}`) }));
   await phimToi(page, page.getByRole("link", { name: "Làm bài luôn" }));

@@ -103,5 +103,141 @@
       { "tieuDe": "Tìm một phần trước", "chu": "3 túi gạo như nhau nặng 15 kg. 5 túi như thế nặng bao nhiêu?\nBước 1, một túi nặng: 15 : 3 = 5 (kg).\nBước 2, năm túi nặng: 5 × 5 = 25 (kg).", "hinh": { "loai": "so-do", "dong": [{ "ten": "3 túi", "phan": 3 }, { "ten": "5 túi", "phan": 5 }], "ghi": "3 túi nặng 15 kg" } },
       { "tieuDe": "Tiền trả lại", "chu": "Mua 3 quyển vở, mỗi quyển 6 000 đồng, đưa 20 000 đồng.\nBước 1, tiền vở: 6 000 × 3 = 18 000 (đồng).\nBước 2, trả lại: 20 000 − 18 000 = 2 000 (đồng)." },
       { "tieuDe": "Con tự hỏi mình", "chu": "Muốn trả lời câu hỏi thì cần biết gì trước?\nTính số đó ở bước 1, rồi mới trả lời ở bước 2." }
-    ] }
+    ] },
+  {
+    "ma": "T3-15",
+    "lop": 3,
+    "mon": "Toán",
+    "chuDe": "Nhân và chia",
+    "ten": "Tìm thành phần chưa biết",
+    "mucTieu": [
+      "Tìm số hạng, số bị trừ, số trừ chưa biết",
+      "Tìm thừa số, số bị chia, số chia chưa biết"
+    ],
+    "baiTruoc": [
+      "T3-04"
+    ],
+    "trangThai": "cho-duyet",
+    "baiGiang": [
+      {
+        "tieuDe": "Tìm số hạng",
+        "chu": "? + 25 = 80\nLấy tổng trừ đi số hạng kia: 80 − 25 = 55."
+      },
+      {
+        "tieuDe": "Tìm số bị trừ, số trừ",
+        "chu": "? − 30 = 45. Số bị trừ: 45 + 30 = 75.\n90 − ? = 52. Số trừ: 90 − 52 = 38."
+      },
+      {
+        "tieuDe": "Tìm thừa số",
+        "chu": "? × 4 = 28\nLấy tích chia cho thừa số kia: 28 : 4 = 7."
+      },
+      {
+        "tieuDe": "Tìm số bị chia, số chia",
+        "chu": "? : 5 = 6. Số bị chia: 6 × 5 = 30.\n42 : ? = 7. Số chia: 42 : 7 = 6."
+      },
+      {
+        "tieuDe": "Thử lại",
+        "chu": "Thay số vừa tìm vào dấu ? rồi tính.\n55 + 25 = 80, đúng với đề."
+      }
+    ]
+  },
+  {
+    "ma": "T3-16",
+    "lop": 3,
+    "mon": "Toán",
+    "chuDe": "Nhân và chia",
+    "ten": "Gấp lên, giảm đi một số lần",
+    "mucTieu": [
+      "Gấp một số lên, giảm một số đi một số lần",
+      "Tìm số lớn gấp mấy lần số bé"
+    ],
+    "baiTruoc": [
+      "T3-04"
+    ],
+    "trangThai": "cho-duyet",
+    "baiGiang": [
+      {
+        "tieuDe": "Gấp lên",
+        "chu": "Đoạn AB dài 3 cm, đoạn CD dài gấp 4 lần.\nĐoạn CD dài: 3 × 4 = 12 (cm).",
+        "hinh": {
+          "loai": "so-do",
+          "dong": [
+            {
+              "ten": "Đoạn AB",
+              "phan": 1
+            },
+            {
+              "ten": "Đoạn CD",
+              "phan": 4
+            }
+          ],
+          "ghi": "Đoạn AB dài 3 cm"
+        }
+      },
+      {
+        "tieuDe": "Giảm đi",
+        "chu": "Giảm 24 quả đi 4 lần.\n24 : 4 = 6 (quả)."
+      },
+      {
+        "tieuDe": "Gấp mấy lần",
+        "chu": "Số 35 gấp mấy lần số 7?\nLấy số lớn chia cho số bé: 35 : 7 = 5 (lần)."
+      },
+      {
+        "tieuDe": "Đừng nhầm",
+        "chu": "Gấp 6 lên 3 lần: 6 × 3 = 18.\nThêm 3 vào 6: 6 + 3 = 9."
+      }
+    ]
+  },
+  {
+    "ma": "T3-17",
+    "lop": 3,
+    "mon": "Toán",
+    "chuDe": "Hình học và đo lường",
+    "ten": "Xem đồng hồ và tiền Việt Nam",
+    "mucTieu": [
+      "Xem đồng hồ đến từng phút",
+      "Cộng, trừ tiền trong phạm vi 100 000 đồng"
+    ],
+    "baiTruoc": [
+      "T2-09",
+      "T3-03"
+    ],
+    "trangThai": "cho-duyet",
+    "baiGiang": [
+      {
+        "tieuDe": "Giờ và phút",
+        "chu": "Kim ngắn chỉ giờ, kim dài chỉ phút.\nMỗi vạch nhỏ là 1 phút.\nĐồng hồ chỉ 8 giờ 23 phút.",
+        "hinh": {
+          "loai": "dong-ho",
+          "gio": 8,
+          "phut": 23
+        }
+      },
+      {
+        "tieuDe": "Giờ kém",
+        "chu": "7 giờ 50 phút còn 10 phút nữa là 8 giờ.\nTa còn đọc là 8 giờ kém 10 phút.",
+        "hinh": {
+          "loai": "dong-ho",
+          "gio": 7,
+          "phut": 50
+        }
+      },
+      {
+        "tieuDe": "Đếm tiền",
+        "chu": "Cộng số tiền ghi trên các tờ.\n20 000 + 10 000 + 5 000 = 35 000 (đồng).",
+        "hinh": {
+          "loai": "tien",
+          "to": [
+            20000,
+            10000,
+            5000
+          ]
+        }
+      },
+      {
+        "tieuDe": "Tiền trả lại",
+        "chu": "Mua hộp bút màu giá 25 000 đồng, đưa 50 000 đồng.\nTrả lại: 50 000 − 25 000 = 25 000 (đồng)."
+      }
+    ]
+  }
 ]

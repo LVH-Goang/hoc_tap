@@ -44,6 +44,8 @@ const nhoNhan: Luat = ({ phep }) => phep.filter((p) => p.p === "×" && haiSoTuNh
 const khongNho: Luat = (x) => nho(0, 0)({ ...x, phep: x.phep.filter((p) => [p.a, p.b, p.kq].some((s) => lon(s, 10))) });
 const chiPhep = (...ds: Phep["p"][]): Luat => ({ phep }) => phep.filter((p) => !ds.includes(p.p)).map((p) => `${ghi(p)} không thuộc bài này`);
 const soBuoc = (a: number, b: number): Luat => ({ buoc }) => (buoc < a || buoc > b ? [`giải hết ${buoc} bước tính, cho phép ${a === b ? a : `${a} đến ${b}`}`] : []);
+/** Số bước của MỘT ý: câu nối, câu xếp gồm nhiều ý độc lập nên không cộng dồn */
+const soBuocMotY = (a: number, b: number): Luat => (x) => (x.d.dang === "noi" || x.d.dang === "sap-xep" ? [] : soBuoc(a, b)(x));
 /** Phép nhân, chia nằm trong bảng của các số `bang`, số kia từ 1 đến 10 */
 const trongBang = (...bang: number[]): Luat => ({ phep }) => phep.filter((p) => p.p === "×" || p.p === ":").flatMap((p) => {
   const [a, b] = [p.p === ":" ? p.kq : p.a, p.b].map((x) => (nguyen(x) ? Number(x.t) : 0));
@@ -67,6 +69,17 @@ const L1: Luat[] = [soTuNhien, chiPhep("+", "−"), khongNho];
 const L2: Luat[] = [den(1000), soTuNhien, trongBang(2, 5), nho(0, 1), chiaHet];
 const L3: Luat[] = [den(100000), soTuNhien, nhanChia(10), chiaHet];
 const L4: Luat[] = [den(999999999), soTuNhien, chiaHet];
+
+/** Cộng trừ số tròn chục, tròn trăm: mỗi số hạng tròn chục; chemChuc cho phép đếm theo số chục (1 đến 9) */
+const tronChuc = (chemChuc: boolean): Luat => ({ phep }) => phep.filter((p) => [p.a, p.b].some((x) => !nguyen(x) || (x.t % 10n !== 0n && !(chemChuc && x.t <= 9n)))).map((p) => `${ghi(p)} không phải số tròn chục`);
+/** Bảng nhân, bảng chia 2 đến 9 của lớp 3: một thừa số (số chia hoặc thương) từ 2 đến 9, số kia từ 1 đến 10 */
+const bangCuuChuong: Luat = ({ phep }) => phep.filter((p) => p.p === "×" || p.p === ":").flatMap((p) => {
+  const [a, b] = [p.p === ":" ? p.kq : p.a, p.b].map((x) => (nguyen(x) ? Number(x.t) : 0));
+  const hop = (x: number, y: number) => x >= 2 && x <= 9 && y >= 1 && y <= 10;
+  return hop(a, b) || hop(b, a) ? [] : [`${ghi(p)} nằm ngoài bảng nhân chia 2 đến 9`];
+});
+/** Mỗi phép nhân có một thừa số, mỗi phép chia có số chia thuộc danh sách */
+const nhanVoi = (...ds: string[]): Luat => ({ phep }) => phep.filter((p) => (p.p === "×" && !ds.includes(viet(p.a)) && !ds.includes(viet(p.b))) || (p.p === ":" && !ds.includes(viet(p.b)))).map((p) => `${ghi(p)} không phải nhân, chia nhẩm của bài này`);
 
 /**
  * Luật từng bài theo mục B1. Luật chung của lớp (L1 đến L4) suy ra từ các bài tính của lớp đó:
@@ -122,6 +135,19 @@ export const PHAM_VI: Record<string, Luat[]> = {
   "T3-12": [den(1000), ...L3],
   "T3-13": [...L3, soBuoc(1, 2)],
 
+  // Mục B2b, đợt 26/12/2026
+  "T1-10": [den(10), ...L1],
+  "T1-11": [den(90), ...L1, tronChuc(true)],
+  "T1-12": [den(100), ...L1],
+  "T2-13": [den(100), ...L2, chiPhep("+", "−")],
+  "T2-14": [...L2, chiPhep("+", "−"), tronChuc(false)],
+  // đếm thêm không phải đặt tính nên không xét lượt nhớ; bước đếm 2, 5, 10 được xét trong lời giải
+  "T2-15": [den(1000), soTuNhien, chiPhep("+", "−")],
+  // lớp 3: cộng trừ nhớ không quá hai lượt và không liên tiếp, như T3-03
+  "T3-15": [den(1000), soTuNhien, chiaHet, bangCuuChuong, nho(0, 2, true), soBuocMotY(0, 1)],
+  "T3-16": [...L3, den(1000), chiPhep("×", ":"), nhanChia(9), soBuocMotY(0, 1)],
+  "T3-17": [...L3, chiPhep("+", "−"), donVi("đồng", "phút", "giờ"), soBuoc(0, 2)],
+
   "T3-14": [...L3, donVi("cm"), chiPhep("×", ":", "−"), soBuoc(0, 1)],
 
   "T4-01": L4,
@@ -152,6 +178,14 @@ export const PHAM_VI: Record<string, Luat[]> = {
   // câu nối tìm một phần rồi nhân cho từng vế
   "T4-16": [...L4, nhanChia(99), chiPhep("×", ":"), (x) => (x.d.dang === "noi" ? [] : soBuoc(0, 2)(x))],
   "T4-17": [den(100), ...L4, chiPhep("+", "−")],
+
+  "T4-18": [...L4, chiPhep("×", ":"), nhanVoi("10", "100", "1000")],
+  "T4-19": [...L4, chiPhep("+", "−")],
+  // thương là phân số nên không đòi chia hết
+  "T4-20": [den(1000), chiPhep(":")],
+  "T5-19": [thapPhan(3), nhanVoi("{1/10}", "{1/100}", "{1/1000}", "10", "100", "1000"), soBuocMotY(0, 3)],
+  "T5-20": [thapPhan(3), chiPhep("+", "−"), donVi("mm", "cm", "dm", "m", "km", "g", "kg", "yến", "tạ", "tấn")],
+  "T5-21": [den(10000), thapPhan(3), soBuocMotY(0, 1)],
 
   // mẫu chung là tích hai mẫu, giữ tích không quá 100
   "T5-01": [({ d }) => { const m = phanSoTrong(d.de).map((x) => x[1]); return m.length === 2 && m[0] * m[1] > 100 ? [`mẫu chung ${m[0] * m[1]} quá lớn`] : []; }],

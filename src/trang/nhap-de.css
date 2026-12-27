@@ -1,0 +1,40 @@
+/* Nhập đề (quản trị): một cột, ba bước rồi tới danh sách đã lưu */
+.tt-qt-noi:has(> .nd) { grid-template-columns: minmax(0, 1fr); }
+.nd { display: grid; grid-template-columns: minmax(0, 1fr); gap: clamp(14px, 1.4vw, 22px); }
+.nd-khoi { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; align-content: start; }
+.nd-khoi summary { min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; cursor: pointer; font-weight: 600; color: var(--la); }
+.nd-nut { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.nd-nut p { min-width: 0; overflow-wrap: anywhere; color: var(--chu-phu); }
+.nd-ma { max-height: 360px; overflow: auto; margin: 0; padding: 14px 16px; border-radius: 10px; background: #F6F8FB; font-size: 14px; line-height: 1.6; }
+.nd-giai { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 18px 32px; padding-top: 8px; }
+.nd-giai h3 { font-size: 16px; }
+.nd-giai dl { display: grid; gap: 8px; margin: 8px 0 0; }
+.nd-giai dl > div { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
+.nd-giai dd { margin: 0; font-size: 16px; overflow-wrap: anywhere; }
+.nd-giai code { font-size: 15px; font-weight: 700; }
+.nd-nhan { font-weight: 600; }
+.nd-van { width: 100%; min-height: 220px; padding: 12px 14px; resize: vertical; border: 1.5px solid var(--vien-dam); border-radius: 10px; background: #fff; color: inherit; font: 15px/1.6 ui-monospace, Consolas, monospace; }
+.nd-loi { display: grid; gap: 8px; padding: 14px 16px; border: 1.5px solid var(--do); border-radius: 10px; }
+.nd-loi > p { color: var(--do); }
+.nd-loi ul { max-height: 260px; overflow-y: auto; padding-left: 1.2em; list-style: disc; overflow-wrap: anywhere; }
+.nd-de { border: 1px solid #DFE5EE; border-radius: 10px; padding: 4px 14px; }
+.nd-de summary { color: inherit; }
+.nd-de summary b { min-width: 0; overflow-wrap: anywhere; }
+.nd-de ol { display: grid; gap: 14px; margin: 8px 0 12px; padding-left: 1.6em; list-style: decimal; }
+.nd-de li { overflow-wrap: anywhere; }
+.nd-dang { display: inline-block; margin-right: 8px; padding: 0 10px; border-radius: 12px; background: var(--vang); font-size: 14px; font-weight: 600; }
+.nd-nhac { display: block; margin-top: 4px; padding: 6px 12px; border-radius: 10px; background: var(--vang); font-size: 16px; }
+.nd-phu { display: block; font-size: 16px; color: var(--chu-phu); }
+/* Nền theo màu môn của PHONG_CACH.md, chữ mực */
+.nd-mon { justify-self: start; padding: 2px 12px; border-radius: 14px; background: var(--mon, #A8D8FA); color: #16211D; font-size: 15px; font-weight: 700; }
+.nd-luu { justify-self: start; min-width: 220px; }
+.nd-ds { display: grid; }
+.nd-ds li { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 12px 0; }
+.nd-ds li + li { border-top: 1px solid var(--vien); }
+.nd-ds li > .nd-mon { grid-column: 1 / -1; }
+.nd-ds li > div { min-width: 0; overflow-wrap: anywhere; }
+@media (min-width: 760px) {
+  .nd-ds li { grid-template-columns: 220px minmax(0, 1fr) auto; }
+  .nd-ds li > .nd-mon { grid-column: auto; }
+}
+@media (max-width: 559px) { .nd-luu { justify-self: stretch; } }

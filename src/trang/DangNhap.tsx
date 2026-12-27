@@ -62,7 +62,7 @@ export function DangNhap() {
 
   return (
     <><DauTrang ve="/" />
-    <KhungPhuHuynh tieuDe="Phụ huynh đăng nhập" moTa="Để bé học tiếp trên mọi máy và bố mẹ xem được bé học thế nào." lop="ph-vao">
+    <KhungPhuHuynh ve="/" tieuDe="Phụ huynh đăng nhập" moTa="Để bé học tiếp trên mọi máy và bố mẹ xem được bé học thế nào." lop="ph-vao">
       <form className="khung-ph" onSubmit={gui} noValidate aria-busy={dang}>
         <TabTaiKhoan dang="dang-nhap" />
         {/* Phiên hết hạn hoặc bị thu hồi: nói rõ, không để phụ huynh tưởng vẫn đang đồng bộ */}

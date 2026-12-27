@@ -36,6 +36,8 @@ export function chuanAnh(s: string): string {
   for (const [a, b] of [...RUT_GON, ...ANH_MY]) k = k.replace(a, b);
   return k;
 }
+/** "hoà" và "hòa" là một: dồn dấu thanh về cuối tiếng trước khi so */
+const chuanDau = (s: string) => s.normalize("NFD").split(" ").map((t) => t.replace(/[\u0300\u0301\u0303\u0309\u0323]/g, "") + (t.match(/[\u0300\u0301\u0303\u0309\u0323]/g) ?? []).join("")).join(" ");
 /** Đúng rồi nhưng viết hoa khác đáp án thì nhắc nhẹ, không trừ (C9c) */
 export function nhacVietHoa(cau: CauHoi, traLoi: TraLoi): string | null {
   if (cau.dang !== "dien-tu" || typeof traLoi !== "string" || !cham(cau, traLoi)) return null;
@@ -54,7 +56,8 @@ export function cham(cau: CauHoi, traLoi: TraLoi): boolean {
     case "dung-sai":
       return traLoi === cau.dapAn;
     case "dien-tu":
-      return typeof traLoi === "string" && [cau.dapAn, ...(cau.chapNhan ?? [])].some((x) => chuanAnh(x) === chuanAnh(traLoi));
+      // Đáp án chỉ là dấu câu thì chuẩn hoá ra rỗng, mọi dấu sẽ giống nhau: so nguyên chữ
+      return typeof traLoi === "string" && [cau.dapAn, ...(cau.chapNhan ?? [])].some((x) => (chuanAnh(x) ? chuanDau(chuanAnh(x)) === chuanDau(chuanAnh(traLoi)) : x.trim() === traLoi.trim()));
     case "dien-so":
       return typeof traLoi === "string" && bangNhau(boNganNghin(cau, traLoi), cau.dapAn) && (!cau.toiGian || docSo(traLoi)!.toiGian);
     case "noi":
